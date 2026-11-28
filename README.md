@@ -2,6 +2,7 @@
 
 Self-hosted server for DRM free epubs with an offline capable Progressive Web App front end. Librestack hosts your ebooks on your hardware with no tracking, ads or stores. Think JellyFin but for books. LibreStack includes the Open Dyslexic font for accessibility.
 
+<div style="display: flex; flex-wrap: wrap; gap: 12px;">
 <img src="docsSite/static/img/screen_ipad_01.png" alt="ipad image showing book covers" width="350" />
 <img src="docsSite/static/img/screen_ipad_book01.png" alt="ipad view of an intro page of Pride and Prejudice in the Open Dyslexic font" width="350" />
 <img src="docsSite/static/img/screen_ipad_reader_controls.png" alt="ipad view of reading controls" width="350" />
@@ -9,7 +10,7 @@ Self-hosted server for DRM free epubs with an offline capable Progressive Web Ap
 <img src="docsSite/static/img/screen_ipad_medium_dark_theme.png" alt="ipad view of medium dark reading theme" width="350" />
 <img src="docsSite/static/img/screen_ipad_metadata.png" alt="ipad view of book meta data" width="350" />
 <img src="docsSite/static/img/screen_ipad_collections.png" alt="ipad view of book meta data" width="350" />
-
+</div>
 ## Getting Started
 
 Prerequisites:
