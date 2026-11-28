@@ -1,16 +1,23 @@
 import { useEffect, useRef } from "react";
 
-export function useKeepAwake(minutes: number) {
+export function useKeepAwake(minutes: number, resetKey: number) {
   const lockRef = useRef<WakeLockSentinel | null>(null);
 
   useEffect(() => {
-    if (!("wakeLock" in navigator) || minutes <= 0) return;
+    if (!("wakeLock" in navigator) || minutes <= 0) {
+      return;
+    }
 
     let cancelled = false;
 
     const acquire = async () => {
       try {
         const lock = await navigator.wakeLock.request("screen");
+
+        lock.addEventListener("release", () =>
+          console.log("wake lock released", document.visibilityState),
+        );
+
         if (cancelled) {
           lock.release();
           return;
@@ -45,5 +52,5 @@ export function useKeepAwake(minutes: number) {
       lockRef.current?.release();
       lockRef.current = null;
     };
-  }, [minutes]);
+  }, [minutes, resetKey]);
 }

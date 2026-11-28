@@ -40,6 +40,7 @@ export const Reader: React.FC = () => {
   const [bookInstance, setBookInstance] = useState<Book | null>(null);
   const [chapterProgress, setChapterProgress] = useState({ page: 0, total: 0 });
   const [bookProgress, setBookProgress] = useState({ page: 0, total: 0 });
+  const [activityKey, setActivityKey] = useState(0);
 
   const currentCfiRef = useRef<string | null>(null);
   const suppressNextRelocateRef = useRef(false);
@@ -57,7 +58,7 @@ export const Reader: React.FC = () => {
   const localSettingsRef = useRef<LocalSettingsType>(localSettings);
   const authStatusRef = useRef<AuthStatus>(authStatus);
 
-  useKeepAwake(localSettings.keepAwake);
+  useKeepAwake(localSettings.keepAwake, activityKey);
 
   useEffect(() => {
     appSettingsRef.current = appSettings;
@@ -360,6 +361,7 @@ export const Reader: React.FC = () => {
     });
 
     rendition.on("relocated", (location) => {
+      setActivityKey((k) => k + 1);
       if (suppressReadingLocationUpdateRef.current) {
         if (suppressResetTimeoutRef.current)
           clearTimeout(suppressResetTimeoutRef.current);
@@ -459,6 +461,7 @@ export const Reader: React.FC = () => {
       });
 
       const clickHandler = (ev: any) => {
+        setActivityKey((k) => k + 1);
         try {
           const isTouch = ev.type && String(ev.type).startsWith("touch");
           const screenX = isTouch
@@ -577,6 +580,7 @@ export const Reader: React.FC = () => {
     renditionRef.current = rendition;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      setActivityKey((k) => k + 1);
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         animatedNav("prev");
