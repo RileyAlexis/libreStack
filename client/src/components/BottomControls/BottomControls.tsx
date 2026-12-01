@@ -25,13 +25,13 @@ import {
   Divider,
   Switch,
   FormControlLabel,
-  Slider,
   Dialog,
   Typography,
   Box,
   Button,
   IconButton,
   Tooltip,
+  ButtonGroup,
 } from "@mui/material";
 
 import InstallMobileIcon from "@mui/icons-material/InstallMobile";
@@ -79,10 +79,8 @@ export const BottomControls: React.FC = () => {
   );
   const [isSearching, setIsSearching] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const [deferredPrompt, setDeferredPrompt] = useState<any | null>(null);
-
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null);
 
@@ -249,11 +247,6 @@ export const BottomControls: React.FC = () => {
     }
   };
 
-  const handleChangeCoverSize = (_: Event, value: number | number[]) => {
-    const num = Array.isArray(value) ? value[0] : value;
-    dispatch(setCoverSize(num));
-  };
-
   const handleShowComplete = () => {
     dispatch(
       setLayout({
@@ -298,6 +291,37 @@ export const BottomControls: React.FC = () => {
   //     }),
   //   );
   // };
+
+  const CARDS_PER_ROW = { xs: 10, s: 8, m: 6, lg: 4, xl: 2 };
+  // Safety Pixel prevents horizontal scrolling on ipad.
+  const SAFETY_PX = { xs: 2, s: 2, m: 2, lg: 2, xl: 4 };
+  const handleSetCoverSize = (value: keyof typeof CARDS_PER_ROW) => {
+    const el = document.querySelector(
+      ".bookCardContainer",
+    ) as HTMLElement | null;
+    const parent = el?.parentElement;
+    if (!el || !parent) return;
+
+    const es = getComputedStyle(el);
+    const ps = getComputedStyle(parent);
+
+    const margins =
+      (parseFloat(es.marginLeft) || 0) + (parseFloat(es.marginRight) || 0);
+    const gap = parseFloat(ps.columnGap) || 0;
+    const parentPadding =
+      (parseFloat(ps.paddingLeft) || 0) + (parseFloat(ps.paddingRight) || 0);
+
+    // everything in the card's footprint that isn't the cover itself
+    const overhead =
+      el.getBoundingClientRect().width -
+      localSettings.libraryCoverSize.width +
+      margins;
+
+    const n = CARDS_PER_ROW[value];
+    const usable = parent.clientWidth - parentPadding - gap * (n - 1);
+    const width = Math.floor(usable / n - overhead) - SAFETY_PX[value];
+    dispatch(setCoverSize(width));
+  };
 
   const menubarButtonSx = {
     display: "flex",
@@ -537,16 +561,20 @@ export const BottomControls: React.FC = () => {
 
         <Divider />
         <Box className="menubarSubContent" sx={{ px: 2, py: 1 }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ marginBottom: "0.25em" }}
+          >
             Cover Size
           </Typography>
-          <Slider
-            value={localSettings.libraryCoverSize.width}
-            onChange={handleChangeCoverSize}
-            // step={10}
-            min={80}
-            max={500}
-          />
+          <ButtonGroup variant="outlined" size="large">
+            <Button onClick={() => handleSetCoverSize("xs")}>XS</Button>
+            <Button onClick={() => handleSetCoverSize("s")}>SM</Button>
+            <Button onClick={() => handleSetCoverSize("m")}>M</Button>
+            <Button onClick={() => handleSetCoverSize("lg")}>LG</Button>
+            <Button onClick={() => handleSetCoverSize("xl")}>XL</Button>
+          </ButtonGroup>
         </Box>
       </Menu>
       {isSearching && <SearchControl />}
