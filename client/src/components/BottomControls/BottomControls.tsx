@@ -292,10 +292,24 @@ export const BottomControls: React.FC = () => {
   //   );
   // };
 
-  const CARDS_PER_ROW = { xs: 10, s: 8, m: 6, lg: 4, xl: 2 };
+  type Size = "xs" | "s" | "m" | "lg" | "xl";
+  type Device = "phone" | "tablet" | "desktop";
+  const CARDS_PER_ROW: Record<Device, Record<Size, number>> = {
+    phone: { xs: 4, s: 3, m: 2, lg: 2, xl: 1 },
+    tablet: { xs: 8, s: 6, m: 4, lg: 3, xl: 2 },
+    desktop: { xs: 12, s: 10, m: 8, lg: 4, xl: 2 },
+  };
   // Safety Pixel prevents horizontal scrolling on ipad.
   const SAFETY_PX = { xs: 2, s: 2, m: 2, lg: 2, xl: 4 };
-  const handleSetCoverSize = (value: keyof typeof CARDS_PER_ROW) => {
+
+  const getDevice = (): Device => {
+    const w = window.innerWidth;
+    if (w < 600) return "phone";
+    if (w < 1200) return "tablet";
+    return "desktop";
+  };
+
+  const handleSetCoverSize = (value: Size) => {
     const el = document.querySelector(
       ".bookCardContainer",
     ) as HTMLElement | null;
@@ -317,7 +331,7 @@ export const BottomControls: React.FC = () => {
       localSettings.libraryCoverSize.width +
       margins;
 
-    const n = CARDS_PER_ROW[value];
+    const n = CARDS_PER_ROW[getDevice()][value];
     const usable = parent.clientWidth - parentPadding - gap * (n - 1);
     const width = Math.floor(usable / n - overhead) - SAFETY_PX[value];
     dispatch(setCoverSize(width));
