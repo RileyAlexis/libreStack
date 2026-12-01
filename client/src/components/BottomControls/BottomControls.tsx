@@ -80,6 +80,7 @@ export const BottomControls: React.FC = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  const isSmall = window.innerWidth < 600;
   const [deferredPrompt, setDeferredPrompt] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null);
@@ -300,7 +301,11 @@ export const BottomControls: React.FC = () => {
     desktop: { xs: 12, s: 10, m: 8, lg: 4, xl: 2 },
   };
   // Safety Pixel prevents horizontal scrolling on ipad.
-  const SAFETY_PX = { xs: 2, s: 2, m: 2, lg: 2, xl: 4 };
+  const SAFETY_PX: Record<Device, Record<Size, number>> = {
+    phone: { xs: 4, s: 3, m: 3, lg: 3, xl: 5 },
+    tablet: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
+    desktop: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
+  };
 
   const getDevice = (): Device => {
     const w = window.innerWidth;
@@ -333,7 +338,8 @@ export const BottomControls: React.FC = () => {
 
     const n = CARDS_PER_ROW[getDevice()][value];
     const usable = parent.clientWidth - parentPadding - gap * (n - 1);
-    const width = Math.floor(usable / n - overhead) - SAFETY_PX[value];
+    const width =
+      Math.floor(usable / n - overhead) - SAFETY_PX[getDevice()][value];
     dispatch(setCoverSize(width));
   };
 
@@ -582,13 +588,22 @@ export const BottomControls: React.FC = () => {
           >
             Cover Size
           </Typography>
-          <ButtonGroup variant="outlined" size="large">
-            <Button onClick={() => handleSetCoverSize("xs")}>XS</Button>
-            <Button onClick={() => handleSetCoverSize("s")}>SM</Button>
-            <Button onClick={() => handleSetCoverSize("m")}>M</Button>
-            <Button onClick={() => handleSetCoverSize("lg")}>LG</Button>
-            <Button onClick={() => handleSetCoverSize("xl")}>XL</Button>
-          </ButtonGroup>
+          {!isSmall && (
+            <ButtonGroup variant="outlined" size="large">
+              <Button onClick={() => handleSetCoverSize("xs")}>Xs</Button>
+              <Button onClick={() => handleSetCoverSize("s")}>Sm</Button>
+              <Button onClick={() => handleSetCoverSize("m")}>Md</Button>
+              <Button onClick={() => handleSetCoverSize("lg")}>Lg</Button>
+              <Button onClick={() => handleSetCoverSize("xl")}>Xl</Button>
+            </ButtonGroup>
+          )}
+          {isSmall && (
+            <ButtonGroup variant="outlined" size="large">
+              <Button onClick={() => handleSetCoverSize("s")}>Sm</Button>
+              <Button onClick={() => handleSetCoverSize("lg")}>Md</Button>
+              <Button onClick={() => handleSetCoverSize("xl")}>Lg</Button>
+            </ButtonGroup>
+          )}
         </Box>
       </Menu>
       {isSearching && <SearchControl />}
