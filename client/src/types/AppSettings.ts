@@ -1,5 +1,3 @@
-import type { CoverSizes } from "./LocalSettingsType";
-
 export interface AppSettings {
   showLibraryAsHome: boolean;
   readingTheme: ReadingThemeType;
