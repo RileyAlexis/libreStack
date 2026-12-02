@@ -295,7 +295,7 @@ export const BottomControls: React.FC = () => {
   type Device = "phone" | "tablet" | "desktop";
   const CARDS_PER_ROW: Record<Device, Record<CoverSizes, number>> = {
     phone: { xs: 4, s: 3, m: 2, lg: 2, xl: 1 },
-    tablet: { xs: 8, s: 6, m: 4, lg: 3, xl: 2 },
+    tablet: { xs: 6, s: 5, m: 4, lg: 3, xl: 2 },
     desktop: { xs: 12, s: 10, m: 8, lg: 4, xl: 2 },
   };
   // Safety Pixel prevents horizontal scrolling on ipad and iphone.

@@ -1,6 +1,5 @@
 import type {
   CoverSizes,
-  LibraryCoverSize,
   LocalSettingsType,
   ReadingMarginsType,
 } from "@/types/LocalSettingsType";
