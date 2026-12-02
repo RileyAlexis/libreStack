@@ -405,7 +405,9 @@ export const LibraryHeaderControls: React.FC = () => {
         {(isSeriesView || isCollectionView) &&
           selections.selectedBooks.length === 0 && (
             <div className="headerInfoContainer">
-              <Typography variant="h6">{viewTitle}</Typography>
+              <Typography variant="h6" noWrap>
+                {viewTitle}
+              </Typography>
             </div>
           )}
         <div className="sortingContainer">

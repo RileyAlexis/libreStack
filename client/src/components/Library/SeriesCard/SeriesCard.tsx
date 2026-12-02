@@ -18,24 +18,11 @@ export const SeriesCard: React.FC<SeriesCardProps> = ({ series }) => {
     (state: LibreRootState) => state.localSettings,
   );
   const [_, setIsHovering] = useState(false);
-  // const [screenWidth, setScreenWidth] = useState(window.innerWidth);
-  // const [coverMultiplier, setCoverMultiplier] = useState<number>(1);
   const middleIndex = Math.floor(
     (series.seriesBooks.slice(0, 5).length - 1) / 2,
   );
   const STRIP_WIDTH = 18;
   const VERTICAL_STEP = 2;
-
-  // useEffect(() => {
-  //   const handler = () => setScreenWidth(window.innerWidth);
-  //   window.addEventListener("resize", handler);
-
-  //   setCoverMultiplier(() =>
-  //     screenWidth < 480 ? 0.65 : screenWidth < 768 ? 0.75 : 1,
-  //   );
-
-  //   return () => window.removeEventListener("resize", handler);
-  // }, []);
 
   const handleOpenSeries = () => {
     navigate(`/series/${series.seriesId}`);
@@ -117,10 +104,7 @@ export const SeriesCard: React.FC<SeriesCardProps> = ({ series }) => {
 
         {localSettings.libraryCoverSize.height >= 210 && (
           <div className="seriesText">
-            <Typography
-              sx={{ textAlign: "center" }}
-              // style={{ fontSize: `${1 * coverMultiplier}rem` }}
-            >
+            <Typography sx={{ textAlign: "center" }}>
               {series.sortedAuthor}
             </Typography>
           </div>
