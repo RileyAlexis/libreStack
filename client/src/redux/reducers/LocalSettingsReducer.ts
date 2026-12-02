@@ -1,4 +1,6 @@
 import type {
+  CoverSizes,
+  LibraryCoverSize,
   LocalSettingsType,
   ReadingMarginsType,
 } from "@/types/LocalSettingsType";
@@ -22,8 +24,14 @@ const initialState: LocalSettingsType = {
   libraryCoverSize: {
     width: 200,
     height: 300,
+    selected: "m",
   },
 };
+
+interface CoverSizeSetter {
+  width: number;
+  selected: CoverSizes;
+}
 
 const LocalSettings = createSlice({
   name: "localSettings",
@@ -49,9 +57,10 @@ const LocalSettings = createSlice({
     setLineHeight(state, action: PayloadAction<number>) {
       state.lineHeight = action.payload;
     },
-    setCoverSize(state, action: PayloadAction<number>) {
-      state.libraryCoverSize.width = action.payload;
-      state.libraryCoverSize.height = (action.payload / 2) * 3;
+    setCoverSize(state, action: PayloadAction<CoverSizeSetter>) {
+      state.libraryCoverSize.width = action.payload.width;
+      state.libraryCoverSize.height = (action.payload.width / 2) * 3;
+      state.libraryCoverSize.selected = action.payload.selected;
     },
     setLetterSpacing(state, action: PayloadAction<number | "normal">) {
       if (action.payload === "normal") state.letterSpacing = action.payload;

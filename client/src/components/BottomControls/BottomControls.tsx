@@ -4,9 +4,8 @@ import { useNavigate } from "react-router";
 import { api } from "@/utils/api";
 import type { LibreRootState } from "@/types/LibreRootState";
 import type { AppDispatch } from "@/redux/store";
-import { runSnack } from "@/redux/reducers/SnackReducer";
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import type { LibraryListType } from "@/types/LibraryType";
+import type { CoverSizes } from "@/types/LocalSettingsType";
 
 // Actions
 import {
@@ -15,7 +14,8 @@ import {
   setLastSelectedLibrary,
   setLayout,
 } from "@/redux/reducers/AppSettingsReducer";
-
+import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+import { runSnack } from "@/redux/reducers/SnackReducer";
 import { setCoverSize } from "@/redux/reducers/LocalSettingsReducer";
 
 // UI
@@ -53,9 +53,9 @@ import {
 // Components
 import { NewLibraryDialog } from "../Library/NewLibraryDialog";
 import { SearchControl } from "./SearchControl";
+import { DeleteLibraryDialog } from "../Library/DeleteLibraryDialog";
 
 import "./BottomControls.css";
-import { DeleteLibraryDialog } from "../Library/DeleteLibraryDialog";
 
 type ActiveMenu = "library" | "manage" | "layout" | null;
 
@@ -244,7 +244,6 @@ export const BottomControls: React.FC = () => {
       dispatch(setLastSelectedLibrary(item.id));
       dispatch(fetchLibraryData(item.id));
       setIsDeleteOpen(true);
-      console.log(item);
     }
   };
 
@@ -293,15 +292,14 @@ export const BottomControls: React.FC = () => {
   //   );
   // };
 
-  type Size = "xs" | "s" | "m" | "lg" | "xl";
   type Device = "phone" | "tablet" | "desktop";
-  const CARDS_PER_ROW: Record<Device, Record<Size, number>> = {
+  const CARDS_PER_ROW: Record<Device, Record<CoverSizes, number>> = {
     phone: { xs: 4, s: 3, m: 2, lg: 2, xl: 1 },
     tablet: { xs: 8, s: 6, m: 4, lg: 3, xl: 2 },
     desktop: { xs: 12, s: 10, m: 8, lg: 4, xl: 2 },
   };
-  // Safety Pixel prevents horizontal scrolling on ipad.
-  const SAFETY_PX: Record<Device, Record<Size, number>> = {
+  // Safety Pixel prevents horizontal scrolling on ipad and iphone.
+  const SAFETY_PX: Record<Device, Record<CoverSizes, number>> = {
     phone: { xs: 4, s: 3, m: 3, lg: 3, xl: 5 },
     tablet: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
     desktop: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
@@ -314,7 +312,8 @@ export const BottomControls: React.FC = () => {
     return "desktop";
   };
 
-  const handleSetCoverSize = (value: Size) => {
+  const handleSetCoverSize = (value: CoverSizes) => {
+    console.log(value);
     const el = document.querySelector(
       ".bookCardContainer",
     ) as HTMLElement | null;
@@ -330,7 +329,6 @@ export const BottomControls: React.FC = () => {
     const parentPadding =
       (parseFloat(ps.paddingLeft) || 0) + (parseFloat(ps.paddingRight) || 0);
 
-    // everything in the card's footprint that isn't the cover itself
     const overhead =
       el.getBoundingClientRect().width -
       localSettings.libraryCoverSize.width +
@@ -340,7 +338,13 @@ export const BottomControls: React.FC = () => {
     const usable = parent.clientWidth - parentPadding - gap * (n - 1);
     const width =
       Math.floor(usable / n - overhead) - SAFETY_PX[getDevice()][value];
-    dispatch(setCoverSize(width));
+
+    dispatch(
+      setCoverSize({
+        width: width,
+        selected: value,
+      }),
+    );
   };
 
   const menubarButtonSx = {
@@ -590,18 +594,90 @@ export const BottomControls: React.FC = () => {
           </Typography>
           {!isSmall && (
             <ButtonGroup variant="outlined" size="large">
-              <Button onClick={() => handleSetCoverSize("xs")}>Xs</Button>
-              <Button onClick={() => handleSetCoverSize("s")}>Sm</Button>
-              <Button onClick={() => handleSetCoverSize("m")}>Md</Button>
-              <Button onClick={() => handleSetCoverSize("lg")}>Lg</Button>
-              <Button onClick={() => handleSetCoverSize("xl")}>Xl</Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "xs"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("xs")}
+              >
+                Xs
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "s"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("s")}
+              >
+                Sm
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "m"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("m")}
+              >
+                Md
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "lg"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("lg")}
+              >
+                Lg
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "xl"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("xl")}
+              >
+                Xl
+              </Button>
             </ButtonGroup>
           )}
           {isSmall && (
             <ButtonGroup variant="outlined" size="large">
-              <Button onClick={() => handleSetCoverSize("s")}>Sm</Button>
-              <Button onClick={() => handleSetCoverSize("lg")}>Md</Button>
-              <Button onClick={() => handleSetCoverSize("xl")}>Lg</Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "s"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("s")}
+              >
+                Sm
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "lg"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("lg")}
+              >
+                Md
+              </Button>
+              <Button
+                variant={
+                  localSettings.libraryCoverSize.selected === "xl"
+                    ? "contained"
+                    : "outlined"
+                }
+                onClick={() => handleSetCoverSize("xl")}
+              >
+                Lg
+              </Button>
             </ButtonGroup>
           )}
         </Box>

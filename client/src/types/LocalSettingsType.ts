@@ -1,5 +1,3 @@
-import type { LibraryCoverSize } from "./AppSettings";
-
 export interface LocalSettingsType {
   keepAwake: number;
   readingMargins: ReadingMarginsType;
@@ -19,3 +17,11 @@ export interface ReadingMarginsType {
   right: number;
   bottom: number;
 }
+
+export interface LibraryCoverSize {
+  width: number;
+  height: number;
+  selected: CoverSizes;
+}
+
+export type CoverSizes = "xs" | "s" | "m" | "lg" | "xl";

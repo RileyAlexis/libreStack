@@ -1,3 +1,5 @@
+import type { CoverSizes } from "./LocalSettingsType";
+
 export interface AppSettings {
   showLibraryAsHome: boolean;
   readingTheme: ReadingThemeType;
@@ -40,11 +42,6 @@ export type SortByType =
   | "Last Read"
   | "Recently Added"
   | null;
-
-export interface LibraryCoverSize {
-  width: number;
-  height: number;
-}
 
 export interface ReadingFontType {
   label: string;
