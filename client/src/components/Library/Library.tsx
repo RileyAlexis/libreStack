@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from "react";
+import { useEffect, useRef, useMemo, useLayoutEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router";
 
@@ -30,6 +30,9 @@ export const Library: React.FC = () => {
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const librarySearchTerm = useSelector(
     (state: LibreRootState) => state.selections.librarySearchTerm,
+  );
+  const libraryCoverSize = useSelector(
+    (state: LibreRootState) => state.localSettings.libraryCoverSize,
   );
   const selectFiltered = useMemo(
     () => selectFilteredLibraryState(librarySearchTerm),
@@ -71,6 +74,8 @@ export const Library: React.FC = () => {
       );
     }
   };
+
+  useLayoutEffect(() => {}, [libraryCoverSize]);
 
   return (
     <div className="libraryContainer">
