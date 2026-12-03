@@ -296,7 +296,7 @@ export const BottomControls: React.FC = () => {
   const CARDS_PER_ROW: Record<Device, Record<CoverSizes, number>> = {
     phone: { xs: 4, s: 3, m: 2, lg: 2, xl: 1 },
     tablet: { xs: 6, s: 5, m: 4, lg: 3, xl: 2 },
-    desktop: { xs: 12, s: 10, m: 8, lg: 4, xl: 2 },
+    desktop: { xs: 10, s: 8, m: 6, lg: 4, xl: 3 },
   };
   // Safety Pixel prevents horizontal scrolling on ipad and iphone.
   const SAFETY_PX: Record<Device, Record<CoverSizes, number>> = {
@@ -313,7 +313,6 @@ export const BottomControls: React.FC = () => {
   };
 
   const handleSetCoverSize = (value: CoverSizes) => {
-    console.log(value);
     const el = document.querySelector(
       ".bookCardContainer",
     ) as HTMLElement | null;
