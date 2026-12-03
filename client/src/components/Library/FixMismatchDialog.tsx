@@ -1,9 +1,14 @@
 import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import { api } from "@/utils/api";
 import type { BookSearchType } from "@/types/BookSearchType";
+import type { LibreRootState } from "@/types/LibreRootState";
+
+// Actions
+import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
+import { closeLibreDialogs } from "@/redux/reducers/LibreDialogReducer";
 
 // UI
 import {
@@ -28,9 +33,6 @@ import {
 import { CircleXIcon } from "lucide-react";
 
 import "./FixMisMatchDialog.css";
-import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
-import type { LibreRootState } from "@/types/LibreRootState";
-import { closeLibreDialogs } from "@/redux/reducers/LibreDialogReducer";
 
 interface FixMismatchDialogProps {
   bookId: number;
@@ -100,7 +102,7 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
   const handleSelectResult = async (item: BookSearchType) => {
     setError(null);
     dispatch(setIsSyncing(true));
-
+    dispatch(closeLibreDialogs());
     try {
       await api.patch("book/updateBookEntry", {
         id: item.bookId,
