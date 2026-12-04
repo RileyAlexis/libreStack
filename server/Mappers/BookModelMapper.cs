@@ -43,7 +43,7 @@ public static class BookModelMapper
             WikidataAuthorId = model.WikidataAuthorId,
             WikiAuthorURL = model.WikiAuthorURL,
             Language = model.Language,
-
+            Format = model.Format,
             OpenLibraryMetadataLastUpdated = model.OpenLibraryMetadataLastUpdated,
             WikidataMetaLastUpdated = model.WikidataMetaLastUpdated,
             AddedDate = model.AddedDate,

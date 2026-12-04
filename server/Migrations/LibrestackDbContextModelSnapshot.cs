@@ -161,6 +161,10 @@ namespace libreStack.Migrations
                         .HasColumnType("text")
                         .HasColumnName("epub_path");
 
+                    b.Property<int>("Format")
+                        .HasColumnType("integer")
+                        .HasColumnName("format");
+
                     b.Property<string>("ISBN")
                         .HasColumnType("text")
                         .HasColumnName("isbn");
@@ -227,6 +231,10 @@ namespace libreStack.Migrations
                         .HasColumnType("text")
                         .HasColumnName("user_id");
 
+                    b.Property<string>("WikiAuthorURL")
+                        .HasColumnType("text")
+                        .HasColumnName("wiki_author_url");
+
                     b.Property<string>("WikidataAuthorId")
                         .HasColumnType("text")
                         .HasColumnName("wikidata_author_id");
@@ -238,10 +246,6 @@ namespace libreStack.Migrations
                     b.Property<DateTime?>("WikidataMetaLastUpdated")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("wikidata_meta_last_updated");
-
-                    b.Property<string>("wikiAuthorURL")
-                        .HasColumnType("text")
-                        .HasColumnName("wiki_author_url");
 
                     b.HasKey("Id")
                         .HasName("pk_books");

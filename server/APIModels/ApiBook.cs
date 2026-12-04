@@ -26,6 +26,7 @@ public class ApiBook
     public string? WikidataAuthorId { get; set; } = null;
     public string? WikiAuthorURL { get; set; } = null;
     public string? Language { get; set; } = null;
+    public BookFormat Format { get; set; }
     // public required string EpubPath { get; set; }
     public DateTime? OpenLibraryMetadataLastUpdated { get; set; }
     public DateTime? WikidataMetaLastUpdated { get; set; }

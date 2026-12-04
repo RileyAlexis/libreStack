@@ -1,7 +1,14 @@
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Identity;
 
 namespace Librestack.Models;
+
+public enum BookFormat
+{
+    Epub,
+    CBZ,
+    PDF,
+    MOBI
+}
 
 public class Book
 {
@@ -31,6 +38,7 @@ public class Book
     public string? WikiAuthorURL { get; set; } = null;
     public string? Language { get; set; } = null;
     public required string EpubPath { get; set; }
+    public BookFormat Format { get; set; }
     public DateTime? OpenLibraryMetadataLastUpdated { get; set; }
     public DateTime? WikidataMetaLastUpdated { get; set; }
     public DateTime? AddedDate { get; set; }
