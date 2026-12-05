@@ -7,7 +7,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { selectBook, unSelectBook } from "@/redux/reducers/SelectedReducer";
 import type { BookType } from "@/types/BookType";
 import type { LibreRootState } from "@/types/LibreRootState";
-import { selectDownloadStatus } from "@/redux/reducers/DownloadReducer";
+import {
+  getOfflineEpub,
+  selectDownloadStatus,
+} from "@/redux/reducers/DownloadReducer";
 import { downloadBook } from "@/redux/reducers/DownloadReducer";
 import { runSnack } from "@/redux/reducers/SnackReducer";
 
@@ -22,6 +25,7 @@ import { CircleCheckBig, CloudDownload, CloudAlert } from "lucide-react";
 
 import "./BookCard.css";
 import { BookControlsTopBar } from "./BookControlsTopBar";
+import { api } from "@/utils/api";
 
 interface BookCardProps {
   book: BookType;
@@ -45,6 +49,46 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
 
   const downloadStatus = useSelector(selectDownloadStatus(String(book.id)));
 
+  function getFileName(header?: string): string | null {
+    if (!header) return null;
+    const star = /filename\*=UTF-8''([^;]+)/i.exec(header);
+    if (star) return decodeURIComponent(star[1]);
+    const plain = /filename="?([^";]+)"?/i.exec(header);
+    return plain ? plain[1] : null;
+  }
+
+  async function openInExternalApp(id: string) {
+    const offline = await getOfflineEpub(id);
+
+    let data: ArrayBuffer;
+    let filename: string | null = null;
+
+    if (offline) {
+      data = offline;
+    } else {
+      const res = await api.get(`/Book/downloadBookEntry?id=${id}`, {
+        responseType: "arraybuffer",
+      });
+      data = res.data;
+      filename = getFileName(res.headers["content-disposition"]);
+    }
+
+    const file = new File([data], filename ?? `book-${id}`, {
+      type: "application/octet-stream",
+    });
+
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: file.name });
+    } else {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = file.name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  }
+
   const handleReadBook = (book: BookType) => {
     if (authStatus === "offline" && downloadStatus !== "downloaded") {
       dispatch(
@@ -57,7 +101,11 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
       );
       return;
     }
-    navigate(`/reader/${book.id}`);
+    if (book.format === "Epub") {
+      navigate(`/reader/${book.id}`);
+    } else {
+      openInExternalApp(String(book.id));
+    }
   };
 
   const handleSelectBook = (bookId: number) => {
@@ -114,9 +162,6 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
 
   const handleTap = () => {
     if (!didLongPress.current) {
-      if (book.format !== "Epub") {
-        return;
-      }
       handleReadBook(book);
     }
   };
