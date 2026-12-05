@@ -136,7 +136,6 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
       <DialogTitle
         style={{
           maxWidth: "90vw",
-          marginTop: "calc(env(safe-area-inset-top))",
         }}
       >
         Fix Mismatch

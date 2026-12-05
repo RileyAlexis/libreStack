@@ -376,6 +376,7 @@ function App() {
             maxWidth="lg"
             fullWidth={true}
             fullScreen={fullScreen}
+            sx={{ marginTop: "calc(env(safe-area-inset-top))" }}
           >
             <FixMismatchDialog bookId={libreDialogs.dialogBookId!} />
           </Dialog>
