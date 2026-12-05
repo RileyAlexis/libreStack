@@ -133,7 +133,12 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
 
   return (
     <>
-      <DialogTitle style={{ maxWidth: "90vw" }}>
+      <DialogTitle
+        style={{
+          maxWidth: "90vw",
+          marginTop: "calc(env(safe-area-inset-top))",
+        }}
+      >
         Fix Mismatch
         <Typography variant="body2" color="text.secondary">
           {book!.title}
