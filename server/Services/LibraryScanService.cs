@@ -3,6 +3,7 @@ using Librestack.Database;
 using Librestack.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
+using System.Security.Authentication.ExtendedProtection;
 
 namespace Librestack.Services;
 
@@ -11,12 +12,21 @@ public class LibraryScanService : IlibraryScanService
     private readonly LibrestackDbContext _db;
     private readonly IEpubParseService _epubParser;
     private readonly IBookService _bookService;
+    private readonly IComicService _comicService;
+    private readonly ILogger<LibraryScanService> _logger;
 
-    public LibraryScanService(LibrestackDbContext db, IEpubParseService epubParser, IBookService bookService)
+    public LibraryScanService(
+        LibrestackDbContext db,
+        IEpubParseService epubParser,
+        IBookService bookService,
+        IComicService comicService,
+        ILogger<LibraryScanService> logger)
     {
         _db = db;
         _epubParser = epubParser;
         _bookService = bookService;
+        _comicService = comicService;
+        _logger = logger;
     }
 
     public async Task<Result<List<ParseErrorModel>>> GetEpubParseErrors(string userId)
@@ -26,6 +36,35 @@ public class LibraryScanService : IlibraryScanService
             return Result<List<ParseErrorModel>>.Failure("No Parsing Errors Found", ErrorType.NotFound);
 
         return Result<List<ParseErrorModel>>.Success(result);
+    }
+
+    // ! May not be required since everything defaults to format = 0 which is epub
+    public async Task<Result> ScanForMissingBookFormats(int libraryId)
+    {
+        // _logger.LogInformation($"ScannForMissingBookFormats called for library Id {libraryId}");
+
+        var library = await _db.Libraries.Include(l => l.Books).Where(b => b.Id == libraryId).FirstOrDefaultAsync();
+        if (library is null) return Result.Failure("Library Not Found", ErrorType.NotFound);
+
+        foreach (var book in library.Books)
+        {
+            {
+                string ext = Path.GetExtension(book.EpubPath);
+
+                // _logger.LogInformation($"Checking path {book.EpubPath} - extention {ext}");
+
+                book.Format = ext switch
+                {
+                    ".epub" => BookFormat.Epub,
+                    ".cbz" => BookFormat.Cbz,
+                    ".pdf" => BookFormat.Pdf,
+                    ".mobi" => BookFormat.Mobi,
+                    _ => BookFormat.Unknown,
+                };
+            }
+        }
+        await _db.SaveChangesAsync();
+        return Result.Success();
     }
 
     public async Task<Result> ScanLibraryFiles(string userId, int libraryId)
@@ -46,7 +85,10 @@ public class LibraryScanService : IlibraryScanService
             .Where(b => !File.Exists(b.EpubPath))
             .ToList();
 
-        var epubFiles = Directory.EnumerateFiles(libraryPath, "*.epub", SearchOption.AllDirectories);
+        // var epubFiles = Directory.EnumerateFiles(libraryPath, "*.epub", SearchOption.AllDirectories);
+        var supportedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".epub", ".cbz", ".cbr", ".cb7", ".cbt" };
+        var bookFiles = Directory.EnumerateFiles(libraryPath, "*", SearchOption.AllDirectories)
+            .Where(f => supportedExtensions.Contains(Path.GetExtension(f)));
 
         var existingPaths = library.Books
             .Select(b => b.EpubPath)
@@ -78,15 +120,30 @@ public class LibraryScanService : IlibraryScanService
             }
         }
 
-        foreach (var filePath in epubFiles)
+        var comicExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".cbz", ".cbr", ".cb7", ".cbt" };
+
+        foreach (var filePath in bookFiles)
         {
             if (existingPaths.Contains(filePath))
                 continue;
 
+            var ext = Path.GetExtension(filePath).ToLowerInvariant();
+
             Book parsed;
             try
             {
-                parsed = await _epubParser.ParseMetadata(filePath, library.UserId);
+                if (ext == ".epub")
+                {
+                    parsed = await _epubParser.ParseMetadata(filePath, library.UserId);
+                }
+                else if (comicExtensions.Contains(ext))
+                {
+                    parsed = await _comicService.ParseComicFile(filePath, library.UserId);
+                }
+                else
+                {
+                    parsed = null;
+                }
             }
             catch (Exception ex)
             {
@@ -104,7 +161,7 @@ public class LibraryScanService : IlibraryScanService
             }
 
             bool isbnMatch = !string.IsNullOrWhiteSpace(parsed.ISBN) && existingISBNs.Contains(parsed.ISBN.Trim());
-            bool titleMatch = existingTitles.Contains(parsed.Title.Trim().ToLowerInvariant());
+            bool titleMatch = existingTitles.Contains(parsed!.Title.Trim().ToLowerInvariant());
 
             if (isbnMatch || titleMatch)
                 continue;

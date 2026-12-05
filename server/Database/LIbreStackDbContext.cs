@@ -80,6 +80,10 @@ public class LibrestackDbContext : IdentityDbContext<ApplicationUserModel>
             .HasForeignKey(f => f.SeriesId)
             .IsRequired(false);
 
+        modelBuilder.Entity<Book>()
+        .Property(b => b.Format)
+        .HasConversion<string>();
+
         modelBuilder.Entity<Series>()
             .HasIndex(s => new { s.UserId, s.SeriesTitle })
             .IsUnique();

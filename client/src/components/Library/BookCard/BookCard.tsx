@@ -114,6 +114,9 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
 
   const handleTap = () => {
     if (!didLongPress.current) {
+      if (book.format !== "Epub") {
+        return;
+      }
       handleReadBook(book);
     }
   };

@@ -2,12 +2,14 @@ using System.Text.Json.Serialization;
 
 namespace Librestack.Models;
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum BookFormat
 {
     Epub,
-    CBZ,
-    PDF,
-    MOBI
+    Cbz,
+    Pdf,
+    Mobi,
+    Unknown
 }
 
 public class Book

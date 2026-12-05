@@ -161,8 +161,9 @@ namespace libreStack.Migrations
                         .HasColumnType("text")
                         .HasColumnName("epub_path");
 
-                    b.Property<int>("Format")
-                        .HasColumnType("integer")
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasColumnType("text")
                         .HasColumnName("format");
 
                     b.Property<string>("ISBN")

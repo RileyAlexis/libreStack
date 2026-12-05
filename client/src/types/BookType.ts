@@ -30,6 +30,8 @@ export interface CollectionsType {
   collectionCover: string;
 }
 
+export type BookFormat = "Epub" | "Cbz" | "Pdf" | "Mobi" | "Unknown";
+
 export interface BookType {
   id: number;
   title: string;
@@ -59,4 +61,5 @@ export interface BookType {
   contentType: string;
   addedDate: Date;
   isShared: boolean;
+  format: BookFormat;
 }

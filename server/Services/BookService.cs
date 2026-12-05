@@ -15,13 +15,20 @@ public class BookService : IBookService
     private readonly LibrestackDbContext _db;
     private readonly IEpubParseService _epubParser;
     private readonly ISeriesService _iSeriesService;
+    private readonly IComicService _comicService;
     private readonly ILogger<BookService> _logger;
 
-    public BookService(LibrestackDbContext db, IEpubParseService epubParser, ISeriesService seriesService, ILogger<BookService> logger)
+    public BookService(
+        LibrestackDbContext db,
+        IEpubParseService epubParser,
+        ISeriesService seriesService,
+        IComicService comicService,
+        ILogger<BookService> logger)
     {
         _db = db;
         _epubParser = epubParser;
         _iSeriesService = seriesService;
+        _comicService = comicService;
         _logger = logger;
     }
 
@@ -293,9 +300,23 @@ public class BookService : IBookService
             return Result.Failure("Library not found", ErrorType.NotFound);
 
         Book entry;
+        var comicExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".cbz", ".cbr", ".cb7", ".cbt" };
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+
         try
         {
-            entry = await _epubParser.ParseMetadata(filePath, userId);
+            if (ext == ".epub")
+            {
+                entry = await _epubParser.ParseMetadata(filePath, userId);
+            }
+            else if (comicExtensions.Contains(ext))
+            {
+                entry = await _comicService.ParseComicFile(filePath, userId);
+            }
+            else
+            {
+                entry = null;
+            }
         }
         catch (Exception ex)
         {

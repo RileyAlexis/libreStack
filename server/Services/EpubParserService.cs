@@ -141,6 +141,7 @@ public class EpubParserService : IEpubParseService
                 SeriesId = series?.Id,
                 Publisher = metaData.Publishers.FirstOrDefault()?.Publisher ?? string.Empty,
                 PublishDate = extractedPublishDate?.Year.ToString(),
+                Format = BookFormat.Epub,
                 OCLCWorldCat = metaData.Identifiers
                     .FirstOrDefault(i => i.Scheme?.ToUpper() == "OCLC")?.Identifier
                     ?? string.Empty,
