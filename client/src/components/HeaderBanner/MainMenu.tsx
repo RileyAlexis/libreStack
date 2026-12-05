@@ -8,6 +8,7 @@ import { useNavigate } from "react-router";
 // Actions
 import { switchLibraryAsHome } from "@/redux/reducers/AppSettingsReducer";
 import { logout } from "@/utils/api";
+import { toggleEpubJs } from "@/redux/reducers/LocalSettingsReducer";
 
 // UI
 // import { useTheme } from "../themeProvider";
@@ -43,6 +44,9 @@ export const MainMenu: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
+  const localSettings = useSelector(
+    (state: LibreRootState) => state.localSettings,
+  );
   const auth = useSelector((state: LibreRootState) => state.auth);
   const isLoggedIn = Boolean(auth.accessToken);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
@@ -137,6 +141,19 @@ export const MainMenu: React.FC = () => {
                 </MenuItem>
               </>
             )}
+            <MenuItem onClick={() => dispatch(toggleEpubJs())}>
+              <FormControlLabel
+                onClick={(e) => e.stopPropagation()}
+                control={
+                  <Switch
+                    id="epubJsToggle"
+                    checked={Boolean(localSettings.useEpubJs)}
+                    onChange={() => dispatch(toggleEpubJs())}
+                  />
+                }
+                label="Use Epub-js"
+              />
+            </MenuItem>
             <MenuItem
               onClick={handleChangePassword}
               disabled={auth.authStatus !== "authenticated"}

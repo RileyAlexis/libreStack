@@ -25,6 +25,7 @@ const initialState: LocalSettingsType = {
     height: 300,
     selected: "m",
   },
+  useEpubJs: false,
 };
 
 interface CoverSizeSetter {
@@ -72,6 +73,9 @@ const LocalSettings = createSlice({
     setJustification(state, action: PayloadAction<"left" | "full" | "right">) {
       state.justification = action.payload;
     },
+    toggleEpubJs(state) {
+      state.useEpubJs = !state.useEpubJs;
+    },
   },
 });
 
@@ -86,5 +90,6 @@ export const {
   setWordSpacing,
   setReadingFontSize,
   setJustification,
+  toggleEpubJs,
 } = LocalSettings.actions;
 export default LocalSettings.reducer;

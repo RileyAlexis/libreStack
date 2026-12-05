@@ -102,7 +102,9 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
       return;
     }
     if (book.format === "Epub") {
-      navigate(`/reader/${book.id}`);
+      if (localSettings.useEpubJs) {
+        navigate(`/reader/${book.id}`);
+      } else if (!localSettings.useEpubJs) navigate(`/proseReader/${book.id}`);
     } else {
       openInExternalApp(String(book.id));
     }
