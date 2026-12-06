@@ -8,7 +8,7 @@ import { useSelector } from "react-redux";
 import { createReader } from "@prose-reader/core";
 import { Streamer } from "@prose-reader/streamer";
 import { createArchiveFromJszip } from "@prose-reader/archive-reader/archives/createArchiveFromJszip";
-import { from, map } from "rxjs";
+import { from } from "rxjs";
 import { loadAsync } from "jszip";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 
@@ -18,6 +18,16 @@ import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
 
 import { getOfflineEpub } from "@/redux/reducers/DownloadReducer";
 import { InReaderTopBar } from "../Reader/InReaderTopBar";
+
+import "../Reader/Reader.css";
+import {
+  type CustomProseTheme,
+  readerThemeMediumDark,
+  readerThemeMediumLight,
+  themeCss,
+  upsertStyle,
+} from "./customThemes";
+
 export const ProseReader: React.FC = () => {
   const { id } = useParams();
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
@@ -34,6 +44,9 @@ export const ProseReader: React.FC = () => {
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
+
+  const themeRef = useRef<CustomProseTheme>(readerThemeMediumDark);
+  const framesRef = useRef(new Set<HTMLIFrameElement>());
 
   // ! Debug
   const currentCfiRef = useRef<string | null>(null);
@@ -84,33 +97,68 @@ export const ProseReader: React.FC = () => {
       const manifestResponse = await streamer.fetchManifest();
       const manifest = await manifestResponse.json();
       if (cancelled) return;
+      let currentProgress: string = "";
 
-      // Fetch progress separately here to ensure it's available before reader creation
-      const progressResponse = await api
+      await api
         .get(`/ReadingProgress/readingProgress?bookId=${id}`)
+        .then((response) => {
+          currentProgress =
+            response.data.value.cfiLocation ?? storedCfiLocation;
+          setProgress(currentProgress);
+        })
         .catch(() => null);
-
-      const currentProgress =
-        progressResponse?.data.value.cfiLocation ?? storedCfiLocation;
-      setProgress(currentProgress);
 
       reader = createAppReader({
         manifest,
         theme: "bright",
-        target: { type: "cfi", value: currentProgress },
+        target: currentProgress
+          ? { type: "cfi", value: currentProgress }
+          : undefined,
         pageTurnMode: "controlled",
         spreadMode: "auto",
         pageTurnAnimation: "slide",
+        // pageHorizontalMargin: localSettings.readingMargins.left,
+        pageVerticalMargin: 30,
         getResource: (item) => {
           return from(streamer.fetchResource({ resourcePath: item.href }));
         },
         fontJustification:
           localSettings.justification === "full" ? "justify" : "publisher",
+        fontScale: 1.5,
       });
 
-      // reader.navigation.readingPosition$.subscribe((readingPosition) => {
-      //   console.log(readingPosition);
-      // });
+      reader.hookManager.register("item.onDocumentLoad", async ({ itemId }) => {
+        const frame = reader!.spineItemsManager
+          .get(itemId)
+          ?.renderer.getDocumentFrame();
+        if (!frame) return;
+        framesRef.current.add(frame as HTMLIFrameElement);
+        upsertStyle(
+          frame as HTMLIFrameElement,
+          "custom-theme",
+          themeCss(themeRef.current),
+        );
+      });
+
+      reader.navigation.readingPosition$.subscribe((readingPosition) => {
+        console.log(readingPosition);
+      });
+
+      reader.spineItemsObserver.itemLoadStatusChange$.subscribe(
+        ({ item, loadStatus }) => {
+          if (loadStatus === "error")
+            console.warn(
+              `${item.item.href} failed to load`,
+              item.value.loadError,
+            );
+        },
+      );
+
+      reader.pagination.state$.subscribe((state) => {
+        if (!state.isSettled) return;
+        console.log("******* State **********");
+        console.log(state);
+      });
 
       reader.gestures.gestures$.subscribe((event) => {
         console.log(event);
@@ -146,10 +194,6 @@ export const ProseReader: React.FC = () => {
 
   // ! Debug Stuff
   useEffect(() => {
-    console.log("progress useEffect", progress);
-  }, [progress]);
-
-  useEffect(() => {
     console.log(localSettings);
   }, [localSettings]);
 
@@ -165,6 +209,7 @@ export const ProseReader: React.FC = () => {
   useEffect(() => {
     console.log(readerRef.current?.navigation.getNavigation().anchor?.cfi);
     console.log(readerRef?.current?.id);
+
     readerRef.current?.viewport.layout();
   }, [readerRef.current]);
 
@@ -172,6 +217,7 @@ export const ProseReader: React.FC = () => {
     <div
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
       ref={readerRootRef}
+      style={{ background: readerThemeMediumDark.background }}
     >
       {isMenuShowing && (
         <div className="inReaderTopbarWrapper">
@@ -180,25 +226,22 @@ export const ProseReader: React.FC = () => {
       )}
       <div
         className="readerTextArea"
-        id="renderAreaId"
         style={{
           paddingTop: `${localSettings.readingMargins.top}em`,
           paddingLeft: `${localSettings.readingMargins.left}em`,
           paddingRight: `${localSettings.readingMargins.right}em`,
-          paddingBottom: `${localSettings.readingMargins.bottom + 3}em`,
-        }}
-        ref={renderAreaRef}
-      ></div>
-      {/* <Button onClick={() => readerRef.current?.navigation.turnLeft()}>
-        Previous
-      </Button>
-      <Button
-        onClick={() => {
-          readerRef.current?.navigation.turnRight();
+          paddingBottom: `${localSettings.readingMargins.bottom}em`,
+          width: "100%",
+          height: "100%",
+          boxSizing: "border-box",
         }}
       >
-        Next
-      </Button> */}
+        <div
+          id="renderAreaId"
+          ref={renderAreaRef}
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
     </div>
   );
 };
