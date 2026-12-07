@@ -19,6 +19,7 @@ import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 import { justificationMap, spreadMap } from "./maps";
 import { fontCss } from "./customFonts";
 import { spacingCss } from "./spacing";
+import type { Manifest } from "@prose-reader/core";
 
 // Themes
 import {
@@ -40,7 +41,7 @@ import { ptToFontScale } from "./fontPtToScale";
 
 // Components
 import { InReaderTopBar } from "../Reader/InReaderTopBar";
-import { InReaderBottomBar } from "../Reader/InReaderBottomBar";
+import { Button } from "@mui/material";
 
 // import "../Reader/Reader.css";
 
@@ -59,6 +60,7 @@ export const ProseReader: React.FC = () => {
       state.library.books.find((book) => book.id === Number(id))
         ?.readingProgress?.cfiLocation ?? "",
   );
+  const [toc, setToc] = useState<NonNullable<Manifest["nav"]>["toc"]>([]);
   const [progress, setProgress] = useState<string>("");
   const [bookInfo, setBookInfo] = useState({
     title: "",
@@ -111,6 +113,7 @@ export const ProseReader: React.FC = () => {
       const manifest = await manifestResponse.json();
       console.log(manifest);
       if (cancelled) return;
+      setToc(manifest.nav?.toc ?? []);
       let currentProgress: string = "";
 
       await api
@@ -212,8 +215,10 @@ export const ProseReader: React.FC = () => {
 
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
-        while (chapter?.subChapter) chapter = chapter.subChapter;
 
+        console.log("end.absolutePageIndex", state.end.absolutePageIndex);
+
+        while (chapter?.subChapter) chapter = chapter.subChapter;
         setBookInfo({
           title: manifest.title,
           chapterTitle: chapter?.title ?? "",
@@ -263,6 +268,11 @@ export const ProseReader: React.FC = () => {
   useEffect(() => {
     console.log(bookInfo);
   }, [bookInfo]);
+
+  useEffect(() => {
+    console.log("*********************TOC********************************");
+    console.log(toc);
+  }, [toc]);
 
   // ! End debug stuff
 
@@ -371,6 +381,26 @@ export const ProseReader: React.FC = () => {
           <div className="inReaderBottomBarContent">
             {bookInfo.title} - {bookInfo.chapterTitle} - {bookInfo.chapterPage}{" "}
             of {bookInfo.chapterPages}
+            <div>
+              <ul>
+                {toc.map((item) => (
+                  <li key={item.path}>
+                    <Button
+                      variant="outlined"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        readerRef.current?.navigation.goToUrl(
+                          `file://${item.href}`,
+                        );
+                        setIsMenuShowing(false);
+                      }}
+                    >
+                      {item.title}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       )}
