@@ -12,21 +12,28 @@ import { from } from "rxjs";
 import { loadAsync } from "jszip";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 
-// Helpers
-import { resetStatusBarToDefault } from "./resetStatusBarToDefault";
-import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
-
-import { getOfflineEpub } from "@/redux/reducers/DownloadReducer";
-import { InReaderTopBar } from "../Reader/InReaderTopBar";
-
-import "../Reader/Reader.css";
+// Themes
 import {
   type CustomProseTheme,
   readerThemeMediumDark,
   readerThemeMediumLight,
+  readerThemeLight,
+  readerThemeDark,
+  readerThemePaper,
   themeCss,
   upsertStyle,
 } from "./customThemes";
+
+// Helpers
+import { resetStatusBarToDefault } from "./resetStatusBarToDefault";
+import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
+import { loadBook } from "./loadbook";
+import { ptToFontScale } from "./fontPtToScale";
+
+// Components
+import { InReaderTopBar } from "../Reader/InReaderTopBar";
+
+// import "../Reader/Reader.css";
 
 export const ProseReader: React.FC = () => {
   const { id } = useParams();
@@ -45,7 +52,11 @@ export const ProseReader: React.FC = () => {
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
 
-  const themeRef = useRef<CustomProseTheme>(readerThemeMediumDark);
+  const themeRef = useRef<CustomProseTheme>(
+    appSettings.readingTheme === "medium-light"
+      ? readerThemeMediumLight
+      : readerThemeMediumDark,
+  );
   const framesRef = useRef(new Set<HTMLIFrameElement>());
 
   // ! Debug
@@ -53,26 +64,6 @@ export const ProseReader: React.FC = () => {
 
   const createAppReader = gesturesEnhancer(createReader);
   type AppReader = ReturnType<typeof createAppReader>;
-
-  async function loadBook() {
-    try {
-      const buffer = await getOfflineEpub(String(id)).then(
-        async (buf) =>
-          buf ??
-          (
-            await api.get(`/Book/downloadBookEntry?id=${id}`, {
-              responseType: "arraybuffer",
-            })
-          ).data,
-      );
-
-      if (!buffer) throw new Error(`No book data available for id ${id}`);
-      return new Blob([buffer]);
-    } catch (error) {
-      console.error(error);
-      throw error;
-    }
-  }
 
   useEffect(() => {
     if (!id) return;
@@ -82,7 +73,7 @@ export const ProseReader: React.FC = () => {
     async function createStreamer() {
       const streamer = new Streamer({
         getArchive: async () => {
-          const epubBlob = await loadBook();
+          const epubBlob = await loadBook(id!);
           const epubJszip = await loadAsync(epubBlob);
           const archive = await createArchiveFromJszip(epubJszip);
           return archive;
@@ -95,7 +86,9 @@ export const ProseReader: React.FC = () => {
     async function run() {
       const streamer = await createStreamer();
       const manifestResponse = await streamer.fetchManifest();
+      console.log(manifestResponse);
       const manifest = await manifestResponse.json();
+      console.log(manifest);
       if (cancelled) return;
       let currentProgress: string = "";
 
@@ -115,16 +108,18 @@ export const ProseReader: React.FC = () => {
           ? { type: "cfi", value: currentProgress }
           : undefined,
         pageTurnMode: "controlled",
-        spreadMode: "auto",
+        spreadMode: appSettings.spread === "auto" ? "auto" : "never",
         pageTurnAnimation: "slide",
+        lineHeight: localSettings.lineHeight,
+        // layoutAutoResize: "container",
         // pageHorizontalMargin: localSettings.readingMargins.left,
-        pageVerticalMargin: 30,
+        // pageVerticalMargin: 60,
         getResource: (item) => {
           return from(streamer.fetchResource({ resourcePath: item.href }));
         },
         fontJustification:
           localSettings.justification === "full" ? "justify" : "publisher",
-        fontScale: 1.5,
+        fontScale: ptToFontScale(localSettings.readingFontSize),
       });
 
       reader.hookManager.register("item.onDocumentLoad", async ({ itemId }) => {
@@ -154,11 +149,24 @@ export const ProseReader: React.FC = () => {
         },
       );
 
+      // ! Debug
+      reader.viewport.subscribe((viewport) => {
+        console.log("*******************viewport*******************");
+        console.log(viewport);
+      });
+
+      reader.layoutInfo$.subscribe((layout) => {
+        console.log("*******************layout*******************");
+        console.log(layout);
+      });
+
       reader.pagination.state$.subscribe((state) => {
         if (!state.isSettled) return;
         console.log("******* State **********");
         console.log(state);
       });
+
+      // ! End Debug
 
       reader.gestures.gestures$.subscribe((event) => {
         console.log(event);
@@ -167,15 +175,13 @@ export const ProseReader: React.FC = () => {
         const ratio = tapX / width;
         const isCenter = ratio > 0.3 && ratio < 0.7;
         if (event.type === "tap" && isCenter) {
-          console.log("center tap");
-
           setIsMenuShowing((prev) => !prev);
         }
       });
-      console.log(progress);
+
       reader.navigation.goToCfi(progress);
 
-      syncStatusBarToTheme();
+      syncStatusBarToTheme(appSettings.readingTheme);
 
       readerRef.current = reader;
       reader.mount(document.getElementById("renderAreaId")!);
@@ -200,24 +206,48 @@ export const ProseReader: React.FC = () => {
   // ! End debug stuff
 
   useEffect(() => {
-    syncStatusBarToTheme();
+    // console.log(readerRef.current?.navigation.getNavigation().anchor?.cfi);
+    // console.log(readerRef?.current?.id);
+    console.log(readerRef.current);
+    readerRef.current?.settings.update({
+      fontScale: ptToFontScale(localSettings.readingFontSize),
+      lineHeight: localSettings.lineHeight,
+    });
+    readerRef.current?.viewport.layout();
+  }, [localSettings.lineHeight, localSettings.readingFontSize]);
+
+  useEffect(() => {
+    switch (appSettings.readingTheme) {
+      case "light":
+        themeRef.current = readerThemeLight;
+        break;
+      case "dark":
+        themeRef.current = readerThemeDark;
+        break;
+      case "medium-light":
+        themeRef.current = readerThemeMediumLight;
+        break;
+      case "medium-dark":
+        themeRef.current = readerThemeMediumDark;
+        break;
+      case "paper":
+        themeRef.current = readerThemePaper;
+        break;
+    }
+    framesRef.current.forEach((frame) => {
+      if (!frame.contentDocument) return framesRef.current.delete(frame);
+      upsertStyle(frame, "custom-theme", themeCss(themeRef.current));
+    });
+    syncStatusBarToTheme(appSettings.readingTheme);
     return () => {
       resetStatusBarToDefault();
     };
-  }, [appSettings.readingTheme]);
-
-  useEffect(() => {
-    console.log(readerRef.current?.navigation.getNavigation().anchor?.cfi);
-    console.log(readerRef?.current?.id);
-
-    readerRef.current?.viewport.layout();
-  }, [readerRef.current]);
+  }, [appSettings.readingTheme, themeRef.current]);
 
   return (
     <div
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
       ref={readerRootRef}
-      style={{ background: readerThemeMediumDark.background }}
     >
       {isMenuShowing && (
         <div className="inReaderTopbarWrapper">
@@ -227,10 +257,10 @@ export const ProseReader: React.FC = () => {
       <div
         className="readerTextArea"
         style={{
-          paddingTop: `${localSettings.readingMargins.top}em`,
-          paddingLeft: `${localSettings.readingMargins.left}em`,
-          paddingRight: `${localSettings.readingMargins.right}em`,
-          paddingBottom: `${localSettings.readingMargins.bottom}em`,
+          // paddingTop: `${localSettings.readingMargins.top}em`,
+          // paddingLeft: `${localSettings.readingMargins.left}em`,
+          // paddingRight: `${localSettings.readingMargins.right}em`,
+          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
           width: "100%",
           height: "100%",
           boxSizing: "border-box",
