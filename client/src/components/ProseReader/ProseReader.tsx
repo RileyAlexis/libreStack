@@ -114,8 +114,8 @@ export const ProseReader: React.FC = () => {
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
         // layoutAutoResize: "container",
-        pageHorizontalMargin: localSettings.readingMargins.top * 16,
-        pageVerticalMargin: localSettings.readingMargins.left * 16,
+        pageHorizontalMargin: localSettings.readingMargins.left * 16,
+        pageVerticalMargin: localSettings.readingMargins.top * 16,
         getResource: (item) => {
           return from(streamer.fetchResource({ resourcePath: item.href }));
         },
