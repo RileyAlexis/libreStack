@@ -2,7 +2,12 @@ import type { LibreRootState } from "@/types/LibreRootState";
 import { api } from "@/utils/api";
 import { useRef, useEffect, useState } from "react";
 import { useParams } from "react-router";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import type { AppDispatch } from "@/redux/store";
+
+// Actions
+import { addReadingProgressSyncStack } from "@/redux/reducers/SyncReducer";
+import { updateReadingProgress } from "@/redux/reducers/LibraryReducer";
 
 // Prose
 import { createReader } from "@prose-reader/core";
@@ -11,6 +16,9 @@ import { createArchiveFromJszip } from "@prose-reader/archive-reader/archives/cr
 import { from } from "rxjs";
 import { loadAsync } from "jszip";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
+import { justificationMap, spreadMap } from "./maps";
+import { fontCss } from "./customFonts";
+import { spacingCss } from "./spacing";
 
 // Themes
 import {
@@ -32,15 +40,19 @@ import { ptToFontScale } from "./fontPtToScale";
 
 // Components
 import { InReaderTopBar } from "../Reader/InReaderTopBar";
-import { justificationMap, spreadMap } from "./maps";
+import { InReaderBottomBar } from "../Reader/InReaderBottomBar";
 
 // import "../Reader/Reader.css";
 
 export const ProseReader: React.FC = () => {
   const { id } = useParams();
+  const dispatch = useDispatch<AppDispatch>();
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const localSettings = useSelector(
     (state: LibreRootState) => state.localSettings,
+  );
+  const authStatus = useSelector(
+    (state: LibreRootState) => state.auth.authStatus,
   );
   const storedCfiLocation = useSelector(
     (state: LibreRootState) =>
@@ -48,11 +60,18 @@ export const ProseReader: React.FC = () => {
         ?.readingProgress?.cfiLocation ?? "",
   );
   const [progress, setProgress] = useState<string>("");
+  const [bookInfo, setBookInfo] = useState({
+    title: "",
+    chapterTitle: "",
+    chapterPage: 0,
+    chapterPages: 0,
+    bookPercent: 0,
+  });
   const [isMenuShowing, setIsMenuShowing] = useState(false);
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
-  const fontRef = useRef<string | null>(null);
+  const fontRef = useRef<string | null>(appSettings.readingFont.label);
 
   const themeRef = useRef<CustomProseTheme>(
     appSettings.readingTheme === "medium-light"
@@ -61,7 +80,7 @@ export const ProseReader: React.FC = () => {
   );
   const framesRef = useRef(new Set<HTMLIFrameElement>());
 
-  // ! Debug
+  // ! Unused at the moment - only set for InReaderTopBar
   const currentCfiRef = useRef<string | null>(null);
 
   const createAppReader = gesturesEnhancer(createReader);
@@ -113,7 +132,7 @@ export const ProseReader: React.FC = () => {
         spreadMode: spreadMap[appSettings.spread],
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
-        // layoutAutoResize: "container",
+        layoutAutoResize: "container",
         pageHorizontalMargin: localSettings.readingMargins.left * 16,
         pageVerticalMargin: localSettings.readingMargins.top * 16,
         getResource: (item) => {
@@ -132,10 +151,40 @@ export const ProseReader: React.FC = () => {
         const iframe = frame as HTMLIFrameElement;
         framesRef.current.add(iframe);
         upsertStyle(iframe, "custom-theme", themeCss(themeRef.current));
+        upsertStyle(iframe, "custom-fonts", fontCss(fontRef.current));
+        upsertStyle(
+          iframe,
+          "custom-spacing",
+          spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
+        );
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
+        console.log("Reading Position");
         console.log(readingPosition);
+        if (authStatus === "offline") {
+          dispatch(
+            addReadingProgressSyncStack({
+              bookId: parseInt(id!),
+              cfiLocation: readingPosition.cfi,
+              percentComplete: Number(
+                Math.round(readingPosition.percentageEstimateOfBook * 100),
+              ),
+              isComplete: false,
+              lastRead: new Date(),
+            }),
+          );
+        } else {
+          dispatch(
+            updateReadingProgress({
+              bookId: parseInt(id!),
+              cfiLocation: readingPosition.cfi,
+              percentComplete: Number(
+                Math.round(readingPosition.percentageEstimateOfBook * 100),
+              ),
+            }),
+          );
+        }
       });
 
       reader.spineItemsObserver.itemLoadStatusChange$.subscribe(
@@ -159,16 +208,22 @@ export const ProseReader: React.FC = () => {
         console.log(layout);
       });
 
-      reader.pagination.state$.subscribe((state) => {
-        if (!state.isSettled) return;
-        console.log("******* State **********");
-        console.log(state);
-      });
-
       // ! End Debug
 
+      reader.pagination.state$.subscribe((state) => {
+        let chapter = state.begin.chapterInfo;
+        while (chapter?.subChapter) chapter = chapter.subChapter;
+
+        setBookInfo({
+          title: manifest.title,
+          chapterTitle: chapter?.title ?? "",
+          chapterPage: (state.begin.pageIndexInSpineItem ?? 0) + 1,
+          chapterPages: state.begin.numberOfPagesInSpineItem,
+          bookPercent: Math.round(state.percentageEstimateOfBook * 100),
+        });
+      });
+
       reader.gestures.gestures$.subscribe((event) => {
-        console.log(event);
         const width = renderAreaRef.current!.getBoundingClientRect().width;
         const tapX = event.gestureEvent.center.x;
         const ratio = tapX / width;
@@ -199,8 +254,15 @@ export const ProseReader: React.FC = () => {
 
   // ! Debug Stuff
   useEffect(() => {
-    console.log(localSettings);
-  }, [localSettings]);
+    console.log(
+      "*********************Reader Ref********************************",
+    );
+    console.log(readerRef.current);
+  }, [readerRef.current]);
+
+  useEffect(() => {
+    console.log(bookInfo);
+  }, [bookInfo]);
 
   // ! End debug stuff
 
@@ -251,12 +313,24 @@ export const ProseReader: React.FC = () => {
     framesRef.current.forEach((frame) => {
       if (!frame.contentDocument) return framesRef.current.delete(frame);
       upsertStyle(frame, "custom-theme", themeCss(themeRef.current));
+      upsertStyle(frame, "custom-fonts", fontCss(fontRef.current));
+      upsertStyle(
+        frame,
+        "custom-spacing",
+        spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
+      );
     });
     syncStatusBarToTheme(appSettings.readingTheme);
     return () => {
       resetStatusBarToDefault();
     };
-  }, [appSettings.readingTheme, themeRef.current]);
+  }, [
+    appSettings.readingTheme,
+    themeRef.current,
+    appSettings.readingFont,
+    localSettings.letterSpacing,
+    localSettings.wordSpacing,
+  ]);
 
   return (
     <div
@@ -292,6 +366,14 @@ export const ProseReader: React.FC = () => {
           // paddingBottom: `${localSettings.readingMargins.bottom}em`,
         }}
       />
+      {isMenuShowing && (
+        <div className="inReaderBottomBar">
+          <div className="inReaderBottomBarContent">
+            {bookInfo.title} - {bookInfo.chapterTitle} - {bookInfo.chapterPage}{" "}
+            of {bookInfo.chapterPages}
+          </div>
+        </div>
+      )}
     </div>
     // </div>
   );

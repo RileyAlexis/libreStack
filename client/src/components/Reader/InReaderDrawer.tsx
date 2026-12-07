@@ -23,7 +23,7 @@ interface InReaderDrawerProps {
   setIsReaderDrawerOpen: Dispatch<SetStateAction<boolean>>;
   renditionRef: RefObject<Rendition | null>;
   bookInstance: Book | null;
-  beginSuppressReadingLocationUpdate: () => void;
+  beginSuppressReadingLocationUpdate?: () => void;
 }
 
 export const InReaderDrawer: React.FC<InReaderDrawerProps> = ({
@@ -41,7 +41,8 @@ export const InReaderDrawer: React.FC<InReaderDrawerProps> = ({
   );
 
   const handleNavigate = (href: string) => {
-    beginSuppressReadingLocationUpdate();
+    if (beginSuppressReadingLocationUpdate)
+      beginSuppressReadingLocationUpdate();
     renditionRef.current?.display(href);
     setIsReaderDrawerOpen(false);
   };

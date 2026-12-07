@@ -21,7 +21,7 @@ interface InReaderBottomBarProps {
   bookProgress: { page: number; total: number };
   bookInstance: Book | null;
   renditionRef: React.RefObject<Rendition | null>;
-  beginSuppressReadingLocationUpdate: () => void;
+  beginSuppressReadingLocationUpdate?: () => void;
 }
 
 export const InReaderBottomBar: React.FC<InReaderBottomBarProps> = ({
@@ -45,7 +45,8 @@ export const InReaderBottomBar: React.FC<InReaderBottomBarProps> = ({
   };
 
   const handleNavigate = (href: string) => {
-    beginSuppressReadingLocationUpdate();
+    if (beginSuppressReadingLocationUpdate)
+      beginSuppressReadingLocationUpdate();
     renditionRef.current?.display(href);
     setIsReaderDrawerOpen(false);
   };
