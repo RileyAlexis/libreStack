@@ -212,9 +212,14 @@ export const ProseReader: React.FC = () => {
     readerRef.current?.settings.update({
       fontScale: ptToFontScale(localSettings.readingFontSize),
       lineHeight: localSettings.lineHeight,
+      spreadMode: appSettings.spread === "auto" ? "auto" : "never",
     });
     readerRef.current?.viewport.layout();
-  }, [localSettings.lineHeight, localSettings.readingFontSize]);
+  }, [
+    localSettings.lineHeight,
+    localSettings.readingFontSize,
+    appSettings.spread,
+  ]);
 
   useEffect(() => {
     switch (appSettings.readingTheme) {
