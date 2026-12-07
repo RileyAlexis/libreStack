@@ -32,6 +32,7 @@ import { ptToFontScale } from "./fontPtToScale";
 
 // Components
 import { InReaderTopBar } from "../Reader/InReaderTopBar";
+import { justificationMap, spreadMap } from "./maps";
 
 // import "../Reader/Reader.css";
 
@@ -51,6 +52,7 @@ export const ProseReader: React.FC = () => {
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
+  const fontRef = useRef<string | null>(null);
 
   const themeRef = useRef<CustomProseTheme>(
     appSettings.readingTheme === "medium-light"
@@ -108,17 +110,17 @@ export const ProseReader: React.FC = () => {
           ? { type: "cfi", value: currentProgress }
           : undefined,
         pageTurnMode: "controlled",
-        spreadMode: appSettings.spread === "auto" ? "auto" : "never",
+        spreadMode: spreadMap[appSettings.spread],
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
         // layoutAutoResize: "container",
-        // pageHorizontalMargin: localSettings.readingMargins.left,
-        // pageVerticalMargin: 60,
+        pageHorizontalMargin: localSettings.readingMargins.top * 16,
+        pageVerticalMargin: localSettings.readingMargins.left * 16,
         getResource: (item) => {
           return from(streamer.fetchResource({ resourcePath: item.href }));
         },
         fontJustification:
-          localSettings.justification === "full" ? "justify" : "publisher",
+          justificationMap[localSettings.justification] ?? "publisher",
         fontScale: ptToFontScale(localSettings.readingFontSize),
       });
 
@@ -127,13 +129,10 @@ export const ProseReader: React.FC = () => {
           .get(itemId)
           ?.renderer.getDocumentFrame();
         if (!frame) return;
-        framesRef.current.add(frame as HTMLIFrameElement);
-        upsertStyle(
-          frame as HTMLIFrameElement,
-          "custom-theme",
-          themeCss(themeRef.current),
-        );
-      });
+        const iframe = frame as HTMLIFrameElement;
+        framesRef.current.add(iframe);
+        upsertStyle(iframe, "custom-theme", themeCss(themeRef.current));
+      }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
         console.log(readingPosition);
@@ -213,12 +212,22 @@ export const ProseReader: React.FC = () => {
       fontScale: ptToFontScale(localSettings.readingFontSize),
       lineHeight: localSettings.lineHeight,
       spreadMode: appSettings.spread === "auto" ? "auto" : "never",
+      pageVerticalMargin: localSettings.readingMargins.top * 16,
+      pageHorizontalMargin: localSettings.readingMargins.left * 16,
+      fontJustification:
+        justificationMap[localSettings.justification] ?? "publisher",
     });
+    console.log(fontRef.current);
+    fontRef.current = appSettings.readingFont.value;
     readerRef.current?.viewport.layout();
   }, [
     localSettings.lineHeight,
     localSettings.readingFontSize,
     appSettings.spread,
+    appSettings.readingFont,
+    localSettings.justification,
+    localSettings.readingMargins.top,
+    localSettings.readingMargins.left,
   ]);
 
   useEffect(() => {
@@ -259,7 +268,7 @@ export const ProseReader: React.FC = () => {
           <InReaderTopBar currentCfiRef={currentCfiRef} />
         </div>
       )}
-      <div
+      {/* <div
         className="readerTextArea"
         style={{
           // paddingTop: `${localSettings.readingMargins.top}em`,
@@ -270,13 +279,20 @@ export const ProseReader: React.FC = () => {
           height: "100%",
           boxSizing: "border-box",
         }}
-      >
-        <div
-          id="renderAreaId"
-          ref={renderAreaRef}
-          style={{ width: "100%", height: "100%" }}
-        />
-      </div>
+      > */}
+      <div
+        id="renderAreaId"
+        ref={renderAreaRef}
+        style={{
+          width: "100%",
+          height: "100%",
+          // paddingTop: `${localSettings.readingMargins.top}em`,
+          // paddingLeft: `${localSettings.readingMargins.left}em`,
+          // paddingRight: `${localSettings.readingMargins.right}em`,
+          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
+        }}
+      />
     </div>
+    // </div>
   );
 };
