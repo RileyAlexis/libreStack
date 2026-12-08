@@ -40,10 +40,11 @@ import { loadBook } from "./loadbook";
 import { ptToFontScale } from "./fontPtToScale";
 
 // Components
-import { InReaderTopBar } from "../Reader/InReaderTopBar";
-import { Button } from "@mui/material";
+import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
+import { InReaderTopBarProse } from "./InReaderTopBarProse";
 
-// import "../Reader/Reader.css";
+const createAppReader = gesturesEnhancer(createReader);
+export type AppReader = ReturnType<typeof createAppReader>;
 
 export const ProseReader: React.FC = () => {
   const { id } = useParams();
@@ -60,8 +61,11 @@ export const ProseReader: React.FC = () => {
       state.library.books.find((book) => book.id === Number(id))
         ?.readingProgress?.cfiLocation ?? "",
   );
-  const [toc, setToc] = useState<NonNullable<Manifest["nav"]>["toc"]>([]);
+  const book = useSelector((state: LibreRootState) =>
+    state.library.books.find((book) => book.id === Number(id)),
+  );
   const [progress, setProgress] = useState<string>("");
+  const [toc, setToc] = useState<NonNullable<Manifest["nav"]>["toc"]>([]);
   const [bookInfo, setBookInfo] = useState({
     title: "",
     chapterTitle: "",
@@ -81,12 +85,6 @@ export const ProseReader: React.FC = () => {
       : readerThemeMediumDark,
   );
   const framesRef = useRef(new Set<HTMLIFrameElement>());
-
-  // ! Unused at the moment - only set for InReaderTopBar
-  const currentCfiRef = useRef<string | null>(null);
-
-  const createAppReader = gesturesEnhancer(createReader);
-  type AppReader = ReturnType<typeof createAppReader>;
 
   useEffect(() => {
     if (!id) return;
@@ -163,8 +161,8 @@ export const ProseReader: React.FC = () => {
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
-        console.log("Reading Position");
-        console.log(readingPosition);
+        console.log("Reading Position", readingPosition);
+        setProgress(readingPosition.cfi);
         if (authStatus === "offline") {
           dispatch(
             addReadingProgressSyncStack({
@@ -201,15 +199,19 @@ export const ProseReader: React.FC = () => {
       );
 
       // ! Debug
-      reader.viewport.subscribe((viewport) => {
-        console.log("*******************viewport*******************");
-        console.log(viewport);
+      reader.navigation.navigation$.subscribe((navigation) => {
+        console.log("Navigation", navigation);
       });
 
-      reader.layoutInfo$.subscribe((layout) => {
-        console.log("*******************layout*******************");
-        console.log(layout);
-      });
+      // reader.viewport.subscribe((viewport) => {
+      //   console.log("*******************viewport*******************");
+      //   console.log(viewport);
+      // });
+
+      // reader.layoutInfo$.subscribe((layout) => {
+      //   console.log("*******************layout*******************");
+      //   console.log(layout);
+      // });
 
       // ! End Debug
 
@@ -258,21 +260,21 @@ export const ProseReader: React.FC = () => {
   }, [id]);
 
   // ! Debug Stuff
-  useEffect(() => {
-    console.log(
-      "*********************Reader Ref********************************",
-    );
-    console.log(readerRef.current);
-  }, [readerRef.current]);
+  // useEffect(() => {
+  //   console.log(
+  //     "*********************Reader Ref********************************",
+  //   );
+  //   console.log(readerRef.current);
+  // }, [readerRef.current]);
 
-  useEffect(() => {
-    console.log(bookInfo);
-  }, [bookInfo]);
+  // useEffect(() => {
+  //   console.log(bookInfo);
+  // }, [bookInfo]);
 
-  useEffect(() => {
-    console.log("*********************TOC********************************");
-    console.log(toc);
-  }, [toc]);
+  // useEffect(() => {
+  //   console.log("*********************TOC********************************");
+  //   console.log(toc);
+  // }, [toc]);
 
   // ! End debug stuff
 
@@ -349,7 +351,7 @@ export const ProseReader: React.FC = () => {
     >
       {isMenuShowing && (
         <div className="inReaderTopbarWrapper">
-          <InReaderTopBar currentCfiRef={currentCfiRef} />
+          <InReaderTopBarProse bookInfo={bookInfo} progress={progress} />
         </div>
       )}
       {/* <div
@@ -377,32 +379,12 @@ export const ProseReader: React.FC = () => {
         }}
       />
       {isMenuShowing && (
-        <div className="inReaderBottomBar">
-          <div className="inReaderBottomBarContent">
-            {bookInfo.title} - {bookInfo.chapterTitle} - {bookInfo.chapterPage}{" "}
-            of {bookInfo.chapterPages}
-            <div>
-              <ul>
-                {toc.map((item) => (
-                  <li key={item.path}>
-                    <Button
-                      variant="outlined"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        readerRef.current?.navigation.goToUrl(
-                          `file://${item.href}`,
-                        );
-                        setIsMenuShowing(false);
-                      }}
-                    >
-                      {item.title}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
+        <InReaderBottomBarProse
+          bookInfo={bookInfo}
+          toc={toc}
+          readerRef={readerRef}
+          book={book}
+        />
       )}
     </div>
     // </div>
