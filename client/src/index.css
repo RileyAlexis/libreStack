@@ -144,6 +144,10 @@
     font-size: var(--h6);
   }
 
+  .prose-reader-enhancer-loading-logo {
+    display: none;
+  }
+
   .primaryContainer {
     height: 100dvh;
     width: 100dvw;
