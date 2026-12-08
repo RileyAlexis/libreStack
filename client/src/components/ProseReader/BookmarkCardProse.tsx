@@ -42,7 +42,7 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
   );
-  const [page, setPage] = useState<ConsolidatedResource>();
+  const [_, setPage] = useState<ConsolidatedResource>();
 
   const handleSelectBookmark = () => {
     if (!isEditing) {

@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction } from "react";
-import type { BookType } from "@/types/BookType";
+// import type { BookType } from "@/types/BookType";
 
 // Prose
 import type { AppReader } from "./ProseReader";
@@ -14,7 +14,7 @@ import "./InReaderTocDrawer.css";
 interface InReaderTocDrawerProps {
   toc: NonNullable<Manifest["nav"]>["toc"];
   readerRef: React.RefObject<AppReader | null>;
-  book: BookType | undefined;
+  //   book: BookType | undefined;
   isTocOpen: boolean;
   setIsTocOpen: Dispatch<SetStateAction<boolean>>;
 }
@@ -22,7 +22,7 @@ interface InReaderTocDrawerProps {
 export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
   toc,
   readerRef,
-  book,
+  //   book,
   isTocOpen,
   setIsTocOpen,
 }) => {

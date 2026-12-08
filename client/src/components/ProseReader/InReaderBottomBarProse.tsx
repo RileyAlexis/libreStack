@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { BookType } from "@/types/BookType";
 
 // Prose
@@ -108,7 +108,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
         </Button>
       </div>
       <InReaderTocDrawer
-        book={book}
+        // book={book}
         toc={toc}
         readerRef={readerRef}
         isTocOpen={isTocOpen}
