@@ -151,7 +151,11 @@ export const MainMenu: React.FC = () => {
                     onChange={() => dispatch(toggleEpubJs())}
                   />
                 }
-                label="Use Epub-js"
+                label={
+                  localSettings.useEpubJs
+                    ? "Using EpubJs"
+                    : "Using Prose Reader"
+                }
               />
             </MenuItem>
             <MenuItem

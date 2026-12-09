@@ -107,9 +107,7 @@ export const ProseReader: React.FC = () => {
     async function run() {
       const streamer = await createStreamer();
       const manifestResponse = await streamer.fetchManifest();
-      console.log(manifestResponse);
       const manifest = await manifestResponse.json();
-      console.log(manifest);
       if (cancelled) return;
       setToc(manifest.nav?.toc ?? []);
       let currentProgress: string = "";
@@ -161,7 +159,6 @@ export const ProseReader: React.FC = () => {
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
-        console.log("Reading Position", readingPosition);
         setProgress(readingPosition.cfi);
         if (authStatus === "offline") {
           dispatch(
@@ -198,27 +195,8 @@ export const ProseReader: React.FC = () => {
         },
       );
 
-      // ! Debug
-      reader.navigation.navigation$.subscribe((navigation) => {
-        console.log("Navigation", navigation);
-      });
-
-      // reader.viewport.subscribe((viewport) => {
-      //   console.log("*******************viewport*******************");
-      //   console.log(viewport);
-      // });
-
-      // reader.layoutInfo$.subscribe((layout) => {
-      //   console.log("*******************layout*******************");
-      //   console.log(layout);
-      // });
-
-      // ! End Debug
-
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
-
-        console.log("end.absolutePageIndex", state.end.absolutePageIndex);
 
         while (chapter?.subChapter) chapter = chapter.subChapter;
         setBookInfo({
@@ -241,12 +219,9 @@ export const ProseReader: React.FC = () => {
       });
 
       reader.navigation.goToCfi(progress);
-
       syncStatusBarToTheme(appSettings.readingTheme);
-
       readerRef.current = reader;
       reader.mount(document.getElementById("renderAreaId")!);
-
       reader.viewport.layout();
     }
 
@@ -259,29 +234,7 @@ export const ProseReader: React.FC = () => {
     };
   }, [id]);
 
-  // ! Debug Stuff
-  // useEffect(() => {
-  //   console.log(
-  //     "*********************Reader Ref********************************",
-  //   );
-  //   console.log(readerRef.current);
-  // }, [readerRef.current]);
-
-  // useEffect(() => {
-  //   console.log(bookInfo);
-  // }, [bookInfo]);
-
-  // useEffect(() => {
-  //   console.log("*********************TOC********************************");
-  //   console.log(toc);
-  // }, [toc]);
-
-  // ! End debug stuff
-
   useEffect(() => {
-    // console.log(readerRef.current?.navigation.getNavigation().anchor?.cfi);
-    // console.log(readerRef?.current?.id);
-    console.log(readerRef.current);
     readerRef.current?.settings.update({
       fontScale: ptToFontScale(localSettings.readingFontSize),
       lineHeight: localSettings.lineHeight,
@@ -291,7 +244,6 @@ export const ProseReader: React.FC = () => {
       fontJustification:
         justificationMap[localSettings.justification] ?? "publisher",
     });
-    console.log(fontRef.current);
     fontRef.current = appSettings.readingFont.value;
     readerRef.current?.viewport.layout();
   }, [
@@ -354,28 +306,16 @@ export const ProseReader: React.FC = () => {
           <InReaderTopBarProse bookInfo={bookInfo} progress={progress} />
         </div>
       )}
-      {/* <div
-        className="readerTextArea"
-        style={{
-          // paddingTop: `${localSettings.readingMargins.top}em`,
-          // paddingLeft: `${localSettings.readingMargins.left}em`,
-          // paddingRight: `${localSettings.readingMargins.right}em`,
-          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
-          width: "100%",
-          height: "100%",
-          boxSizing: "border-box",
-        }}
-      > */}
       <div
         id="renderAreaId"
         ref={renderAreaRef}
         style={{
           width: "100%",
           height: "100%",
-          // paddingTop: `${localSettings.readingMargins.top}em`,
-          // paddingLeft: `${localSettings.readingMargins.left}em`,
-          // paddingRight: `${localSettings.readingMargins.right}em`,
-          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
+          paddingTop: `${localSettings.readingMargins.top}em`,
+          paddingLeft: `${localSettings.readingMargins.left}em`,
+          paddingRight: `${localSettings.readingMargins.right}em`,
+          paddingBottom: `${localSettings.readingMargins.bottom}em`,
         }}
       />
       {isMenuShowing && (

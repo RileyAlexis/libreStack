@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
 import type { AppDispatch } from "@/redux/store";
@@ -58,20 +58,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
     (state: LibreRootState) => state.locationStack,
   );
   const dispatch = useDispatch<AppDispatch>();
-
-  // ! Debug
-  //   useEffect(() => {
-  //     console.log("book", book);
-  //   }, [book]);
-
-  //   useEffect(() => {
-  //     console.log("bookInfo", bookInfo);
-  //   }, [bookInfo]);
-
-  useEffect(() => {
-    console.log("location Stack", locationStack);
-  }, [locationStack]);
-  // ! End Debug
 
   const handleOpenDrawer = (e: React.MouseEvent) => {
     e.stopPropagation();
