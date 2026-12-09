@@ -37,7 +37,6 @@ import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
 import type { LibreRootState } from "@/types/LibreRootState";
 
 import "./InReaderBottomBarProse.css";
-import { NumberSpinner } from "../UI/NumberSpinner";
 
 interface InReaderBottomBarProseProps {
   bookInfo: {
