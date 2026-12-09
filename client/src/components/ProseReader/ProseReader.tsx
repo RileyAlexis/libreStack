@@ -38,6 +38,8 @@ import { resetStatusBarToDefault } from "./resetStatusBarToDefault";
 import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
 import { loadBook } from "./loadbook";
 import { ptToFontScale } from "./fontPtToScale";
+import { getTotalPages } from "./getTotalPages";
+import { computeCurrentPage } from "./computeCurrentPage";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -64,6 +66,19 @@ export const ProseReader: React.FC = () => {
   const book = useSelector((state: LibreRootState) =>
     state.library.books.find((book) => book.id === Number(id)),
   );
+
+  // Book Data
+  const [pagesPerItem, setPagesPerItem] = useState<number[]>([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const lastBeginRef = useRef<{
+    spineItemIndex?: number;
+    pageIndexInSpineItem?: number;
+  }>({});
+  const [totalPages, setTotalPages] = useState(0);
+  const [bookSource, setBookSource] = useState<{
+    manifest: Manifest;
+    streamer: Streamer;
+  } | null>(null);
   const [progress, setProgress] = useState<string>("");
   const [toc, setToc] = useState<NonNullable<Manifest["nav"]>["toc"]>([]);
   const [bookInfo, setBookInfo] = useState({
@@ -78,6 +93,7 @@ export const ProseReader: React.FC = () => {
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
   const fontRef = useRef<string | null>(appSettings.readingFont.label);
+  const pagesPerItemRef = useRef<number[]>([]);
 
   const themeRef = useRef<CustomProseTheme>(
     appSettings.readingTheme === "medium-light"
@@ -195,9 +211,30 @@ export const ProseReader: React.FC = () => {
         },
       );
 
+      // ! Debug
+      // reader.layoutInfo$.subscribe((info) => {
+      //   console.log("layout info", info);
+      // });
+
+      // reader.layout$.subscribe((layout) => {
+      //   console.log("layout sub", layout);
+      // });
+
+      // reader.context.subscribe((context) => {
+      //   console.log("context", context);
+      // });
+
+      // ! End Debug
+
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
-
+        lastBeginRef.current = {
+          spineItemIndex: state.begin.spineItemIndex,
+          pageIndexInSpineItem: state.begin.pageIndexInSpineItem,
+        };
+        setCurrentPage(
+          computeCurrentPage(lastBeginRef.current, pagesPerItemRef.current),
+        );
         while (chapter?.subChapter) chapter = chapter.subChapter;
         setBookInfo({
           title: manifest.title,
@@ -223,6 +260,7 @@ export const ProseReader: React.FC = () => {
       readerRef.current = reader;
       reader.mount(document.getElementById("renderAreaId")!);
       reader.viewport.layout();
+      setBookSource({ manifest, streamer });
     }
 
     run();
@@ -295,6 +333,71 @@ export const ProseReader: React.FC = () => {
     localSettings.letterSpacing,
     localSettings.wordSpacing,
   ]);
+
+  useEffect(() => {
+    if (!bookSource || !renderAreaRef.current) return;
+    const { width, height } = renderAreaRef.current.getBoundingClientRect();
+    const { promise, cancel } = getTotalPages({
+      manifest: bookSource.manifest,
+      getResource: (item) =>
+        from(bookSource.streamer.fetchResource({ resourcePath: item.href })),
+      settings: {
+        theme: "bright",
+        pageTurnMode: "controlled",
+        spreadMode: spreadMap[appSettings.spread],
+        lineHeight: localSettings.lineHeight,
+        pageHorizontalMargin: localSettings.readingMargins.left * 16,
+        pageVerticalMargin: localSettings.readingMargins.top * 16,
+        fontJustification:
+          justificationMap[localSettings.justification] ?? "publisher",
+        fontScale: ptToFontScale(localSettings.readingFontSize),
+      },
+      width,
+      height,
+      onDocumentFrame: (iframe) => {
+        upsertStyle(iframe, "custom-fonts", fontCss(fontRef.current));
+        upsertStyle(
+          iframe,
+          "custom-spacing",
+          spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
+        );
+      },
+    });
+    promise
+      .then(({ totalPages, pagesPerItem }) => {
+        setTotalPages(totalPages);
+        setPagesPerItem(pagesPerItem);
+      })
+      .catch(() => null);
+    return cancel;
+  }, [
+    bookSource,
+    localSettings.lineHeight,
+    localSettings.readingFontSize,
+    appSettings.spread,
+    appSettings.readingFont,
+    localSettings.justification,
+    localSettings.readingMargins.top,
+    localSettings.readingMargins.left,
+    localSettings.letterSpacing,
+    localSettings.wordSpacing,
+  ]);
+
+  useEffect(() => {
+    pagesPerItemRef.current = pagesPerItem;
+    setCurrentPage(computeCurrentPage(lastBeginRef.current, pagesPerItem));
+  }, [pagesPerItem]);
+
+  // ! Debug
+  useEffect(() => {
+    console.log("Total Pages", totalPages);
+  }, [totalPages]);
+
+  useEffect(() => {
+    console.log("Current Page", currentPage);
+  });
+
+  // ! End Debug
 
   return (
     <div
