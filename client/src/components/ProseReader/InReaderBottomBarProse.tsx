@@ -30,7 +30,7 @@ import { InReaderTocDrawer } from "./InReaderTocDrawer";
 import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
 import type { LibreRootState } from "@/types/LibreRootState";
 
-import "../Reader/InReaderBottomBar.css";
+import "./InReaderBottomBarProse.css";
 
 interface InReaderBottomBarProseProps {
   bookInfo: {

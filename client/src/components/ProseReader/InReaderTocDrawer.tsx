@@ -1,7 +1,5 @@
 import { type Dispatch, type SetStateAction } from "react";
 
-// import type { BookType } from "@/types/BookType";
-
 // Prose
 import type { Manifest } from "@prose-reader/core";
 
