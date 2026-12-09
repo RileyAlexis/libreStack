@@ -47,7 +47,6 @@ import { SeriesManager } from "./components/SeriesManager/SeriesManager";
 import { ServerManager } from "./components/ServerManager/ServerManager";
 import { ProseReader } from "./components/ProseReader/ProseReader";
 
-// import "./App.css";
 import { CollectionBooks } from "./components/Library/CollectionCard/CollectionBooks";
 import { CollectionManager } from "./components/CollectionManager/CollectionManager";
 import { useStandaloneMode } from "./utils/IsStandAlone";
