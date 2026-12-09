@@ -18,7 +18,7 @@ export const AboutDialog: React.FC<AboutDialogProps> = ({ setIsAboutOpen }) => {
       </IconButton>
       <div className="aboutContainer">
         <img src="/libreStackLogoTitle.svg" height="50px" />
-        <Typography variant="h6">v1.01.01</Typography>
+        <Typography variant="h6">v1.2.0</Typography>
         <Typography variant="body1">
           <Link
             target="_blank"
