@@ -1,8 +1,8 @@
 import { type Dispatch, type SetStateAction } from "react";
+
 // import type { BookType } from "@/types/BookType";
 
 // Prose
-import type { AppReader } from "./ProseReader";
 import type { Manifest } from "@prose-reader/core";
 
 // UI
@@ -13,16 +13,14 @@ import "./InReaderTocDrawer.css";
 
 interface InReaderTocDrawerProps {
   toc: NonNullable<Manifest["nav"]>["toc"];
-  readerRef: React.RefObject<AppReader | null>;
-  //   book: BookType | undefined;
+  handleGoToToc: (title: string, href: string) => void;
   isTocOpen: boolean;
   setIsTocOpen: Dispatch<SetStateAction<boolean>>;
 }
 
 export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
   toc,
-  readerRef,
-  //   book,
+  handleGoToToc,
   isTocOpen,
   setIsTocOpen,
 }) => {
@@ -53,7 +51,7 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
               color="inherit"
               onClick={(e) => {
                 e.preventDefault();
-                readerRef.current?.navigation.goToUrl(`file://${item.href}`);
+                handleGoToToc(item.title, item.href);
                 setIsTocOpen(false);
               }}
             >

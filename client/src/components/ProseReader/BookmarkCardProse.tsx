@@ -1,11 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router";
-import type { AppReader } from "./ProseReader";
 
 // Redux
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
-import { addLocationStack } from "@/redux/reducers/LocationStackReducer";
 
 import type { BookmarkType } from "@/types/BookType";
 
@@ -22,18 +20,15 @@ import {
 } from "@/redux/reducers/SyncReducer";
 
 import "./BookmarkCardProse.css";
-import type { ConsolidatedResource } from "@prose-reader/core";
 
 interface BookmarkCardProseProps {
   bookmark: BookmarkType;
-  handleNavigate: (href: string) => void;
-  readerRef: React.RefObject<AppReader | null>;
+  handleGoToBookmark: (title: string, href: string) => void;
 }
 
 export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
   bookmark,
-  handleNavigate,
-  readerRef,
+  handleGoToBookmark,
 }) => {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
@@ -42,17 +37,10 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
   );
-  const [_, setPage] = useState<ConsolidatedResource>();
 
   const handleSelectBookmark = () => {
     if (!isEditing) {
-      dispatch(
-        addLocationStack({
-          title: bookmark.name,
-          cfiLocation: bookmark.cfiLocation,
-        }),
-      );
-      handleNavigate(bookmark.cfiLocation);
+      handleGoToBookmark(bookmark.name, bookmark.cfiLocation);
     }
   };
 
@@ -114,17 +102,6 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
     dispatch(removeBookmark({ bookId: Number(id), markId: bookmark.id }));
     setIsEditing(false);
   };
-
-  useEffect(() => {
-    const subscription = readerRef.current
-      ?.locateResource({ cfi: bookmark.cfiLocation })
-      .subscribe(({ meta }) => {
-        setPage(meta);
-        console.log(meta);
-      });
-
-    return () => subscription?.unsubscribe();
-  }, [readerRef.current, bookmark.cfiLocation]);
 
   return (
     <div className="bookmarkCardContainer" onClick={handleSelectBookmark}>

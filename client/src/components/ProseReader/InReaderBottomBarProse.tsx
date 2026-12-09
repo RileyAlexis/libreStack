@@ -1,19 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
+import type { AppDispatch } from "@/redux/store";
+
+// Actions
+import {
+  setReadingLocation,
+  addLocationStack,
+  removeMostRecentStack,
+  clearLocationStack,
+} from "@/redux/reducers/LocationStackReducer";
 
 // Prose
 import type { Manifest } from "@prose-reader/core";
 import type { AppReader } from "./ProseReader";
 
 // UI
-import { Typography, Button } from "@mui/material";
-import { BookBookmarkIcon, PanelLeftOpenIcon } from "lucide-react";
+import { Typography, Button, Tooltip, IconButton } from "@mui/material";
+import {
+  BookBookmarkIcon,
+  PanelLeftOpenIcon,
+  StepBackIcon,
+  EraserIcon,
+} from "lucide-react";
 
 // Components
 import { InReaderTocDrawer } from "./InReaderTocDrawer";
 
-import "../Reader/InReaderBottomBar.css";
 import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
+import type { LibreRootState } from "@/types/LibreRootState";
+
+import "../Reader/InReaderBottomBar.css";
 
 interface InReaderBottomBarProseProps {
   bookInfo: {
@@ -37,6 +54,10 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const isSmallScreen = window.innerWidth <= 450;
   const [isTocOpen, setIsTocOpen] = useState(false);
   const [isBookmarksOpen, setIsBookmarksOpen] = useState(false);
+  const locationStack = useSelector(
+    (state: LibreRootState) => state.locationStack,
+  );
+  const dispatch = useDispatch<AppDispatch>();
 
   // ! Debug
   //   useEffect(() => {
@@ -46,6 +67,10 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   //   useEffect(() => {
   //     console.log("bookInfo", bookInfo);
   //   }, [bookInfo]);
+
+  useEffect(() => {
+    console.log("location Stack", locationStack);
+  }, [locationStack]);
   // ! End Debug
 
   const handleOpenDrawer = (e: React.MouseEvent) => {
@@ -56,6 +81,41 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const handleOpenBookmarks = (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsBookmarksOpen(true);
+  };
+
+  const handleToGoToc = (title: string, href: string) => {
+    const data = readerRef.current?.navigation.getNavigation().anchor?.cfi;
+    if (locationStack.readingCfiLocation === "") {
+      dispatch(setReadingLocation(data ?? ""));
+    } else {
+      dispatch(addLocationStack({ title: title, cfiLocation: data ?? "" }));
+    }
+    readerRef.current?.navigation.goToUrl(`file://${href}`);
+    setIsTocOpen(false);
+  };
+
+  const handleGoToBookmark = (title: string, href: string) => {
+    setIsBookmarksOpen(false);
+    const data = readerRef.current?.navigation.getNavigation().anchor?.cfi;
+    if (locationStack.readingCfiLocation === "") {
+      dispatch(setReadingLocation(data ?? ""));
+    } else {
+      dispatch(addLocationStack({ title: title, cfiLocation: data ?? "" }));
+    }
+    readerRef.current?.navigation.goToCfi(href);
+  };
+
+  const handleNavigate = (href: string) => {
+    readerRef.current?.navigation.goToCfi(href);
+  };
+
+  const handleNavigateBack = (href: string) => {
+    dispatch(removeMostRecentStack());
+    handleNavigate(href);
+  };
+
+  const handleResetStack = () => {
+    dispatch(clearLocationStack());
   };
 
   return (
@@ -98,6 +158,29 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             </div>
           )}
         </div>
+        <div className="inReaderBottomBarStackButtons">
+          {locationStack.stack.length > 0 && (
+            <>
+              <Button
+                startIcon={<StepBackIcon />}
+                variant="text"
+                onClick={() =>
+                  handleNavigateBack(
+                    locationStack.stack.at(-2)?.cfiLocation ??
+                      locationStack.readingCfiLocation,
+                  )
+                }
+              >
+                {locationStack.stack.at(-2)?.title ?? "Original"}
+              </Button>
+              <Tooltip title="Clear Navigation Stack">
+                <IconButton onClick={handleResetStack}>
+                  <EraserIcon />
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+        </div>
         <Button
           variant="text"
           size="small"
@@ -108,9 +191,8 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
         </Button>
       </div>
       <InReaderTocDrawer
-        // book={book}
+        handleGoToToc={handleToGoToc}
         toc={toc}
-        readerRef={readerRef}
         isTocOpen={isTocOpen}
         setIsTocOpen={setIsTocOpen}
       />
@@ -118,6 +200,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
         readerRef={readerRef}
         setIsBookmarksOpen={setIsBookmarksOpen}
         isBookmarksOpen={isBookmarksOpen}
+        handleGoToBookmark={handleGoToBookmark}
       />
     </div>
   );

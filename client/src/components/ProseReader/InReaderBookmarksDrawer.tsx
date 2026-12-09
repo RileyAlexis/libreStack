@@ -17,21 +17,17 @@ interface InReaderBookmarksDrawerProps {
   readerRef: React.RefObject<AppReader | null>;
   isBookmarksOpen: boolean;
   setIsBookmarksOpen: Dispatch<SetStateAction<boolean>>;
+  handleGoToBookmark: (title: string, href: string) => void;
 }
 
 export const InReaderBookmarksDrawer: React.FC<
   InReaderBookmarksDrawerProps
-> = ({ readerRef, isBookmarksOpen, setIsBookmarksOpen }) => {
+> = ({ isBookmarksOpen, setIsBookmarksOpen, handleGoToBookmark }) => {
   const { id } = useParams();
   const bookmarks = useSelector(
     (state: LibreRootState) =>
       state.library.books.find((book) => book.id === Number(id))?.bookmarks,
   );
-
-  const handleNavigate = (href: string) => {
-    readerRef?.current?.navigation.goToCfi(href);
-    setIsBookmarksOpen(false);
-  };
 
   return (
     <Drawer
@@ -59,8 +55,7 @@ export const InReaderBookmarksDrawer: React.FC<
             <BookmarkCardProse
               key={mark.cfiLocation}
               bookmark={mark}
-              handleNavigate={handleNavigate}
-              readerRef={readerRef}
+              handleGoToBookmark={handleGoToBookmark}
             />
           ))}
         {!bookmarks ||
