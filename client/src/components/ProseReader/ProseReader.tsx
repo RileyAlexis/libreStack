@@ -185,6 +185,7 @@ export const ProseReader: React.FC = () => {
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
+        setActivityKey((k) => k + 1);
         setProgress(readingPosition.cfi);
         if (authStatus === "offline") {
           dispatch(
@@ -261,6 +262,7 @@ export const ProseReader: React.FC = () => {
         const ratio = tapX / width;
         const isCenter = ratio > 0.3 && ratio < 0.7;
         if (event.type === "tap" && isCenter) {
+          setActivityKey((k) => k + 1);
           setIsMenuShowing((prev) => !prev);
         }
       });
