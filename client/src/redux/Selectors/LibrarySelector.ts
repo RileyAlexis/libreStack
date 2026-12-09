@@ -466,10 +466,31 @@ export const selectUnifiedLibraryState = createSelector(
       });
     }
 
-    const collectionEntries = Object.values(collectionsMap).map((entry) => ({
-      ...entry,
-      collectionBooks: selectCollectionOrder(entry.collectionBooks, sortBy),
-    }));
+    const collectionEntries = Object.values(collectionsMap).map((entry) => {
+      let lastRead: Date | null = null;
+      let dateAdded: Date | null = null;
+
+      entry.collectionBooks.forEach((book) => {
+        const bookLastRead = book.readingProgress?.lastRead
+          ? new Date(book.readingProgress.lastRead)
+          : null;
+        const bookAddedDate = book.addedDate ? new Date(book.addedDate) : null;
+
+        if (bookLastRead && (!lastRead || lastRead < bookLastRead)) {
+          lastRead = bookLastRead;
+        }
+        if (bookAddedDate && (!dateAdded || bookAddedDate < dateAdded)) {
+          dateAdded = bookAddedDate;
+        }
+      });
+
+      return {
+        ...entry,
+        lastRead,
+        dateAdded,
+        collectionBooks: selectCollectionOrder(entry.collectionBooks, sortBy),
+      };
+    });
 
     // --- Series + standalone books. A book only becomes a standalone
     // BookCard entry if it belongs to neither a series nor a collection. ---

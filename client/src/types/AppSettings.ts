@@ -9,7 +9,7 @@ export interface AppSettings {
   isLibraryLoading: boolean;
 }
 
-export type SpreadType = "none" | "auto";
+export type SpreadType = "none" | "auto" | "always";
 
 export interface LibraryLayout {
   base: "Grid" | "List";

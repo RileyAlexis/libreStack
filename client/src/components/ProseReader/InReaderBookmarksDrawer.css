@@ -1,0 +1,9 @@
+.drawerBookmarksContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25em;
+  margin-left: 0.5em;
+  margin-right: 0.5em;
+  margin-top: env(safe-area-inset-top);
+}

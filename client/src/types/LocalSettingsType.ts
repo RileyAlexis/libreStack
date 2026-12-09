@@ -9,6 +9,7 @@ export interface LocalSettingsType {
   wordSpacing: number | "normal";
   letterSpacing: number | "normal";
   justification: "left" | "full" | "right";
+  useEpubJs: boolean;
 }
 
 export interface ReadingMarginsType {
