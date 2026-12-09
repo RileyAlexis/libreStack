@@ -88,19 +88,24 @@ export const ProseReader: React.FC = () => {
     chapterPages: 0,
     bookPercent: 0,
   });
+  // End Book Data
+
   const [isMenuShowing, setIsMenuShowing] = useState(false);
+  const [isCalculatingTotalPages, setIsCalculatingTotalPages] = useState(false);
+
+  // UseRefs
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
   const readerRootRef = useRef<HTMLDivElement>(null);
   const renderAreaRef = useRef<HTMLDivElement>(null);
   const fontRef = useRef<string | null>(appSettings.readingFont.label);
   const pagesPerItemRef = useRef<number[]>([]);
-
   const themeRef = useRef<CustomProseTheme>(
     appSettings.readingTheme === "medium-light"
       ? readerThemeMediumLight
       : readerThemeMediumDark,
   );
   const framesRef = useRef(new Set<HTMLIFrameElement>());
+  // End UseRefs
 
   useEffect(() => {
     if (!id) return;
@@ -156,6 +161,7 @@ export const ProseReader: React.FC = () => {
         fontJustification:
           justificationMap[localSettings.justification] ?? "publisher",
         fontScale: ptToFontScale(localSettings.readingFontSize),
+        fontWeight: 400,
       });
 
       reader.hookManager.register("item.onDocumentLoad", async ({ itemId }) => {
@@ -272,6 +278,7 @@ export const ProseReader: React.FC = () => {
     };
   }, [id]);
 
+  // Layout adjustment useEffects
   useEffect(() => {
     readerRef.current?.settings.update({
       fontScale: ptToFontScale(localSettings.readingFontSize),
@@ -294,6 +301,7 @@ export const ProseReader: React.FC = () => {
     localSettings.readingMargins.left,
   ]);
 
+  // Theme adjustment useEffect
   useEffect(() => {
     switch (appSettings.readingTheme) {
       case "light":
@@ -334,7 +342,9 @@ export const ProseReader: React.FC = () => {
     localSettings.wordSpacing,
   ]);
 
+  // Calculate Total Pages useEffect
   useEffect(() => {
+    setIsCalculatingTotalPages(true);
     if (!bookSource || !renderAreaRef.current) return;
     const { width, height } = renderAreaRef.current.getBoundingClientRect();
     const { promise, cancel } = getTotalPages({
@@ -368,7 +378,10 @@ export const ProseReader: React.FC = () => {
         setTotalPages(totalPages);
         setPagesPerItem(pagesPerItem);
       })
-      .catch(() => null);
+      .catch(() => null)
+      .finally(() => {
+        setIsCalculatingTotalPages(false);
+      });
     return cancel;
   }, [
     bookSource,
@@ -387,6 +400,8 @@ export const ProseReader: React.FC = () => {
     pagesPerItemRef.current = pagesPerItem;
     setCurrentPage(computeCurrentPage(lastBeginRef.current, pagesPerItem));
   }, [pagesPerItem]);
+
+  // End Page calculation useEffects
 
   // ! Debug
   useEffect(() => {
@@ -415,10 +430,6 @@ export const ProseReader: React.FC = () => {
         style={{
           width: "100%",
           height: "100%",
-          // paddingTop: `${localSettings.readingMargins.top}em`,
-          // paddingLeft: `${localSettings.readingMargins.left}em`,
-          // paddingRight: `${localSettings.readingMargins.right}em`,
-          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
         }}
       />
       {isMenuShowing && (
@@ -427,6 +438,9 @@ export const ProseReader: React.FC = () => {
           toc={toc}
           readerRef={readerRef}
           book={book}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          isCalculatingTotalPages={isCalculatingTotalPages}
         />
       )}
     </div>

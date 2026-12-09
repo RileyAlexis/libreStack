@@ -16,7 +16,13 @@ import type { Manifest } from "@prose-reader/core";
 import type { AppReader } from "./ProseReader";
 
 // UI
-import { Typography, Button, Tooltip, IconButton } from "@mui/material";
+import {
+  Typography,
+  Button,
+  Tooltip,
+  IconButton,
+  CircularProgress,
+} from "@mui/material";
 import {
   BookBookmarkIcon,
   PanelLeftOpenIcon,
@@ -31,6 +37,7 @@ import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
 import type { LibreRootState } from "@/types/LibreRootState";
 
 import "./InReaderBottomBarProse.css";
+import { NumberSpinner } from "../UI/NumberSpinner";
 
 interface InReaderBottomBarProseProps {
   bookInfo: {
@@ -43,6 +50,9 @@ interface InReaderBottomBarProseProps {
   toc: NonNullable<Manifest["nav"]>["toc"];
   readerRef: React.RefObject<AppReader | null>;
   book: BookType | undefined;
+  currentPage: number;
+  totalPages: number;
+  isCalculatingTotalPages: boolean;
 }
 
 export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
@@ -50,6 +60,9 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   toc,
   book,
   readerRef,
+  currentPage,
+  totalPages,
+  isCalculatingTotalPages,
 }) => {
   const isSmallScreen = window.innerWidth <= 450;
   const [isTocOpen, setIsTocOpen] = useState(false);
@@ -119,11 +132,14 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           {!isSmallScreen && (
             <div className="inReaderBottomBarProgress">
               <Typography>
-                Page {bookInfo.chapterPage} of {bookInfo.chapterPages} in
-                chapter
+                {bookInfo.chapterPage} of {bookInfo.chapterPages} in chapter
               </Typography>
-
-              <Typography>{bookInfo.bookPercent}% through book</Typography>
+              {!isCalculatingTotalPages && (
+                <Typography>
+                  {currentPage} of {totalPages} in Book
+                </Typography>
+              )}
+              {isCalculatingTotalPages && <CircularProgress size={18} />}
             </div>
           )}
           {!isSmallScreen && (
@@ -137,10 +153,12 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
               <Typography variant="caption">
                 {bookInfo.chapterPage}/{bookInfo.chapterPages}
               </Typography>
-
-              <Typography variant="caption">
-                {bookInfo.bookPercent}% through book
-              </Typography>
+              {!isCalculatingTotalPages && (
+                <Typography variant="caption">
+                  {currentPage} / {totalPages}
+                </Typography>
+              )}
+              {isCalculatingTotalPages && <CircularProgress size={18} />}
             </div>
           )}
         </div>
