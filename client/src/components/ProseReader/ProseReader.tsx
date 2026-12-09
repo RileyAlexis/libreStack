@@ -312,10 +312,10 @@ export const ProseReader: React.FC = () => {
         style={{
           width: "100%",
           height: "100%",
-          paddingTop: `${localSettings.readingMargins.top}em`,
-          paddingLeft: `${localSettings.readingMargins.left}em`,
-          paddingRight: `${localSettings.readingMargins.right}em`,
-          paddingBottom: `${localSettings.readingMargins.bottom}em`,
+          // paddingTop: `${localSettings.readingMargins.top}em`,
+          // paddingLeft: `${localSettings.readingMargins.left}em`,
+          // paddingRight: `${localSettings.readingMargins.right}em`,
+          // paddingBottom: `${localSettings.readingMargins.bottom}em`,
         }}
       />
       {isMenuShowing && (
