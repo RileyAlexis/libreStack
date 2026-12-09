@@ -119,7 +119,7 @@ Non-admin users can create libraries which will be created in a folder {libreSta
 
 ## Add Books to Library
 
-Books can be uploaded through the app: Manage -> Upload Book. Currently LibreStack only recognizes epub files and cannot parse .cbz files. If LibreStack does not have write access to the library folder upload will fail. Books can be manually added to the folder or subfolders within the library and the scan will pick them up: Library -> Scan Library. Malformed ebooks may not be picked up by the scan. For specifics on which books fail check the server logs `docker compose logs app -f` or the Parsing Errors dialog in the Server Settings screen in the app.
+Books can be uploaded through the app: Manage -> Upload Book. Librestack will parse Epub, CBZ, CBR and CB7 files. If LibreStack does not have write access to the library folder upload will fail. Books can be manually added to the folder or subfolders within the library and the scan will pick them up: Library -> Scan Library. Malformed ebooks may not be picked up by the scan. For specifics on which books fail check the server logs `docker compose logs app -f` or the Parsing Errors dialog in the Server Settings screen in the app.
 
 ## Mobile App
 
@@ -133,7 +133,7 @@ may agressively limit the space available for use. Recommend only storing a smal
 
 ## Book Metadata
 
-LibreStack connects to both Open Library and Wikidata in order to download metadata for each book. Availablilty of data for a given book is spotty. Librestack will attempt to place books into a series and order if data is available. This can also be set manually on the Edit Metadata screen.
+LibreStack connects to both Open Library and Wikidata in order to download metadata for each book. Availablilty of data for a given book is spotty. Librestack will attempt to place books into a series and order if data is available. This can also be set manually on the Edit Metadata screen. Mismatches can be fixed using the Fix Mismatch dialog for each book.
 
 ## Tech
 
@@ -143,7 +143,7 @@ Librestack uses Dotnet 10 on the back end with a Postgres 17 database and a Reac
 
 <strong>Update</strong>
 
-Librestack now uses Prose Reader as the default e-reader library (epub-ts is still available in the menu). Prose is a more up to date, maintained library with better documentation. Prose also allows rendering of comic files (CBZ, CBR, CB7) and Librestack now supports these formats and will scan for and add them to the database.
+Librestack now uses Prose Reader[https://prose-reader.com] as the default e-reader library (epub-ts is still available but will be removed in a following update). Prose is a more up to date, maintained library with better documentation than epub-ts and allows for more robust and stable components. Prose also allows rendering of comic files (CBZ, CBR, CB7) and Librestack now supports these formats and will scan for and add them to the database.
 
 All book files must be DRM free as Librestack does not support any DRM schemes.
 
