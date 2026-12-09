@@ -40,6 +40,7 @@ import { loadBook } from "./loadbook";
 import { ptToFontScale } from "./fontPtToScale";
 import { getTotalPages } from "./getTotalPages";
 import { computeCurrentPage } from "./computeCurrentPage";
+import { useKeepAwake } from "../Reader/useKeepAwake";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -92,6 +93,7 @@ export const ProseReader: React.FC = () => {
 
   const [isMenuShowing, setIsMenuShowing] = useState(false);
   const [isCalculatingTotalPages, setIsCalculatingTotalPages] = useState(false);
+  const [activityKey, setActivityKey] = useState(0);
 
   // UseRefs
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
@@ -106,6 +108,8 @@ export const ProseReader: React.FC = () => {
   );
   const framesRef = useRef(new Set<HTMLIFrameElement>());
   // End UseRefs
+
+  useKeepAwake(localSettings.keepAwake, activityKey);
 
   useEffect(() => {
     if (!id) return;
