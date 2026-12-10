@@ -414,12 +414,6 @@ export const ProseReader: React.FC = () => {
 
   // End Page calculation useEffects
 
-  // ! Debug
-  useEffect(() => {
-    console.log("total pages", totalPages);
-  }, [totalPages]);
-  // ! End Debug
-
   return (
     <div
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}

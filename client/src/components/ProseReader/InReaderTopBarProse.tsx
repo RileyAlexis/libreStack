@@ -3,10 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import type { AppDispatch } from "@/redux/store";
 import type { LibreRootState } from "@/types/LibreRootState";
-import type {
-  ReadingMarginsProse,
-  ReadingMarginsType,
-} from "@/types/LocalSettingsType";
+import type { ReadingMarginsProse } from "@/types/LocalSettingsType";
 
 import type { ReadingThemeType, SpreadType } from "@/types/AppSettings";
 
@@ -17,9 +14,6 @@ import {
   setSpread,
 } from "@/redux/reducers/AppSettingsReducer";
 import {
-  setReadingMargins,
-  toggleSideMarginLink,
-  toggleTopMarginLink,
   setKeepAwakeTimer,
   setLineHeight,
   setReadingFontSize,
@@ -55,8 +49,6 @@ import {
   BookmarkIcon,
   ChevronDown,
   ChevronRight,
-  LinkIcon,
-  UnlinkIcon,
   TextAlignStart,
   TextAlignJustify,
   TextAlignEnd,
