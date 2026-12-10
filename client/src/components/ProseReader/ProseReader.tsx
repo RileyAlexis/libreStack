@@ -143,8 +143,8 @@ export const ProseReader: React.FC = () => {
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
         layoutAutoResize: "container",
-        pageHorizontalMargin: localSettings.readingMargins.left * 16,
-        pageVerticalMargin: localSettings.readingMargins.top * 16,
+        pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
+        pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
         getResource: (item) => {
           return from(streamer.fetchResource({ resourcePath: item.href }));
         },
@@ -279,8 +279,8 @@ export const ProseReader: React.FC = () => {
       fontScale: ptToFontScale(localSettings.readingFontSize),
       lineHeight: localSettings.lineHeight,
       spreadMode: appSettings.spread === "auto" ? "auto" : "never",
-      pageVerticalMargin: localSettings.readingMargins.top * 16,
-      pageHorizontalMargin: localSettings.readingMargins.left * 16,
+      pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
+      pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
       fontJustification:
         justificationMap[localSettings.justification] ?? "publisher",
     });
@@ -292,8 +292,8 @@ export const ProseReader: React.FC = () => {
     appSettings.spread,
     appSettings.readingFont,
     localSettings.justification,
-    localSettings.readingMargins.top,
-    localSettings.readingMargins.left,
+    localSettings.readingMarginsProse.vertical,
+    localSettings.readingMarginsProse.horizontal,
   ]);
 
   // Theme adjustment useEffect
@@ -351,8 +351,8 @@ export const ProseReader: React.FC = () => {
         pageTurnMode: "controlled",
         spreadMode: spreadMap[appSettings.spread],
         lineHeight: localSettings.lineHeight,
-        pageHorizontalMargin: localSettings.readingMargins.left * 16,
-        pageVerticalMargin: localSettings.readingMargins.top * 16,
+        pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
+        pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
         fontJustification:
           justificationMap[localSettings.justification] ?? "publisher",
         fontScale: ptToFontScale(localSettings.readingFontSize),
@@ -386,8 +386,8 @@ export const ProseReader: React.FC = () => {
     appSettings.spread,
     appSettings.readingFont,
     localSettings.justification,
-    localSettings.readingMargins.top,
-    localSettings.readingMargins.left,
+    localSettings.readingMarginsProse.vertical,
+    localSettings.readingMarginsProse.horizontal,
     localSettings.letterSpacing,
     localSettings.wordSpacing,
   ]);

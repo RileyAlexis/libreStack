@@ -1,6 +1,7 @@
 import type {
   CoverSizes,
   LocalSettingsType,
+  ReadingMarginsProse,
   ReadingMarginsType,
 } from "@/types/LocalSettingsType";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
@@ -12,6 +13,10 @@ const initialState: LocalSettingsType = {
     left: 0.5,
     right: 0.5,
     bottom: 0.5,
+  },
+  readingMarginsProse: {
+    vertical: 1,
+    horizontal: 1,
   },
   readingFontSize: 18,
   lineHeight: 1.5,
@@ -44,6 +49,9 @@ const LocalSettings = createSlice({
     },
     setReadingMargins(state, action: PayloadAction<ReadingMarginsType>) {
       state.readingMargins = action.payload;
+    },
+    setReadingMarginsProse(state, action: PayloadAction<ReadingMarginsProse>) {
+      state.readingMarginsProse = action.payload;
     },
     toggleSideMarginLink(state) {
       state.isSideMarginsLinked = !state.isSideMarginsLinked;
@@ -82,6 +90,7 @@ const LocalSettings = createSlice({
 export const {
   setKeepAwakeTimer,
   setReadingMargins,
+  setReadingMarginsProse,
   toggleSideMarginLink,
   toggleTopMarginLink,
   setLineHeight,

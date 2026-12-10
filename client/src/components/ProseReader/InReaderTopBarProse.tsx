@@ -3,7 +3,10 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import type { AppDispatch } from "@/redux/store";
 import type { LibreRootState } from "@/types/LibreRootState";
-import type { ReadingMarginsType } from "@/types/LocalSettingsType";
+import type {
+  ReadingMarginsProse,
+  ReadingMarginsType,
+} from "@/types/LocalSettingsType";
 
 import type { ReadingThemeType, SpreadType } from "@/types/AppSettings";
 
@@ -23,6 +26,7 @@ import {
   setLetterSpacing,
   setWordSpacing,
   setJustification,
+  setReadingMarginsProse,
 } from "@/redux/reducers/LocalSettingsReducer";
 import { addBookmark, removeBookmark } from "@/redux/reducers/LibraryReducer";
 import { clearLocationStack } from "@/redux/reducers/LocationStackReducer";
@@ -95,20 +99,15 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   const localSettings = useSelector(
     (state: LibreRootState) => state.localSettings,
   );
-  const [margins, setMargins] = useState<ReadingMarginsType>(
-    localSettings.readingMargins,
+  const [margins, setMargins] = useState<ReadingMarginsProse>(
+    localSettings.readingMarginsProse,
   );
   const bookmarks = useSelector((state: LibreRootState) =>
     state.library.books.find((b) => b.id === Number(id)),
   )?.bookmarks;
   const [isFormattingDialogOpen, setIsFormatDialogOpen] = useState(false);
   const [isMarginsOpen, setIsMarginsOpen] = useState<boolean>(false);
-  const isSideMarginLinked = useSelector(
-    (state: LibreRootState) => state.localSettings.isSideMarginsLinked,
-  );
-  const isTopMarginLinked = useSelector(
-    (state: LibreRootState) => state.localSettings.isTopMarginsLinked,
-  );
+
   const isCurrentPageBookmarked =
     bookmarks?.some((mark) => mark.cfiLocation === progress) ?? false;
 
@@ -181,104 +180,44 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
     setIsMarginsOpen(!isMarginsOpen);
   };
 
-  const handleLinkSideMargins = (e: React.PointerEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    dispatch(toggleSideMarginLink());
-    setMargins((prev) => ({ ...prev, right: prev.left }));
-  };
-
-  const handleLinkTopMargins = (e: React.PointerEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    dispatch(toggleTopMarginLink());
-    setMargins((prev) => ({ ...prev, bottom: prev.top }));
-  };
-
   const handleSetMargins = (
     margin: string,
     value: number,
     e: NumberField.Root.ChangeEventDetails,
   ) => {
-    if (margin === "top") {
+    if (margin === "vertical") {
       switch (e.reason) {
         case "increment-press":
-          setMargins((prev) => ({ ...prev, top: prev.top + 0.1 }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, bottom: prev.bottom + 0.1 }));
+          setMargins((prev) => ({ ...prev, vertical: prev.vertical + 0.1 }));
           break;
         case "decrement-press":
-          setMargins((prev) => ({ ...prev, top: prev.top - 0.1 }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, bottom: prev.bottom - 0.1 }));
+          setMargins((prev) => ({ ...prev, vertical: prev.vertical - 0.1 }));
           break;
         case "input-change":
-          setMargins((prev) => ({ ...prev, top: Number(value) }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, bottom: Number(value) }));
+          setMargins((prev) => ({ ...prev, vertical: Number(value) }));
           break;
         default:
           break;
       }
     }
-    if (margin === "bottom") {
+    if (margin === "horizontal") {
       switch (e.reason) {
         case "increment-press":
-          setMargins((prev) => ({ ...prev, bottom: prev.bottom + 0.1 }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, top: prev.top + 0.1 }));
-          break;
-        case "decrement-press":
-          setMargins((prev) => ({ ...prev, bottom: prev.bottom - 0.1 }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, top: prev.top - 0.1 }));
-          break;
-        case "input-change":
-          setMargins((prev) => ({ ...prev, bottom: Number(value) }));
-          if (isTopMarginLinked)
-            setMargins((prev) => ({ ...prev, top: Number(value) }));
-          break;
-        default:
-          break;
-      }
-    }
+          setMargins((prev) => ({
+            ...prev,
+            horizontal: prev.horizontal + 0.1,
+          }));
 
-    if (margin === "left") {
-      switch (e.reason) {
-        case "increment-press":
-          setMargins((prev) => ({ ...prev, left: prev.left + 0.1 }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, right: prev.right + 0.1 }));
           break;
         case "decrement-press":
-          setMargins((prev) => ({ ...prev, left: prev.left - 0.1 }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, right: prev.right - 0.1 }));
-          break;
-        case "input-change":
-          setMargins((prev) => ({ ...prev, left: Number(value) }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, right: Number(value) }));
-          break;
-        default:
-          break;
-      }
-    }
+          setMargins((prev) => ({
+            ...prev,
+            horizontal: prev.horizontal - 0.1,
+          }));
 
-    if (margin === "right") {
-      switch (e.reason) {
-        case "increment-press":
-          setMargins((prev) => ({ ...prev, right: prev.right + 0.1 }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, left: prev.left + 0.1 }));
-          break;
-        case "decrement-press":
-          setMargins((prev) => ({ ...prev, right: prev.right - 0.1 }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, left: prev.left - 0.1 }));
           break;
         case "input-change":
-          setMargins((prev) => ({ ...prev, right: Number(value) }));
-          if (isSideMarginLinked)
-            setMargins((prev) => ({ ...prev, left: Number(value) }));
+          setMargins((prev) => ({ ...prev, horizontal: Number(value) }));
           break;
         default:
           break;
@@ -291,7 +230,7 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   };
 
   const handleSaveMargins = () => {
-    dispatch(setReadingMargins(margins));
+    dispatch(setReadingMarginsProse(margins));
   };
 
   const handleSetJustification = (justification: "left" | "full" | "right") => {
@@ -509,10 +448,10 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
                   )}
                 </Button>
                 <Typography variant="body1">
-                  Top: {localSettings.readingMargins.top.toFixed(1)} | Bottom:{" "}
-                  {localSettings.readingMargins.bottom.toFixed(1)} | Left:{" "}
-                  {localSettings.readingMargins.left.toFixed(1)} | Right:{" "}
-                  {localSettings.readingMargins.right.toFixed(1)}
+                  Vertical:{" "}
+                  {localSettings.readingMarginsProse.vertical.toFixed(1)} |
+                  Horizontal:{" "}
+                  {localSettings.readingMarginsProse.horizontal.toFixed(1)}
                 </Typography>
               </div>
               {isMarginsOpen && (
@@ -520,81 +459,38 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
                   <div className="collapseCardOpen">
                     <div className="marginBox">
                       <NumberSpinner
-                        label="Top"
+                        label="Vertical"
                         min={minMargin}
                         max={maxMargin}
                         size="small"
-                        defaultValue={localSettings.readingMargins.top}
-                        value={margins?.top}
+                        defaultValue={
+                          localSettings.readingMarginsProse.vertical
+                        }
+                        value={margins?.vertical}
                         onValueChange={(
                           value,
                           e: NumberField.Root.ChangeEventDetails,
                         ) => {
-                          handleSetMargins("top", Number(value), e);
-                        }}
-                        onValueCommitted={handleSaveMargins}
-                      />
-                      <IconButton
-                        style={{ marginTop: "1em" }}
-                        onClick={handleLinkTopMargins}
-                      >
-                        {isTopMarginLinked && <LinkIcon size={18} />}
-                        {!isTopMarginLinked && <UnlinkIcon size={18} />}
-                      </IconButton>
-
-                      <NumberSpinner
-                        label="Bottom"
-                        min={minMargin}
-                        max={maxMargin}
-                        size="small"
-                        defaultValue={localSettings.readingMargins.bottom}
-                        value={margins?.bottom}
-                        onValueChange={(
-                          value,
-                          e: NumberField.Root.ChangeEventDetails,
-                        ) => {
-                          handleSetMargins("bottom", Number(value), e);
+                          handleSetMargins("vertical", Number(value), e);
                         }}
                         onValueCommitted={handleSaveMargins}
                       />
                     </div>
                     <div className="marginBox">
                       <NumberSpinner
-                        label="Left"
+                        label="Horizontal"
                         min={minMargin}
                         max={maxMargin}
                         size="small"
-                        defaultValue={localSettings.readingMargins.left}
-                        value={margins?.left}
+                        defaultValue={
+                          localSettings.readingMarginsProse.horizontal
+                        }
+                        value={margins?.horizontal}
                         onValueChange={(
                           value,
                           e: NumberField.Root.ChangeEventDetails,
                         ) => {
-                          handleSetMargins("left", Number(value), e);
-                        }}
-                        onValueCommitted={handleSaveMargins}
-                      />
-
-                      <IconButton
-                        style={{ marginTop: "1em" }}
-                        onClick={handleLinkSideMargins}
-                      >
-                        {isSideMarginLinked && <LinkIcon size={18} />}
-                        {!isSideMarginLinked && <UnlinkIcon size={18} />}
-                      </IconButton>
-
-                      <NumberSpinner
-                        label="Right"
-                        min={minMargin}
-                        max={maxMargin}
-                        size="small"
-                        defaultValue={localSettings.readingMargins.right}
-                        value={margins?.right}
-                        onValueChange={(
-                          value,
-                          e: NumberField.Root.ChangeEventDetails,
-                        ) => {
-                          handleSetMargins("right", Number(value), e);
+                          handleSetMargins("horizontal", Number(value), e);
                         }}
                         onValueCommitted={handleSaveMargins}
                       />

@@ -1,6 +1,7 @@
 export interface LocalSettingsType {
   keepAwake: number;
   readingMargins: ReadingMarginsType;
+  readingMarginsProse: ReadingMarginsProse;
   isSideMarginsLinked: boolean;
   isTopMarginsLinked: boolean;
   libraryCoverSize: LibraryCoverSize;
@@ -17,6 +18,11 @@ export interface ReadingMarginsType {
   left: number;
   right: number;
   bottom: number;
+}
+
+export interface ReadingMarginsProse {
+  vertical: number;
+  horizontal: number;
 }
 
 export interface LibraryCoverSize {
