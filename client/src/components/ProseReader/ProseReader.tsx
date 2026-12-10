@@ -12,9 +12,7 @@ import { updateReadingProgress } from "@/redux/reducers/LibraryReducer";
 // Prose
 import { createReader } from "@prose-reader/core";
 import { Streamer } from "@prose-reader/streamer";
-import { createArchiveFromJszip } from "@prose-reader/archive-reader/archives/createArchiveFromJszip";
 import { from } from "rxjs";
-import { loadAsync } from "jszip";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 import { justificationMap, spreadMap } from "./maps";
 import { fontCss } from "./customFonts";
@@ -36,11 +34,11 @@ import {
 // Helpers
 import { resetStatusBarToDefault } from "./resetStatusBarToDefault";
 import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
-import { loadBook } from "./loadbook";
 import { ptToFontScale } from "./fontPtToScale";
 import { getTotalPages } from "./getTotalPages";
 import { computeCurrentPage } from "./computeCurrentPage";
 import { useKeepAwake } from "../Reader/useKeepAwake";
+import { createStreamer } from "./createStreamer";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -116,21 +114,8 @@ export const ProseReader: React.FC = () => {
     let cancelled = false;
     let reader: AppReader | null = null;
 
-    async function createStreamer() {
-      const streamer = new Streamer({
-        getArchive: async () => {
-          const epubBlob = await loadBook(id!);
-          const epubJszip = await loadAsync(epubBlob);
-          const archive = await createArchiveFromJszip(epubJszip);
-          return archive;
-        },
-        cleanArchiveAfter: 5 * 60 * 1000,
-      });
-      return streamer;
-    }
-
     async function run() {
-      const streamer = await createStreamer();
+      const streamer = await createStreamer(id);
       const manifestResponse = await streamer.fetchManifest();
       const manifest = await manifestResponse.json();
       if (cancelled) return;
@@ -410,13 +395,6 @@ export const ProseReader: React.FC = () => {
   // End Page calculation useEffects
 
   // ! Debug
-  useEffect(() => {
-    console.log("Total Pages", totalPages);
-  }, [totalPages]);
-
-  useEffect(() => {
-    console.log("Current Page", currentPage);
-  });
 
   // ! End Debug
 
