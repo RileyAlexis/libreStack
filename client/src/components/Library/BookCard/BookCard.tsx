@@ -42,6 +42,9 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
   );
+  const totalPages = useSelector((state: LibreRootState) =>
+    localSettings.totalPages.find((item) => item.bookId === Number(book.id)),
+  );
   const [isHovering, setIsHovering] = useState(false);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -214,10 +217,16 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
             )}
           </div>
           {book.readingProgress?.percentComplete > 0 && (
-            <div className="bookControlsPercentComplete">
+            <div className="bookControlsCompletion">
               <Typography variant="caption">
                 {book.readingProgress?.percentComplete}%
               </Typography>
+
+              {totalPages && (
+                <Typography variant="caption">
+                  {totalPages.totalPages} pages
+                </Typography>
+              )}
             </div>
           )}
           <div className="downloadIconContainer">
