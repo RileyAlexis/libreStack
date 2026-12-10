@@ -11,6 +11,12 @@ export interface LocalSettingsType {
   letterSpacing: number | "normal";
   justification: "left" | "full" | "right";
   useEpubJs: boolean;
+  totalPages: TotalPagesCalc[];
+}
+
+export interface TotalPagesCalc {
+  bookId: number;
+  totalPages: number;
 }
 
 export interface ReadingMarginsType {

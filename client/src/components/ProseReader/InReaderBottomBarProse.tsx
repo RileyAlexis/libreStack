@@ -50,7 +50,7 @@ interface InReaderBottomBarProseProps {
   readerRef: React.RefObject<AppReader | null>;
   book: BookType | undefined;
   currentPage: number;
-  totalPages: number;
+  totalPages: number | undefined;
   isCalculatingTotalPages: boolean;
 }
 

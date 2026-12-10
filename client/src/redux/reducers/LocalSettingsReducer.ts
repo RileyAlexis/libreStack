@@ -3,6 +3,7 @@ import type {
   LocalSettingsType,
   ReadingMarginsProse,
   ReadingMarginsType,
+  TotalPagesCalc,
 } from "@/types/LocalSettingsType";
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
@@ -31,6 +32,7 @@ const initialState: LocalSettingsType = {
     selected: "m",
   },
   useEpubJs: false,
+  totalPages: [],
 };
 
 interface CoverSizeSetter {
@@ -84,6 +86,16 @@ const LocalSettings = createSlice({
     toggleEpubJs(state) {
       state.useEpubJs = !state.useEpubJs;
     },
+    setTotalPages(state, action: PayloadAction<TotalPagesCalc>) {
+      const index = state.totalPages.findIndex(
+        (item) => item.bookId === action.payload.bookId,
+      );
+      if (index !== -1) {
+        state.totalPages[index] = action.payload;
+      } else {
+        state.totalPages.push(action.payload);
+      }
+    },
   },
 });
 
@@ -100,5 +112,6 @@ export const {
   setReadingFontSize,
   setJustification,
   toggleEpubJs,
+  setTotalPages,
 } = LocalSettings.actions;
 export default LocalSettings.reducer;
