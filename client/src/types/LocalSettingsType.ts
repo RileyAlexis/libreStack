@@ -17,6 +17,8 @@ export interface LocalSettingsType {
 export interface TotalPagesCalc {
   bookId: number;
   totalPages: number;
+  pagesPerItem: number[];
+  layoutKey: string;
 }
 
 export interface ReadingMarginsType {

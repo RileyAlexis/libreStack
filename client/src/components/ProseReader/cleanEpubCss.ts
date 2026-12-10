@@ -30,6 +30,7 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
       ) {
         style.removeProperty("margin");
         style.removeProperty("padding");
+        style.removeProperty("font-weight");
       }
     }
     if ("cssRules" in rule) {
@@ -64,12 +65,15 @@ export function cleanEpubCss(iframe: HTMLIFrameElement) {
 
   if (!doc.body) return;
 
+  doc.body.style.removeProperty("font-weight");
+
   let parent: Element = doc.body;
   while (parent.childElementCount === 1) {
     const child = parent.firstElementChild as HTMLElement;
     if (!WRAPPER_TAGS.has(child.localName)) break;
     child.style.setProperty("margin", "0", "important");
     child.style.setProperty("padding", "0", "important");
+    child.style.removeProperty("font-weight");
     parent = child;
   }
 }

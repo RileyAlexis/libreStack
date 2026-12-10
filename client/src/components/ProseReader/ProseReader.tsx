@@ -215,35 +215,14 @@ export const ProseReader: React.FC = () => {
         },
       );
 
-      // ! Debug
-      // reader.layoutInfo$.subscribe((info) => {
-      //   console.log("layout info", info);
-      // });
-
-      // reader.layout$.subscribe((layout) => {
-      //   console.log("layout sub", layout);
-      // });
-
-      // reader.context.subscribe((context) => {
-      //   console.log("context", context);
-      // });
-
-      // ! End Debug
-
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
         lastBeginRef.current = {
           spineItemIndex: state.begin.spineItemIndex,
           pageIndexInSpineItem: state.begin.pageIndexInSpineItem,
         };
-        dispatch(
-          setTotalPages({
-            bookId: Number(id),
-            totalPages: computeCurrentPage(
-              lastBeginRef.current,
-              pagesPerItemRef.current,
-            ),
-          }),
+        setCurrentPage(
+          computeCurrentPage(lastBeginRef.current, pagesPerItemRef.current),
         );
         while (chapter?.subChapter) chapter = chapter.subChapter;
         setBookInfo({
@@ -352,48 +331,72 @@ export const ProseReader: React.FC = () => {
     setIsCalculatingTotalPages(true);
     if (!bookSource || !renderAreaRef.current) return;
     const { width, height } = renderAreaRef.current.getBoundingClientRect();
-    if (!totalPages || totalPages.totalPages === 0) {
-      const { promise, cancel } = getTotalPages({
-        manifest: bookSource.manifest,
-        getResource: (item) =>
-          from(bookSource.streamer.fetchResource({ resourcePath: item.href })),
-        settings: {
-          theme: "bright",
-          pageTurnMode: "controlled",
-          spreadMode: spreadMap[appSettings.spread],
-          lineHeight: localSettings.lineHeight,
-          pageHorizontalMargin:
-            localSettings.readingMarginsProse.horizontal * 16,
-          pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
-          fontJustification:
-            justificationMap[localSettings.justification] ?? "publisher",
-          fontScale: ptToFontScale(localSettings.readingFontSize),
-        },
-        width,
-        height,
-        onDocumentFrame: (iframe) => {
-          cleanEpubCss(iframe);
-          upsertStyle(iframe, "custom-fonts", fontCss(fontRef.current));
-          upsertStyle(
-            iframe,
-            "custom-spacing",
-            spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
-          );
-        },
-      });
-      promise
-        .then(({ totalPages, pagesPerItem }) => {
-          dispatch(
-            setTotalPages({ bookId: Number(id), totalPages: totalPages }),
-          );
-          setPagesPerItem(pagesPerItem);
-        })
-        .catch(() => null)
-        .finally(() => {
-          setIsCalculatingTotalPages(false);
-        });
-      return cancel;
+    const layoutKey = JSON.stringify([
+      Math.round(width),
+      Math.round(height),
+      appSettings.spread,
+      appSettings.readingFont.value,
+      localSettings.lineHeight,
+      localSettings.readingFontSize,
+      localSettings.justification,
+      localSettings.readingMarginsProse.vertical,
+      localSettings.readingMarginsProse.horizontal,
+      localSettings.letterSpacing,
+      localSettings.wordSpacing,
+    ]);
+
+    if (
+      totalPages?.layoutKey === layoutKey &&
+      totalPages.pagesPerItem?.length
+    ) {
+      setPagesPerItem(totalPages.pagesPerItem);
+      setIsCalculatingTotalPages(false);
+      return;
     }
+    const { promise, cancel } = getTotalPages({
+      manifest: bookSource.manifest,
+      getResource: (item) =>
+        from(bookSource.streamer.fetchResource({ resourcePath: item.href })),
+      settings: {
+        theme: "bright",
+        pageTurnMode: "controlled",
+        spreadMode: spreadMap[appSettings.spread],
+        lineHeight: localSettings.lineHeight,
+        pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
+        pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
+        fontJustification:
+          justificationMap[localSettings.justification] ?? "publisher",
+        fontScale: ptToFontScale(localSettings.readingFontSize),
+      },
+      width,
+      height,
+      onDocumentFrame: (iframe) => {
+        cleanEpubCss(iframe);
+        upsertStyle(iframe, "custom-fonts", fontCss(fontRef.current));
+        upsertStyle(
+          iframe,
+          "custom-spacing",
+          spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
+        );
+      },
+    });
+    promise
+      .then(({ totalPages, pagesPerItem }) => {
+        dispatch(
+          setTotalPages({
+            bookId: Number(id),
+            totalPages,
+            pagesPerItem,
+            layoutKey,
+          }),
+        );
+        setPagesPerItem(pagesPerItem);
+      })
+      .catch(() => null)
+      .finally(() => {
+        setIsCalculatingTotalPages(false);
+      });
+    return cancel;
   }, [
     bookSource,
     localSettings.lineHeight,
