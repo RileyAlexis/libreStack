@@ -6,9 +6,8 @@ const fontFaces = fontFacesRaw.replace(
 );
 
 export function fontCss(family: string | null) {
-  console.log(family);
   const applyFontRule = family
-    ? `\nhtml, body, * { font-family: ${family} !important; }`
+    ? `html, body, * { font-family: ${family} !important; }`
     : "";
 
   const css = fontFaces + applyFontRule;

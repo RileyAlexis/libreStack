@@ -39,6 +39,7 @@ import { getTotalPages } from "./getTotalPages";
 import { computeCurrentPage } from "./computeCurrentPage";
 import { useKeepAwake } from "../Reader/useKeepAwake";
 import { createStreamer } from "./createStreamer";
+import { cleanEpubCss } from "./cleanEpubCss";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -167,6 +168,9 @@ export const ProseReader: React.FC = () => {
           "custom-spacing",
           spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
         );
+        framesRef.current.add(iframe);
+        cleanEpubCss(iframe);
+        upsertStyle(iframe, "custom-theme", themeCss(themeRef.current));
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
@@ -356,6 +360,7 @@ export const ProseReader: React.FC = () => {
       width,
       height,
       onDocumentFrame: (iframe) => {
+        cleanEpubCss(iframe);
         upsertStyle(iframe, "custom-fonts", fontCss(fontRef.current));
         upsertStyle(
           iframe,
