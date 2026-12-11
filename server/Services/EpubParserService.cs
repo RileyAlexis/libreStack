@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using Librestack.Database;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Net;
 
 namespace Librestack.Services;
 
@@ -30,6 +31,8 @@ public class EpubParserService : IEpubParseService
         _db = db;
 
     }
+
+
 
     private static async Task<string> RepairEpubZipAsync(string filePath)
     {
@@ -61,6 +64,72 @@ public class EpubParserService : IEpubParseService
         }
 
         return repairedPath;
+    }
+
+    private static bool IsImageBased(EpubBook book, int characterCount)
+    {
+        var metaItems = book.Schema.Package.Metadata.MetaItems;
+        if (metaItems.Any(m =>
+                (m.Property == "rendition:layout" && m.Content?.Trim() == "pre-paginated")
+                || (m.Name == "fixed-layout" && m.Content == "true")))
+            return true;
+
+        var items = book.ReadingOrder.Count;
+        return items > 0 && characterCount / items < 2000;
+    }
+
+    private static int CountTextCharacters(EpubBook book)
+    {
+        var total = 0;
+        foreach (var file in book.ReadingOrder)
+        {
+            var html = file.Content;
+            if (string.IsNullOrEmpty(html)) continue;
+
+            html = Regex.Replace(html, @"<(head|script|style)\b[^>]*>.*?</\1>", string.Empty,
+            RegexOptions.Singleline | RegexOptions.IgnoreCase);
+
+            var text = WebUtility.HtmlDecode(Regex.Replace(html, "<[^>]*>", string.Empty));
+            total += text.Count(c => !char.IsWhiteSpace(c));
+        }
+        return total;
+    }
+
+    public async Task<(int CharacterCount, bool ImageBased)> GetCharacterCount(string filePath)
+    {
+        _logger.LogCritical($"Get Character Count for {filePath}");
+
+        var options = new EpubReaderOptions(EpubReaderOptionsPreset.RELAXED)
+        {
+            PackageReaderOptions = new PackageReaderOptions()
+            {
+                IgnoreMissingToc = true,
+                SkipInvalidManifestItems = true,
+            },
+        };
+        options.BookCoverReaderOptions.Epub2MetadataIgnoreMissingContentFile = true;
+
+        string? tempRepairedPath = null;
+        try
+        {
+            EpubBook book;
+            try
+            {
+                book = await EpubReader.ReadBookAsync(filePath, options);
+            }
+            catch (InvalidDataException)
+            {
+                tempRepairedPath = await RepairEpubZipAsync(filePath);
+                book = await EpubReader.ReadBookAsync(tempRepairedPath, options);
+            }
+            var count = CountTextCharacters(book);
+            return (count, IsImageBased(book, count));
+        }
+        finally
+        {
+            if (tempRepairedPath is not null && File.Exists(tempRepairedPath))
+                File.Delete(tempRepairedPath);
+        }
     }
 
     private static string? StripHtml(string? input) =>
@@ -104,6 +173,8 @@ public class EpubParserService : IEpubParseService
             var metaData = book.Schema.Package.Metadata;
             string filename = Path.GetFileNameWithoutExtension(filePath);
             DateTime? extractedPublishDate = null;
+
+            var CharacterCount = CountTextCharacters(book);
 
             foreach (var item in metaData.Dates)
             {
@@ -150,7 +221,8 @@ public class EpubParserService : IEpubParseService
                     ?? string.Empty,
                 LCCN = metaData.Identifiers
                     .FirstOrDefault(i => i.Scheme?.ToUpper() == "LCCN")?.Identifier,
-                AddedDate = DateTime.UtcNow
+                AddedDate = DateTime.UtcNow,
+                CharacterCount = CharacterCount
             };
         }
         catch (Exception ex)

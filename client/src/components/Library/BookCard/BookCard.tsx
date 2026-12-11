@@ -31,6 +31,14 @@ interface BookCardProps {
   book: BookType;
 }
 
+const MAX_COUNT = 2_500_000;
+const MAX_THICKNESS = 18;
+
+const getBookThickness = (count: number) => {
+  const ratio = Math.min(Math.max(count, 0) / MAX_COUNT, 1);
+  return MAX_THICKNESS * Math.pow(ratio, 0.6);
+};
+
 export const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
@@ -42,14 +50,11 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
   );
-  const totalPages = useSelector((state: LibreRootState) =>
-    localSettings.totalPages.find((item) => item.bookId === Number(book.id)),
-  );
   const [isHovering, setIsHovering] = useState(false);
+  const thickness = getBookThickness(book.characterCount);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
-
   const downloadStatus = useSelector(selectDownloadStatus(String(book.id)));
 
   function getFileName(header?: string): string | null {
@@ -204,10 +209,17 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
       <div
         className={`bookCover ${isSelected ? "selected" : ""} ${isHovering ? "isHovering" : ""}`}
       >
-        <img
-          src={`data:${book.contentType};base64,${book.coverImage}`}
-          alt={book.title}
-        />
+        <div style={{ position: "absolute", top: "8px" }}></div>
+        <div
+          className="coverImage"
+          style={{ "--t": `${thickness.toFixed(1)}px` } as React.CSSProperties}
+        >
+          <img
+            src={`data:${book.contentType};base64,${book.coverImage}`}
+            alt={book.title}
+          />
+        </div>
+
         <div className="bookControlsBottomRow">
           <div className="bookControlsIsRead">
             {book.readingProgress?.isComplete && (
@@ -216,17 +228,12 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
               </Tooltip>
             )}
           </div>
+
           {book.readingProgress?.percentComplete > 0 && (
             <div className="bookControlsCompletion">
               <Typography variant="caption">
                 {book.readingProgress?.percentComplete}%
               </Typography>
-
-              {totalPages && (
-                <Typography variant="caption">
-                  {totalPages.totalPages} pages
-                </Typography>
-              )}
             </div>
           )}
           <div className="downloadIconContainer">

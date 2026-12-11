@@ -71,20 +71,101 @@
   color: var(--primary);
 }
 
+/* --- Keep your existing .bookCardContainer and .bookControls... styles as they are --- */
+
+/* --- Keep all your .bookCardContainer and .bookControls styles exactly as they are --- */
+
 .bookCover {
   display: flex;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
-  padding: 8%;
-  overflow: hidden;
-  transition: padding 0.2s ease-in-out;
+  padding: 10%;
+  overflow: hidden; /* Keeps the shadow/spine inside the card */
+  transition:
+    padding 0.2s ease-in-out,
+    transform 0.3s ease;
+  position: relative;
+}
+
+/* .bookCover::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.2);
+  transition: width 0.3s ease;
+  z-index: 1;
+} */
+
+.coverImage {
+  position: relative;
+  width: 90%;
+  --t: 0px; /* book thickness, set per size below */
 }
 
 .bookCover img {
-  transition: filter 0.2s ease-in-out;
+  display: block;
+  width: 100%;
+  height: auto;
 }
+
+/* right face */
+.coverImage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: var(--t);
+  height: 100%;
+  transform-origin: left top;
+  transform: skewY(45deg);
+  background: repeating-linear-gradient(
+    to right,
+    #ebe4d3 0 2px,
+    #cdc5b0 2px 3px
+  );
+}
+
+/* bottom face */
+.coverImage::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--t);
+  transform-origin: left top;
+  transform: skewX(45deg);
+  background: repeating-linear-gradient(
+    to bottom,
+    #d8d0bc 0 2px,
+    #b9b19b 2px 3px
+  );
+}
+
+.size-xl {
+  --t: 14px;
+}
+.size-lg {
+  --t: 10px;
+}
+.size-md {
+  --t: 7px;
+}
+.size-sm {
+  --t: 4px;
+}
+.size-xs {
+  --t: 2px;
+}
+.size-none {
+  --t: 0px;
+}
+
+/* --- Hover Effects --- */
 
 @media (hover: hover) and (pointer: fine) {
   .bookCover.isHovering img {
@@ -92,11 +173,7 @@
   }
 }
 
-.bookCover img {
-  width: 90%;
-  height: auto;
-  object-fit: contain;
-}
+/* --- Keep your existing .bookCover.selected and .infoBox styles below --- */
 
 .bookCover.selected {
   padding: 8%;

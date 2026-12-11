@@ -70,6 +70,7 @@ const rootReducer: typeof allReducers = (state, action) => {
 
 const persistConfig = {
   key: "root",
+
   storage: idbStorage,
   whitelist: [
     "library",

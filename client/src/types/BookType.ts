@@ -62,4 +62,6 @@ export interface BookType {
   addedDate: Date;
   isShared: boolean;
   format: BookFormat;
+  characterCount: number;
+  isImageBased: boolean;
 }

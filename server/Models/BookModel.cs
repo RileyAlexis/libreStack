@@ -44,6 +44,8 @@ public class Book
     public DateTime? OpenLibraryMetadataLastUpdated { get; set; }
     public DateTime? WikidataMetaLastUpdated { get; set; }
     public DateTime? AddedDate { get; set; }
+    public int? CharacterCount { get; set; }
+    public bool IsImageBased { get; set; }
 
     [JsonIgnore]
     public ICollection<Library> Libraries { get; set; } = new List<Library>();

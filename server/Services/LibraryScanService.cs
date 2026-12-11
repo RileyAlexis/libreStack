@@ -3,7 +3,6 @@ using Librestack.Database;
 using Librestack.Interfaces;
 
 using Microsoft.EntityFrameworkCore;
-using System.Security.Authentication.ExtendedProtection;
 
 namespace Librestack.Services;
 
@@ -85,6 +84,26 @@ public class LibraryScanService : IlibraryScanService
             .Where(b => !File.Exists(b.EpubPath))
             .ToList();
 
+        // Fills in character Count for books that were added to db before update
+        var booksToBackfill = library.Books
+            .Where(b => b.CharacterCount is null
+                && b.Format == BookFormat.Epub
+                && File.Exists(b.EpubPath))
+            .ToList();
+
+        foreach (var book in booksToBackfill)
+        {
+            try
+            {
+                (book.CharacterCount, book.IsImageBased) = await _epubParser.GetCharacterCount(book.EpubPath);
+            }
+            catch
+            {
+                continue; // leave null; it will be retried on the next scan
+            }
+        }
+        await _db.SaveChangesAsync();
+
         // var epubFiles = Directory.EnumerateFiles(libraryPath, "*.epub", SearchOption.AllDirectories);
         var supportedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".epub", ".cbz", ".cbr", ".cb7", ".cbt" };
         var bookFiles = Directory.EnumerateFiles(libraryPath, "*", SearchOption.AllDirectories)
@@ -160,7 +179,7 @@ public class LibraryScanService : IlibraryScanService
                 continue;
             }
 
-            bool isbnMatch = !string.IsNullOrWhiteSpace(parsed.ISBN) && existingISBNs.Contains(parsed.ISBN.Trim());
+            bool isbnMatch = !string.IsNullOrWhiteSpace(parsed?.ISBN) && existingISBNs.Contains(parsed.ISBN.Trim());
             bool titleMatch = existingTitles.Contains(parsed!.Title.Trim().ToLowerInvariant());
 
             if (isbnMatch || titleMatch)

@@ -144,6 +144,10 @@ namespace libreStack.Migrations
                         .HasColumnType("text")
                         .HasColumnName("author");
 
+                    b.Property<int?>("CharacterCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("character_count");
+
                     b.Property<string>("CoverContentType")
                         .HasColumnType("text")
                         .HasColumnName("cover_content_type");
@@ -173,6 +177,10 @@ namespace libreStack.Migrations
                     b.Property<string>("ISBN13")
                         .HasColumnType("text")
                         .HasColumnName("isbn13");
+
+                    b.Property<bool>("IsImageBased")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_image_based");
 
                     b.Property<string>("LCCN")
                         .HasColumnType("text")

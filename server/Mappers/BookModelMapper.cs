@@ -54,7 +54,9 @@ public static class BookModelMapper
             Bookmarks = model.Bookmarks,
             Collections = model.Collections,
             SeriesId = model.SeriesId,
-            Series = SeriesMapper(model.Series!) ?? null
+            Series = SeriesMapper(model.Series!) ?? null,
+            CharacterCount = model.CharacterCount,
+            IsImageBased = model.IsImageBased,
         };
     }
 }

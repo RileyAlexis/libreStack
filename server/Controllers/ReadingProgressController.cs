@@ -66,6 +66,7 @@ public class ReadingProgressController : ControllerBase
     [Authorize]
     public async Task<IActionResult> UpdateProgress([FromBody] APIReadingProgress aPIReadingProgress)
     {
+        // var UserAgent = Request.Headers.UserAgent.ToString();
         var UserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (UserId is null) return Unauthorized();
 
