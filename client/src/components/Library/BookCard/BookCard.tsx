@@ -21,7 +21,7 @@ import {
   CircularProgress,
   Typography,
 } from "@mui/material";
-import { CircleCheckBig, CloudDownload, CloudAlert, icons } from "lucide-react";
+import { CircleCheckBig, CloudDownload, CloudAlert } from "lucide-react";
 
 import "./BookCard.css";
 import { BookControlsTopBar } from "./BookControlsTopBar";
