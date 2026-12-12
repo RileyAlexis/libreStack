@@ -28,7 +28,7 @@ const initialState: LocalSettingsType = {
   isTopMarginsLinked: true,
   libraryCoverSize: {
     width: 200,
-    height: 300,
+    height: 350,
     selected: "m",
   },
   useEpubJs: false,
@@ -69,7 +69,7 @@ const LocalSettings = createSlice({
     },
     setCoverSize(state, action: PayloadAction<CoverSizeSetter>) {
       state.libraryCoverSize.width = action.payload.width;
-      state.libraryCoverSize.height = (action.payload.width / 2) * 3;
+      state.libraryCoverSize.height = (action.payload.width / 1.75) * 3;
       state.libraryCoverSize.selected = action.payload.selected;
     },
     setLetterSpacing(state, action: PayloadAction<number | "normal">) {

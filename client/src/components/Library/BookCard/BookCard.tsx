@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useNavigate } from "react-router";
 import type { AppDispatch } from "@/redux/store";
 
@@ -26,6 +26,7 @@ import { CircleCheckBig, CloudDownload, CloudAlert } from "lucide-react";
 import "./BookCard.css";
 import { BookControlsTopBar } from "./BookControlsTopBar";
 import { api } from "@/utils/api";
+import type { CoverSizes } from "@/types/LocalSettingsType";
 
 interface BookCardProps {
   book: BookType;
@@ -33,6 +34,13 @@ interface BookCardProps {
 
 const MAX_COUNT = 2_500_000;
 const MAX_THICKNESS = 18;
+const FONT_SCALES = { xs: 0.2, s: 0.6, m: 1, lg: 1.3, xl: 1.4 };
+const MIN_ICON_SIZE = 16;
+const BOTTOM_CONTROLS_POSITION = { xs: -8, s: -8, m: -4, lg: 0, xl: 0 };
+
+const getFontScale = (scale: CoverSizes) => {
+  return FONT_SCALES[scale];
+};
 
 const getBookThickness = (count: number) => {
   const ratio = Math.min(Math.max(count, 0) / MAX_COUNT, 1);
@@ -51,11 +59,18 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
     (state: LibreRootState) => state.auth.authStatus,
   );
   const [isHovering, setIsHovering] = useState(false);
+  const [cardScale, setCardScale] = useState(
+    getFontScale(localSettings.libraryCoverSize.selected),
+  );
   const thickness = getBookThickness(book.characterCount);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);
   const downloadStatus = useSelector(selectDownloadStatus(String(book.id)));
+
+  useLayoutEffect(() => {
+    setCardScale(getFontScale(localSettings.libraryCoverSize.selected));
+  }, [localSettings.libraryCoverSize.selected]);
 
   function getFileName(header?: string): string | null {
     if (!header) return null;
@@ -212,7 +227,11 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
         <div style={{ position: "absolute", top: "8px" }}></div>
         <div
           className="coverImage"
-          style={{ "--t": `${thickness.toFixed(1)}px` } as React.CSSProperties}
+          style={
+            {
+              "--t": `${thickness.toFixed(1)}px`,
+            } as React.CSSProperties
+          }
         >
           <img
             src={`data:${book.contentType};base64,${book.coverImage}`}
@@ -220,22 +239,35 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
           />
         </div>
 
-        <div className="bookControlsBottomRow">
+        <div
+          className="bookControlsBottomRow"
+          style={{
+            bottom:
+              BOTTOM_CONTROLS_POSITION[localSettings.libraryCoverSize.selected],
+          }}
+        >
           <div className="bookControlsIsRead">
             {book.readingProgress?.isComplete && (
               <Tooltip title="Read">
-                <CircleCheckBig color="green" />
+                <CircleCheckBig
+                  color="green"
+                  size={Math.max(MIN_ICON_SIZE, 24 * cardScale)}
+                />
               </Tooltip>
             )}
           </div>
 
-          {book.readingProgress?.percentComplete > 0 && (
-            <div className="bookControlsCompletion">
-              <Typography variant="caption">
-                {book.readingProgress?.percentComplete}%
-              </Typography>
-            </div>
-          )}
+          {book.readingProgress?.percentComplete > 0 &&
+            localSettings.libraryCoverSize.selected !== "xs" && (
+              <div className="bookControlsCompletion">
+                <Typography
+                  variant="caption"
+                  sx={{ fontSize: `${cardScale}em` }}
+                >
+                  {book.readingProgress?.percentComplete}%
+                </Typography>
+              </div>
+            )}
           <div className="downloadIconContainer">
             {downloadStatus === "not-downloaded" && (
               <IconButton
@@ -243,7 +275,7 @@ export const BookCard: React.FC<BookCardProps> = ({ book }) => {
                 onClick={(e) => handleDownloadBook(e)}
                 disabled={authStatus !== "authenticated"}
               >
-                <CloudDownload />
+                <CloudDownload size={Math.max(MIN_ICON_SIZE, 24 * cardScale)} />
               </IconButton>
             )}
             {downloadStatus === "downloading" && <CircularProgress />}

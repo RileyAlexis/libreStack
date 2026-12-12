@@ -24,7 +24,7 @@
 
 .bookControlsBottomRow {
   position: absolute;
-  bottom: -8px;
+  /* bottom: 0px; */
   left: 0;
   z-index: 12;
   width: 100%;
