@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
 import { useNavigate } from "react-router";
 import type { AppDispatch } from "@/redux/store";
 
