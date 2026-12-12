@@ -294,13 +294,13 @@ export const BottomControls: React.FC = () => {
 
   type Device = "phone" | "tablet" | "desktop";
   const CARDS_PER_ROW: Record<Device, Record<CoverSizes, number>> = {
-    phone: { xs: 4, s: 3, m: 2, lg: 2, xl: 1 },
+    phone: { xs: 4, s: 3, m: 2, lg: 1, xl: 1 },
     tablet: { xs: 6, s: 5, m: 4, lg: 3, xl: 2 },
     desktop: { xs: 10, s: 8, m: 6, lg: 4, xl: 3 },
   };
   // Safety Pixel prevents horizontal scrolling on ipad and iphone.
   const SAFETY_PX: Record<Device, Record<CoverSizes, number>> = {
-    phone: { xs: 4, s: 3, m: 3, lg: 3, xl: 5 },
+    phone: { xs: 4, s: 3, m: 3, lg: 5, xl: 5 },
     tablet: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
     desktop: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
   };
@@ -659,21 +659,21 @@ export const BottomControls: React.FC = () => {
               </Button>
               <Button
                 variant={
-                  localSettings.libraryCoverSize.selected === "lg"
+                  localSettings.libraryCoverSize.selected === "m"
                     ? "contained"
                     : "outlined"
                 }
-                onClick={() => handleSetCoverSize("lg")}
+                onClick={() => handleSetCoverSize("m")}
               >
                 Md
               </Button>
               <Button
                 variant={
-                  localSettings.libraryCoverSize.selected === "xl"
+                  localSettings.libraryCoverSize.selected === "lg"
                     ? "contained"
                     : "outlined"
                 }
-                onClick={() => handleSetCoverSize("xl")}
+                onClick={() => handleSetCoverSize("lg")}
               >
                 Lg
               </Button>

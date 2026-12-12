@@ -1,10 +1,11 @@
-import { useEffect, useRef, useMemo, useLayoutEffect } from "react";
+import { useEffect, useRef, useMemo, useLayoutEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router";
 
 //Types
 import type { AppDispatch } from "@/redux/store";
 import type { LibreRootState } from "../../types/LibreRootState";
+import type { CoverSizes } from "@/types/LocalSettingsType";
 
 //Actions
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
@@ -23,6 +24,37 @@ import { CollectionCard } from "./CollectionCard/CollectionCard";
 import { CircularProgress } from "@mui/material";
 
 import "./Library.css";
+
+type Device = "phone" | "tablet" | "desktop";
+
+const FONT_SCALES: Record<Device, Record<CoverSizes, number>> = {
+  phone: { xs: 0, s: 0.6, m: 1, lg: 1.4, xl: 0 },
+  tablet: { xs: 0.2, s: 0.6, m: 1, lg: 1.3, xl: 1.4 },
+  desktop: { xs: 0.5, s: 0.8, m: 1, lg: 1.4, xl: 1.6 },
+};
+
+const MIN_ICON_SIZE = 16;
+const BOTTOM_CONTROLS_POSITION: Record<Device, Record<CoverSizes, number>> = {
+  phone: { xs: 0, s: -12, m: -10, lg: -6, xl: 0 },
+  tablet: { xs: -8, s: -8, m: -4, lg: 0, xl: 0 },
+  desktop: { xs: -8, s: -8, m: -4, lg: 0, xl: 0 },
+};
+
+const getDevice = (): Device => {
+  const w = window.innerWidth;
+  if (w < 600) return "phone";
+  if (w < 1200) return "tablet";
+  return "desktop";
+};
+
+const getFontScale = (scale: CoverSizes) => {
+  return FONT_SCALES[getDevice()][scale];
+};
+
+const getBottomPositionScale = (scale: CoverSizes) => {
+  return BOTTOM_CONTROLS_POSITION[getDevice()][scale];
+};
+
 export const Library: React.FC = () => {
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
@@ -31,8 +63,8 @@ export const Library: React.FC = () => {
   const librarySearchTerm = useSelector(
     (state: LibreRootState) => state.selections.librarySearchTerm,
   );
-  const libraryCoverSize = useSelector(
-    (state: LibreRootState) => state.localSettings.libraryCoverSize,
+  const localSettings = useSelector(
+    (state: LibreRootState) => state.localSettings,
   );
   const selectFiltered = useMemo(
     () => selectFilteredLibraryState(librarySearchTerm),
@@ -41,6 +73,18 @@ export const Library: React.FC = () => {
   const libraryEntries = useSelector(selectFiltered);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [fontScale, setFontScale] = useState(
+    getFontScale(localSettings.libraryCoverSize.selected),
+  );
+  const [iconSize, setIconSize] = useState(
+    Math.max(
+      MIN_ICON_SIZE,
+      24 * getFontScale(localSettings.libraryCoverSize.selected),
+    ),
+  );
+  const [bottomControlsPosition, setBottomControlsPosition] = useState(
+    getBottomPositionScale(localSettings.libraryCoverSize.selected),
+  );
 
   useEffect(() => {
     const saved = sessionStorage.getItem(`libraryScroll:${location.key}`);
@@ -75,7 +119,32 @@ export const Library: React.FC = () => {
     }
   };
 
-  useLayoutEffect(() => {}, [libraryCoverSize]);
+  useLayoutEffect(() => {
+    setFontScale(getFontScale(localSettings.libraryCoverSize.selected));
+    setBottomControlsPosition(
+      getBottomPositionScale(localSettings.libraryCoverSize.selected),
+    );
+    setIconSize(
+      Math.max(
+        MIN_ICON_SIZE,
+        24 * getFontScale(localSettings.libraryCoverSize.selected),
+      ),
+    );
+  }, [localSettings.libraryCoverSize.selected]);
+
+  // ! Debug
+  useEffect(() => {
+    console.log("bottomContrrolsPosition", bottomControlsPosition);
+  }, [bottomControlsPosition]);
+
+  useEffect(() => {
+    console.log("fontScale", fontScale);
+  }, [fontScale]);
+
+  useEffect(() => {
+    console.log("Selected size", localSettings.libraryCoverSize.selected);
+  }, [localSettings.libraryCoverSize.selected]);
+  // ! End Debug
 
   return (
     <div className="libraryContainer">
@@ -96,7 +165,13 @@ export const Library: React.FC = () => {
           ) : item.entryKind === "series" ? (
             <SeriesCard key={`series-${item.seriesId}`} series={item} />
           ) : (
-            <BookCard key={item.book!.id} book={item.book!} />
+            <BookCard
+              key={item.book!.id}
+              book={item.book!}
+              bottomControlsPosition={bottomControlsPosition}
+              fontScale={fontScale}
+              iconSize={iconSize}
+            />
           ),
         )}
       </div>
