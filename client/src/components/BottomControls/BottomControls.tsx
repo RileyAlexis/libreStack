@@ -6,6 +6,12 @@ import type { LibreRootState } from "@/types/LibreRootState";
 import type { AppDispatch } from "@/redux/store";
 import type { LibraryListType } from "@/types/LibraryType";
 import type { CoverSizes } from "@/types/LocalSettingsType";
+import {
+  getColumnGap,
+  getDevice,
+  CARDS_PER_ROW,
+  SAFETY_PX,
+} from "../Library/deviceSettings";
 
 // Actions
 import {
@@ -292,26 +298,6 @@ export const BottomControls: React.FC = () => {
   //   );
   // };
 
-  type Device = "phone" | "tablet" | "desktop";
-  const CARDS_PER_ROW: Record<Device, Record<CoverSizes, number>> = {
-    phone: { xs: 4, s: 3, m: 2, lg: 1, xl: 1 },
-    tablet: { xs: 6, s: 5, m: 4, lg: 3, xl: 2 },
-    desktop: { xs: 10, s: 8, m: 6, lg: 4, xl: 3 },
-  };
-  // Safety Pixel prevents horizontal scrolling on ipad and iphone.
-  const SAFETY_PX: Record<Device, Record<CoverSizes, number>> = {
-    phone: { xs: 4, s: 3, m: 3, lg: 5, xl: 5 },
-    tablet: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
-    desktop: { xs: 2, s: 2, m: 2, lg: 2, xl: 4 },
-  };
-
-  const getDevice = (): Device => {
-    const w = window.innerWidth;
-    if (w < 600) return "phone";
-    if (w < 1200) return "tablet";
-    return "desktop";
-  };
-
   const handleSetCoverSize = (value: CoverSizes) => {
     const el = document.querySelector(
       ".bookCardContainer",
@@ -324,7 +310,9 @@ export const BottomControls: React.FC = () => {
 
     const margins =
       (parseFloat(es.marginLeft) || 0) + (parseFloat(es.marginRight) || 0);
-    const gap = parseFloat(ps.columnGap) || 0;
+    const gap =
+      getColumnGap(value) *
+      parseFloat(getComputedStyle(document.documentElement).fontSize);
     const parentPadding =
       (parseFloat(ps.paddingLeft) || 0) + (parseFloat(ps.paddingRight) || 0);
 
