@@ -45,6 +45,7 @@ import {
   ArrowDownWideNarrow,
   BookDashed,
   BookCheck,
+  CircleDashedCheck,
 } from "lucide-react";
 
 // Components
@@ -302,6 +303,14 @@ export const LibraryHeaderControls: React.FC = () => {
                 />
               </Tooltip>
               {selections.selectedBooks.length}
+              {/* <Tooltip title="Select All">
+                <CircleDashedCheck
+                  size={28}
+                  strokeWidth={2}
+                  color="green"
+                  style={{ cursor: "pointer", marginLeft: "0.5em" }}
+                />
+              </Tooltip> */}
             </div>
             <Divider orientation="vertical" aria-hidden="true" flexItem />
             <div className="selectedMenuContainer">
