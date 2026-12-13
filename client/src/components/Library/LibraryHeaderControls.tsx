@@ -38,13 +38,13 @@ import {
   CircleXIcon,
   ArrowDownAZ,
   ArrowUpAZ,
-  CirclePlus,
-  CircleMinus,
   BookXIcon,
   EllipsisVertical,
   ArrowDownUp,
   ArrowUpDown,
   ArrowDownWideNarrow,
+  CircleCheckBig,
+  BookDashed,
 } from "lucide-react";
 
 // Components
@@ -306,12 +306,12 @@ export const LibraryHeaderControls: React.FC = () => {
               <div className="selectedButtonsContainer">
                 <Tooltip title="Mark as Read">
                   <IconButton onClick={handleMarkAsRead}>
-                    <CirclePlus />
+                    <CircleCheckBig color="green" />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Mark as Unread">
                   <IconButton onClick={handleMarkAsUnread}>
-                    <CircleMinus />
+                    <BookDashed />
                   </IconButton>
                 </Tooltip>
 
