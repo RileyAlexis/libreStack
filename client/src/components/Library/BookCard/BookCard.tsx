@@ -21,7 +21,7 @@ import {
   CircularProgress,
   Typography,
 } from "@mui/material";
-import { CircleCheckBig, CloudDownload, CloudAlert } from "lucide-react";
+import { CloudDownload, CloudAlert, BookCheck } from "lucide-react";
 
 import "./BookCard.css";
 import { BookControlsTopBar } from "./BookControlsTopBar";
@@ -243,7 +243,7 @@ export const BookCard: React.FC<BookCardProps> = ({
           <div className="bookControlsIsRead">
             {book.readingProgress?.isComplete && (
               <Tooltip title="Read">
-                <CircleCheckBig color="green" size={iconSize} />
+                <BookCheck color="green" size={iconSize} />
               </Tooltip>
             )}
           </div>

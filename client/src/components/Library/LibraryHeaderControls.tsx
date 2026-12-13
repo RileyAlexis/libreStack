@@ -43,8 +43,8 @@ import {
   ArrowDownUp,
   ArrowUpDown,
   ArrowDownWideNarrow,
-  CircleCheckBig,
   BookDashed,
+  BookCheck,
 } from "lucide-react";
 
 // Components
@@ -292,13 +292,15 @@ export const LibraryHeaderControls: React.FC = () => {
         {selections.selectedBooks.length > 0 && (
           <div className="selectedContainer">
             <div className="selectedItems">
-              <CircleXIcon
-                size={28}
-                strokeWidth={2}
-                color="red"
-                onClick={handleClearSelection}
-                style={{ cursor: "pointer" }}
-              />
+              <Tooltip title="Clear Selection">
+                <CircleXIcon
+                  size={28}
+                  strokeWidth={2}
+                  color="red"
+                  onClick={handleClearSelection}
+                  style={{ cursor: "pointer" }}
+                />
+              </Tooltip>
               {selections.selectedBooks.length}
             </div>
             <Divider orientation="vertical" aria-hidden="true" flexItem />
@@ -306,7 +308,7 @@ export const LibraryHeaderControls: React.FC = () => {
               <div className="selectedButtonsContainer">
                 <Tooltip title="Mark as Read">
                   <IconButton onClick={handleMarkAsRead}>
-                    <CircleCheckBig color="green" />
+                    <BookCheck color="green" />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Mark as Unread">
