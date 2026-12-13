@@ -21,6 +21,7 @@ import { Minus, Plus } from "lucide-react";
 
 import "./AssignToSeriesDialog.css";
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+import { clearSelectedBooks } from "@/redux/reducers/SelectedReducer";
 
 interface SeriesListType {
   bookCount: number;
@@ -103,6 +104,7 @@ export const AssignToSeriesDialog: React.FC<AssignToSeriesDialogProps> = ({
       console.error(error.response.data);
     } finally {
       dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+      dispatch(clearSelectedBooks());
     }
   };
 
