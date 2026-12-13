@@ -116,6 +116,13 @@ export const Library: React.FC = () => {
     setRowGap(getRowGap(localSettings.libraryCoverSize.selected));
   }, [localSettings.libraryCoverSize.selected]);
 
+  // ! Debug
+  useLayoutEffect(() => {
+    console.log("columnGap", columnGap);
+    console.log("rowGap", rowGap);
+  }, [columnGap, rowGap]);
+  // ! end debug
+
   return (
     <div className="libraryContainer">
       <LibraryHeaderControls />

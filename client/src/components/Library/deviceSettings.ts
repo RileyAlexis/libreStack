@@ -24,14 +24,14 @@ export const FONT_SCALES: Record<Device, Record<CoverSizes, number>> = {
 
 export const COLUMN_GAP: Record<Device, Record<CoverSizes, number>> = {
   phone: { xs: 0, s: 0.25, m: 0.6, lg: 1, xl: 0 },
-  tablet: { xs: 0.4, s: 0.6, m: 0.8, lg: 1.0, xl: 1.4 },
-  desktop: { xs: 0.5, s: 0.8, m: 1, lg: 1.2, xl: 1.4 },
+  tablet: { xs: 0.6, s: 0.6, m: 0.8, lg: 1.0, xl: 1.4 },
+  desktop: { xs: 0.7, s: 0.9, m: 1.1, lg: 1.2, xl: 1.4 },
 };
 
 export const ROW_GAP: Record<Device, Record<CoverSizes, number>> = {
   phone: { xs: 0, s: 0.25, m: 0.6, lg: 1, xl: 0 },
-  tablet: { xs: 0.2, s: 0.6, m: 1, lg: 1.3, xl: 1.4 },
-  desktop: { xs: 0.5, s: 0.8, m: 1, lg: 1.2, xl: 1.4 },
+  tablet: { xs: 0.6, s: 0.6, m: 0.8, lg: 1.0, xl: 1.4 },
+  desktop: { xs: 0.7, s: 0.9, m: 1.1, lg: 1.2, xl: 1.4 },
 };
 
 export const MIN_ICON_SIZE = 16;
