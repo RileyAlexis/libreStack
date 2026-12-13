@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import type { AppDispatch } from "@/redux/store";
@@ -72,11 +72,13 @@ interface InReaderTopBarProseProps {
     bookPercent: number;
   };
   progress: string;
+  setSuppresPageCalc: Dispatch<SetStateAction<boolean>>;
 }
 
 export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   bookInfo,
   progress,
+  setSuppresPageCalc,
 }) => {
   const { id } = useParams();
   const minMargin = 0.1;
@@ -102,6 +104,10 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
 
   const isCurrentPageBookmarked =
     bookmarks?.some((mark) => mark.cfiLocation === progress) ?? false;
+
+  const handleOpenFormatDialog = () => {
+    setIsFormatDialogOpen(!isFormattingDialogOpen);
+  };
 
   const handleReadingFontSelect = (event: SelectChangeEvent<string>) => {
     const selected = availableReadingFonts.findLast(
@@ -271,15 +277,16 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
     } else dispatch(setLetterSpacing(Number(value)));
   };
 
+  useEffect(() => {
+    if (isFormattingDialogOpen) setSuppresPageCalc(true);
+    else setSuppresPageCalc(false);
+  }, [isFormattingDialogOpen]);
+
   return (
     <div className="inReaderTopBar">
       <div className="inReaderTopBarControlsMobileOuter">
         <div className="inReaderTopBarControlsMobileInner">
-          <Button
-            variant="text"
-            size="small"
-            onClick={() => setIsFormatDialogOpen(!isFormattingDialogOpen)}
-          >
+          <Button variant="text" size="small" onClick={handleOpenFormatDialog}>
             <BookTypeIcon size={28} />
           </Button>
           <Typography>{bookInfo.chapterTitle}</Typography>

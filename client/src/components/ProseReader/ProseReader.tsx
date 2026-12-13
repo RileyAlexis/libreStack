@@ -97,6 +97,7 @@ export const ProseReader: React.FC = () => {
   const [isMenuShowing, setIsMenuShowing] = useState(false);
   const [isCalculatingTotalPages, setIsCalculatingTotalPages] = useState(false);
   const [activityKey, setActivityKey] = useState(0);
+  const [suppressPageCalc, setSuppressPageCalc] = useState(false);
 
   // UseRefs
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
@@ -328,8 +329,9 @@ export const ProseReader: React.FC = () => {
 
   // Calculate Total Pages useEffect
   useEffect(() => {
-    setIsCalculatingTotalPages(true);
+    if (suppressPageCalc) return;
     if (!bookSource || !renderAreaRef.current) return;
+    setIsCalculatingTotalPages(true);
     const { width, height } = renderAreaRef.current.getBoundingClientRect();
     const layoutKey = JSON.stringify([
       Math.round(width),
@@ -408,6 +410,7 @@ export const ProseReader: React.FC = () => {
     localSettings.readingMarginsProse.horizontal,
     localSettings.letterSpacing,
     localSettings.wordSpacing,
+    suppressPageCalc,
   ]);
 
   useEffect(() => {
@@ -417,6 +420,12 @@ export const ProseReader: React.FC = () => {
 
   // End Page calculation useEffects
 
+  // ! Debug
+  useEffect(() => {
+    console.log("suppressPageCalc", suppressPageCalc);
+  }, [suppressPageCalc]);
+  // ! End Debug
+
   return (
     <div
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
@@ -424,7 +433,11 @@ export const ProseReader: React.FC = () => {
     >
       {isMenuShowing && (
         <div className="inReaderTopbarWrapper">
-          <InReaderTopBarProse bookInfo={bookInfo} progress={progress} />
+          <InReaderTopBarProse
+            bookInfo={bookInfo}
+            progress={progress}
+            setSuppresPageCalc={setSuppressPageCalc}
+          />
         </div>
       )}
       <div
