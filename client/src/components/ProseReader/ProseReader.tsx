@@ -45,6 +45,7 @@ import { cleanEpubCss } from "./cleanEpubCss";
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
 import { InReaderTopBarProse } from "./InReaderTopBarProse";
+import { justificationCss } from "./justification";
 
 const createAppReader = gesturesEnhancer(createReader);
 export type AppReader = ReturnType<typeof createAppReader>;
@@ -172,6 +173,11 @@ export const ProseReader: React.FC = () => {
           iframe,
           "custom-spacing",
           spacingCss(localSettings.letterSpacing, localSettings.wordSpacing),
+        );
+        upsertStyle(
+          iframe,
+          "custom-justification",
+          justificationCss(localSettings.justification),
         );
         framesRef.current.add(iframe);
         cleanEpubCss(iframe);

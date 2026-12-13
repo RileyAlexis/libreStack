@@ -66,6 +66,7 @@ export function cleanEpubCss(iframe: HTMLIFrameElement) {
   if (!doc.body) return;
 
   doc.body.style.removeProperty("font-weight");
+  doc.body.style.removeProperty("text-justify");
 
   let parent: Element = doc.body;
   while (parent.childElementCount === 1) {
