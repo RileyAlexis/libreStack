@@ -157,18 +157,20 @@ public class SeriesService : ISeriesService
         return Result<List<ApiSeries>>.Success(series);
     }
 
+    // ! Unused can be removed
     public async Task<Result<List<ApiSeries>>> GetSeriesByLibrary(int libraryId, string userId)
     {
-        var series = await _db.Series.Where(s => s.UserId == userId &&
-        s.Books.Any(b => b.Libraries.Any(l => l.Id == libraryId)))
-        .Select(s => new ApiSeries
-        {
-            Id = s.Id,
-            SeriesTitle = s.SeriesTitle!,
-            SeriesTotal = s.SeriesTotal,
-            BookCount = s.Books.Count(b => b.Libraries.Any(l => l.Id == libraryId))
-        })
-        .ToListAsync();
+        var series = await _db.Series
+            .Where(s => s.Books.Any(b => b.Libraries.Any(l => l.Id == libraryId)))
+            .Select(s => new ApiSeries
+            {
+                Id = s.Id,
+                SeriesTitle = s.SeriesTitle!,
+                SeriesTotal = s.SeriesTotal,
+                // BookCount remains the count of books specifically in this library
+                BookCount = s.Books.Count(b => b.Libraries.Any(l => l.Id == libraryId))
+            })
+            .ToListAsync();
 
         if (series is null)
             return Result<List<ApiSeries>>.Failure("No series found for library", ErrorType.NotFound);

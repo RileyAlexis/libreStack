@@ -1,7 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useSelector } from "react-redux";
 import type { SeriesType } from "@/types/BookType";
-import type { LibreRootState } from "@/types/LibreRootState";
 import { api } from "@/utils/api";
 
 // UI
@@ -44,14 +42,12 @@ export const SeriesManager: React.FC = () => {
   const [newSeries, setNewSeries] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortColumn>("Title");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const appSettings = useSelector((state: LibreRootState) => state.appSettings);
 
   useEffect(() => {
     api
-      .get(
-        `Series/GetSeriesByLibrary?libraryId=${appSettings.lastSelectedLibrary}`,
-      )
+      .get(`series`)
       .then((response) => {
+        console.log(response.data);
         setSeries(response.data);
       })
       .catch((error) => {

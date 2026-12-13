@@ -54,9 +54,7 @@ export const AssignToSeriesDialog: React.FC<AssignToSeriesDialogProps> = ({
   useEffect(() => {
     const fetchSeriesData = async () => {
       try {
-        const seriesResponse = await api.get(
-          `Series/GetSeriesByLibrary?libraryId=${appSettings.lastSelectedLibrary}`,
-        );
+        const seriesResponse = await api.get(`series`);
         const sortedSeries = seriesResponse.data.sort((a: any, b: any) =>
           a.seriesTitle.localeCompare(b.seriesTitle),
         );
