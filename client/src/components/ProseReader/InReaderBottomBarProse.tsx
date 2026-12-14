@@ -179,7 +179,9 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
               }
             >
               <div id="locationStackTitle">
-                {locationStack.stack.at(-2)?.title ?? "Original"}
+                <Typography variant="caption">
+                  {locationStack.stack.at(-2)?.title ?? "Original"}
+                </Typography>
               </div>
             </Button>
             <Tooltip title="Clear Navigation Stack">
