@@ -13,6 +13,14 @@ const SelectSlice = createSlice({
     selectBook(state, action: PayloadAction<number>) {
       state.selectedBooks.push(action.payload);
     },
+    selectMultipleBooks(state, action: PayloadAction<number[]>) {
+      const list = action.payload.filter((item) =>
+        state.selectedBooks.find((index) => index !== item),
+      );
+      for (const index of list) {
+        state.selectedBooks.push(index);
+      }
+    },
     unSelectBook(state, action: PayloadAction<number>) {
       state.selectedBooks = state.selectedBooks.filter(
         (book) => book !== action.payload,
@@ -27,6 +35,11 @@ const SelectSlice = createSlice({
   },
 });
 
-export const { selectBook, unSelectBook, setSearchTerm, clearSelectedBooks } =
-  SelectSlice.actions;
+export const {
+  selectBook,
+  selectMultipleBooks,
+  unSelectBook,
+  setSearchTerm,
+  clearSelectedBooks,
+} = SelectSlice.actions;
 export default SelectSlice.reducer;

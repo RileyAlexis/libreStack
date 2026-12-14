@@ -59,7 +59,7 @@ export const SeriesBooks: React.FC = () => {
 
   return (
     <div className="libraryContainer">
-      <LibraryHeaderControls />
+      <LibraryHeaderControls seriesBooks={seriesBooks} />
       <div
         className="booksContainer"
         style={{

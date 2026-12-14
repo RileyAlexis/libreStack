@@ -9,7 +9,10 @@ import { api } from "@/utils/api";
 // Actions
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import { runSnack } from "@/redux/reducers/SnackReducer";
-import { clearSelectedBooks } from "@/redux/reducers/SelectedReducer";
+import {
+  clearSelectedBooks,
+  selectMultipleBooks,
+} from "@/redux/reducers/SelectedReducer";
 import {
   setSortBy,
   setAscending,
@@ -45,7 +48,7 @@ import {
   ArrowDownWideNarrow,
   BookDashed,
   BookCheck,
-  // CircleDashedCheck,
+  CircleDashedCheck,
 } from "lucide-react";
 
 // Components
@@ -53,8 +56,20 @@ import { AssignToSeriesDialog } from "./AssignToSeriesDialog";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 
 import "./LibraryHeaderControls.css";
+import type { LibraryListEntry } from "@/redux/Selectors/LibrarySelector";
+import type { BookType } from "@/types/BookType";
 
-export const LibraryHeaderControls: React.FC = () => {
+interface LibraryHeaderControlsProps {
+  libraryEntries?: LibraryListEntry[];
+  seriesBooks?: BookType[];
+  collectionBooks?: BookType[];
+}
+
+export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
+  libraryEntries,
+  seriesBooks,
+  collectionBooks,
+}) => {
   const dispatch = useDispatch<AppDispatch>();
   const seriesMatch = useMatch("/series/:seriesId");
   const collectionMatch = useMatch("/collection/:collectionId");
@@ -287,6 +302,30 @@ export const LibraryHeaderControls: React.FC = () => {
     setSortAnchorEl(null);
   };
 
+  const handleSelectAll = () => {
+    if (libraryEntries) {
+      for (const entry of libraryEntries) {
+        let books: number[] = [];
+        if (entry.entryKind === "book" && entry.book?.id) {
+          books.push(entry.book?.id);
+        }
+        dispatch(selectMultipleBooks(books));
+      }
+    } else if (seriesBooks) {
+      let books: number[] = [];
+      for (const book of seriesBooks) {
+        books.push(book.id);
+      }
+      dispatch(selectMultipleBooks(books));
+    } else if (collectionBooks) {
+      let books: number[] = [];
+      for (const book of collectionBooks) {
+        books.push(book.id);
+      }
+      dispatch(selectMultipleBooks(books));
+    }
+  };
+
   return (
     <div className="libraryHeaderControlsContainer">
       <div className="libraryHeaderControls">
@@ -303,14 +342,16 @@ export const LibraryHeaderControls: React.FC = () => {
                 />
               </Tooltip>
               {selections.selectedBooks.length}
-              {/* <Tooltip title="Select All">
-                <CircleDashedCheck
-                  size={28}
-                  strokeWidth={2}
-                  color="green"
-                  style={{ cursor: "pointer", marginLeft: "0.5em" }}
-                />
-              </Tooltip> */}
+              <Tooltip title="Select All">
+                <IconButton onClick={handleSelectAll}>
+                  <CircleDashedCheck
+                    size={28}
+                    strokeWidth={2}
+                    color="green"
+                    style={{ cursor: "pointer", marginLeft: "0.5em" }}
+                  />
+                </IconButton>
+              </Tooltip>
             </div>
             <Divider orientation="vertical" aria-hidden="true" flexItem />
             <div className="selectedMenuContainer">
