@@ -153,18 +153,17 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             {isSmallScreen && (
               <div className="inReaderBottomBarProgress">
                 <Typography variant="caption">
-                  {bookInfo.chapterPage}/{bookInfo.chapterPages}
+                  ch:{bookInfo.chapterPage}/{bookInfo.chapterPages}
                 </Typography>
                 {!isCalculatingTotalPages && (
                   <Typography variant="caption">
-                    {currentPage} / {totalPages}
+                    bk:{currentPage} / {totalPages}
                   </Typography>
                 )}
                 {isCalculatingTotalPages && <CircularProgress size={18} />}
               </div>
             )}
           </div>
-          {/* {locationStack.stack.length > 0 && ( */}
           <div
             className={`inReaderBottomBarStackButtons ${locationStack.stack.length > 0 ? "is-visible" : ""}`}
           >
@@ -178,7 +177,9 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                 )
               }
             >
-              {locationStack.stack.at(-2)?.title ?? "Original"}
+              <div id="locationStackTitle">
+                {locationStack.stack.at(-2)?.title ?? "Original"}
+              </div>
             </Button>
             <Tooltip title="Clear Navigation Stack">
               <IconButton onClick={handleResetStack}>
@@ -186,7 +187,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
               </IconButton>
             </Tooltip>
           </div>
-          {/* )} */}
         </div>
         <Button
           variant="text"

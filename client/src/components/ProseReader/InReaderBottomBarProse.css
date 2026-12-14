@@ -69,7 +69,7 @@
     flex-direction: row;
     justify-content: space-around;
     align-items: center;
-    width: 25%;
+    width: 65%;
     gap: 0.25em;
     opacity: 0;
     max-width: 0;
@@ -82,6 +82,12 @@
   .inReaderBottomBarStackButtons.is-visible {
     opacity: 1;
     max-width: 200px;
+  }
+
+  #locationStackTitle {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
