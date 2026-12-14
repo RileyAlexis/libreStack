@@ -127,63 +127,65 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
         >
           <PanelLeftOpenIcon size={32} />
         </Button>
-        <div className="inReaderBottomBarText">
-          {!isSmallScreen && (
-            <div className="inReaderBottomBarProgress">
-              <Typography>
-                {bookInfo.chapterPage} of {bookInfo.chapterPages} in chapter
-              </Typography>
-              {!isCalculatingTotalPages && (
+        <div className="inReaderBottomBarContainer">
+          <div className="inReaderBottomBarText">
+            {!isSmallScreen && (
+              <div className="inReaderBottomBarProgress">
                 <Typography>
-                  {currentPage} of {totalPages} in Book
+                  {bookInfo.chapterPage} of {bookInfo.chapterPages} in chapter
                 </Typography>
-              )}
-              {isCalculatingTotalPages && <CircularProgress size={18} />}
-            </div>
-          )}
-          {!isSmallScreen && (
-            <div className="inReaderBottomBarInfo">
-              <Typography>{book?.title}</Typography>
-            </div>
-          )}
+                {!isCalculatingTotalPages && (
+                  <Typography>
+                    {currentPage} of {totalPages} in Book
+                  </Typography>
+                )}
+                {isCalculatingTotalPages && <CircularProgress size={18} />}
+              </div>
+            )}
+            {!isSmallScreen && (
+              <div className="inReaderBottomBarInfo">
+                <Typography>{book?.title}</Typography>
+              </div>
+            )}
 
-          {isSmallScreen && (
-            <div className="inReaderBottomBarProgress">
-              <Typography variant="caption">
-                {bookInfo.chapterPage}/{bookInfo.chapterPages}
-              </Typography>
-              {!isCalculatingTotalPages && (
+            {isSmallScreen && (
+              <div className="inReaderBottomBarProgress">
                 <Typography variant="caption">
-                  {currentPage} / {totalPages}
+                  {bookInfo.chapterPage}/{bookInfo.chapterPages}
                 </Typography>
-              )}
-              {isCalculatingTotalPages && <CircularProgress size={18} />}
-            </div>
-          )}
-        </div>
-        {locationStack.stack.length > 0 && (
-          <div className="inReaderBottomBarStackButtons">
-            <>
-              <Button
-                startIcon={<StepBackIcon />}
-                variant="text"
-                onClick={() =>
-                  handleNavigateBack(
-                    locationStack.stack.at(-2)?.cfiLocation ??
-                      locationStack.readingCfiLocation,
-                  )
-                }
-              >
-                {locationStack.stack.at(-2)?.title ?? "Original"}
-              </Button>
-              <Tooltip title="Clear Navigation Stack">
-                <IconButton onClick={handleResetStack}>
-                  <EraserIcon />
-                </IconButton>
-              </Tooltip>
-            </>
+                {!isCalculatingTotalPages && (
+                  <Typography variant="caption">
+                    {currentPage} / {totalPages}
+                  </Typography>
+                )}
+                {isCalculatingTotalPages && <CircularProgress size={18} />}
+              </div>
+            )}
           </div>
-        )}
+          {/* {locationStack.stack.length > 0 && ( */}
+          <div
+            className={`inReaderBottomBarStackButtons ${locationStack.stack.length > 0 ? "is-visible" : ""}`}
+          >
+            <Button
+              startIcon={<StepBackIcon />}
+              variant="text"
+              onClick={() =>
+                handleNavigateBack(
+                  locationStack.stack.at(-2)?.cfiLocation ??
+                    locationStack.readingCfiLocation,
+                )
+              }
+            >
+              {locationStack.stack.at(-2)?.title ?? "Original"}
+            </Button>
+            <Tooltip title="Clear Navigation Stack">
+              <IconButton onClick={handleResetStack}>
+                <EraserIcon />
+              </IconButton>
+            </Tooltip>
+          </div>
+          {/* )} */}
+        </div>
         <Button
           variant="text"
           size="small"
