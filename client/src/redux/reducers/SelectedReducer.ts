@@ -14,11 +14,13 @@ const SelectSlice = createSlice({
       state.selectedBooks.push(action.payload);
     },
     selectMultipleBooks(state, action: PayloadAction<number[]>) {
-      const list = action.payload.filter((item) =>
-        state.selectedBooks.find((index) => index !== item),
+      const newBooks = action.payload.filter(
+        (id) => !state.selectedBooks.includes(id),
       );
-      for (const index of list) {
-        state.selectedBooks.push(index);
+
+      // Push only the unique new books into the state
+      for (const id of newBooks) {
+        state.selectedBooks.push(id);
       }
     },
     unSelectBook(state, action: PayloadAction<number>) {
