@@ -161,8 +161,8 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             </div>
           )}
         </div>
-        <div className="inReaderBottomBarStackButtons">
-          {locationStack.stack.length > 0 && (
+        {locationStack.stack.length > 0 && (
+          <div className="inReaderBottomBarStackButtons">
             <>
               <Button
                 startIcon={<StepBackIcon />}
@@ -182,8 +182,8 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                 </IconButton>
               </Tooltip>
             </>
-          )}
-        </div>
+          </div>
+        )}
         <Button
           variant="text"
           size="small"

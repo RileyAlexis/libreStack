@@ -468,7 +468,7 @@ export const BottomControls: React.FC = () => {
           disabled={authStatus !== "authenticated"}
         >
           <SquareLibrary size={18} style={{ marginRight: 8 }} />
-          Series
+          Series Manager
         </MenuItem>
         <MenuItem
           onClick={(e) => {

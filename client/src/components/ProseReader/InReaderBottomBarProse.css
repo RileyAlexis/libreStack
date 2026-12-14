@@ -14,7 +14,7 @@
   .inReaderBottomBarContent {
     display: flex;
     flex-direction: row;
-    justify-content: space-around;
+    justify-content: space-evenly;
     align-items: center;
     gap: 0.5em;
     width: 100%;
