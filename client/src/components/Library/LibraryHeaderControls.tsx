@@ -4,6 +4,8 @@ import { useMatch } from "react-router";
 import type { LibreRootState } from "@/types/LibreRootState";
 import type { AppDispatch } from "@/redux/store";
 import type { SortByType } from "@/types/AppSettings";
+import type { BookType } from "@/types/BookType";
+
 import { api } from "@/utils/api";
 
 // Actions
@@ -18,6 +20,7 @@ import {
   setAscending,
   setIsSyncing,
 } from "@/redux/reducers/AppSettingsReducer";
+import type { LibraryListEntry } from "@/redux/Selectors/LibrarySelector";
 
 // UI
 import {
@@ -56,8 +59,6 @@ import { AssignToSeriesDialog } from "./AssignToSeriesDialog";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 
 import "./LibraryHeaderControls.css";
-import type { LibraryListEntry } from "@/redux/Selectors/LibrarySelector";
-import type { BookType } from "@/types/BookType";
 
 interface LibraryHeaderControlsProps {
   libraryEntries?: LibraryListEntry[];
@@ -88,9 +89,11 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
   const sortMenuOpen = Boolean(sortAnchorEl);
   const menuOpen = Boolean(anchorEl);
   const isTouchDevice = /iPad|iPhone|iPod|Android/.test(navigator.userAgent);
+  const isSmall = window.innerWidth < 600;
   const isSyncing = useSelector(
     (state: LibreRootState) => state.appSettings.isSyncing,
   );
+  const iconSize = isSmall ? 20 : 24;
 
   const seriesTitle = useSelector((state: LibreRootState) => {
     if (!seriesMatch) return null;
@@ -334,7 +337,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             <div className="selectedItems">
               <Tooltip title="Clear Selection">
                 <CircleXIcon
-                  size={28}
+                  size={iconSize}
                   strokeWidth={2}
                   color="red"
                   onClick={handleClearSelection}
@@ -345,10 +348,10 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
               <Tooltip title="Select All">
                 <IconButton onClick={handleSelectAll}>
                   <CircleDashedCheck
-                    size={28}
+                    id="selectAllButton"
+                    size={iconSize}
                     strokeWidth={2}
                     color="green"
-                    style={{ cursor: "pointer", marginLeft: "0.5em" }}
                   />
                 </IconButton>
               </Tooltip>
@@ -358,18 +361,18 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
               <div className="selectedButtonsContainer">
                 <Tooltip title="Mark as Read">
                   <IconButton onClick={handleMarkAsRead}>
-                    <BookCheck color="green" />
+                    <BookCheck color="green" size={iconSize} />
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Mark as Unread">
                   <IconButton onClick={handleMarkAsUnread}>
-                    <BookDashed />
+                    <BookDashed size={iconSize} />
                   </IconButton>
                 </Tooltip>
 
                 <Tooltip title="Delete">
                   <IconButton onClick={() => setIsDeleteOpen(true)}>
-                    <BookXIcon color="var(--destructive" />
+                    <BookXIcon color="var(--destructive" size={iconSize} />
                   </IconButton>
                 </Tooltip>
                 <Divider orientation="vertical" aria-hidden="true" flexItem />
@@ -380,7 +383,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                   aria-expanded={menuOpen}
                   aria-haspopup="true"
                 >
-                  <EllipsisVertical />
+                  <EllipsisVertical size={iconSize} />
                 </IconButton>
                 <Menu anchorEl={anchorEl} open={menuOpen} onClose={handleClose}>
                   <MenuItem onClick={() => setIsAddToSeriesOpen(true)}>
@@ -467,10 +470,10 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             <div className="sortingBox">
               <ButtonGroup>
                 <Button variant="outlined" onClick={handleAscending}>
-                  <ArrowDownAZ size={18} />
+                  <ArrowDownAZ size={iconSize} />
                 </Button>
                 <Button variant="outlined" onClick={handleDescending}>
-                  <ArrowUpAZ size={18} />
+                  <ArrowUpAZ size={iconSize} />
                 </Button>
               </ButtonGroup>
               <Typography
@@ -489,7 +492,6 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                 onChange={(_, value) => {
                   if (value) handleSortChange(value);
                 }}
-                sx={{ minWidth: 180 }}
                 renderInput={(params) => (
                   <TextField {...params} placeholder="Sort by" />
                 )}
@@ -500,12 +502,12 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             <div>
               {appSettings.libraryLayout.sortAscending && (
                 <IconButton onClick={handleDescending}>
-                  <ArrowDownUp />
+                  <ArrowDownUp size={iconSize} />
                 </IconButton>
               )}
               {!appSettings.libraryLayout.sortAscending && (
                 <IconButton onClick={handleAscending}>
-                  <ArrowUpDown />
+                  <ArrowUpDown size={iconSize} />
                 </IconButton>
               )}
             </div>
@@ -519,7 +521,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                 aria-expanded={sortMenuOpen}
                 aria-haspopup="true"
               >
-                <ArrowDownWideNarrow />
+                <ArrowDownWideNarrow size={iconSize} />
               </IconButton>
               <Menu
                 anchorEl={sortAnchorEl}
