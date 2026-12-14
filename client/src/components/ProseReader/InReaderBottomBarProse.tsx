@@ -168,7 +168,8 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             className={`inReaderBottomBarStackButtons ${locationStack.stack.length > 0 ? "is-visible" : ""}`}
           >
             <Button
-              startIcon={<StepBackIcon />}
+              size="small"
+              startIcon={<StepBackIcon size={18} />}
               variant="text"
               onClick={() =>
                 handleNavigateBack(
@@ -183,7 +184,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             </Button>
             <Tooltip title="Clear Navigation Stack">
               <IconButton onClick={handleResetStack}>
-                <EraserIcon />
+                <EraserIcon size={18} />
               </IconButton>
             </Tooltip>
           </div>

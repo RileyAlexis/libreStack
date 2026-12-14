@@ -131,14 +131,32 @@
   .mobileSettingsControlsContainer {
     padding-bottom: calc(4.5em + env(safe-area-inset-bottom));
   }
+  .inReaderTopBarControlsMobileOuter {
+    margin-right: 0.5em;
+    gap: 1em;
+  }
+  .inReaderTopBarControlsMobileInner {
+    padding-left: 0em;
+    padding-right: 0.15em;
+    width: 100%;
+  }
 }
 
 /* iPhone */
 @media only screen and (max-width: 551px) and (orientation: portrait) {
   .inReaderTopBar {
-    padding-top: calc(-2em + env(safe-area-inset-top));
+    padding-top: calc(0.75em + env(safe-area-inset-top));
   }
   .mobileSettingsControlsContainer {
     padding-bottom: calc(4.5em + env(safe-area-inset-bottom));
+  }
+  .inReaderTopBarControlsMobileOuter {
+    margin-right: 0.15em;
+    gap: 0em;
+  }
+  .inReaderTopBarControlsMobileInner {
+    padding-left: 0em;
+    padding-right: 0.15em;
+    width: 100%;
   }
 }
