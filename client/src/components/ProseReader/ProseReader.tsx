@@ -437,15 +437,13 @@ export const ProseReader: React.FC = () => {
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
       ref={readerRootRef}
     >
-      {isMenuShowing && (
-        <div className="inReaderTopbarWrapper">
-          <InReaderTopBarProse
-            bookInfo={bookInfo}
-            progress={progress}
-            setSuppresPageCalc={setSuppressPageCalc}
-          />
-        </div>
-      )}
+      <InReaderTopBarProse
+        bookInfo={bookInfo}
+        progress={progress}
+        setSuppresPageCalc={setSuppressPageCalc}
+        isMenuShowing={isMenuShowing}
+      />
+
       <div
         id="renderAreaId"
         ref={renderAreaRef}
@@ -454,18 +452,17 @@ export const ProseReader: React.FC = () => {
           height: "100%",
         }}
       />
-      {isMenuShowing && (
-        <InReaderBottomBarProse
-          bookInfo={bookInfo}
-          toc={toc}
-          readerRef={readerRef}
-          book={book}
-          currentPage={currentPage}
-          totalPages={totalPages?.totalPages}
-          isCalculatingTotalPages={isCalculatingTotalPages}
-        />
-      )}
+
+      <InReaderBottomBarProse
+        bookInfo={bookInfo}
+        toc={toc}
+        readerRef={readerRef}
+        book={book}
+        currentPage={currentPage}
+        totalPages={totalPages?.totalPages}
+        isCalculatingTotalPages={isCalculatingTotalPages}
+        isMenuShowing={isMenuShowing}
+      />
     </div>
-    // </div>
   );
 };

@@ -52,6 +52,7 @@ interface InReaderBottomBarProseProps {
   currentPage: number;
   totalPages: number | undefined;
   isCalculatingTotalPages: boolean;
+  isMenuShowing: boolean;
 }
 
 export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
@@ -62,6 +63,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   currentPage,
   totalPages,
   isCalculatingTotalPages,
+  isMenuShowing,
 }) => {
   const isSmallScreen = window.innerWidth <= 450;
   const [isTocOpen, setIsTocOpen] = useState(false);
@@ -117,7 +119,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   };
 
   return (
-    <div className="inReaderBottomBar">
+    <div className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}>
       <div className="inReaderBottomBarContent">
         <Button
           variant="text"

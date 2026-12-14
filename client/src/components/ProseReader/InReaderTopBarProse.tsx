@@ -73,12 +73,14 @@ interface InReaderTopBarProseProps {
   };
   progress: string;
   setSuppresPageCalc: Dispatch<SetStateAction<boolean>>;
+  isMenuShowing: boolean;
 }
 
 export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   bookInfo,
   progress,
   setSuppresPageCalc,
+  isMenuShowing,
 }) => {
   const { id } = useParams();
   const minMargin = 0.1;
@@ -283,7 +285,7 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   }, [isFormattingDialogOpen]);
 
   return (
-    <div className="inReaderTopBar">
+    <div className={`inReaderTopBar ${isMenuShowing ? "isVisible" : ""}`}>
       <div className="inReaderTopBarControlsMobileOuter">
         <div className="inReaderTopBarControlsMobileInner">
           <Button variant="text" size="small" onClick={handleOpenFormatDialog}>

@@ -6,6 +6,12 @@
   z-index: 20;
   background: var(--menu-background);
   box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease-in-out;
+  transform: translateY(-100%);
+}
+
+.inReaderTopBar.isVisible {
+  transform: translateY(0);
 }
 
 .inReaderTopBar::before {
@@ -120,7 +126,7 @@
 /* iPad */
 @media only screen and (min-width: 552px) and (orientation: portrait) {
   .inReaderTopBar {
-    padding-top: calc(0em + env(safe-area-inset-top));
+    padding-top: calc(1.5em + env(safe-area-inset-top));
   }
   .mobileSettingsControlsContainer {
     padding-bottom: calc(4.5em + env(safe-area-inset-bottom));
