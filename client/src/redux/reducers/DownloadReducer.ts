@@ -207,6 +207,15 @@ export const selectTotalDownloadedSize = createSelector(
       .reduce((total, record) => total + (record.size ?? 0), 0),
 );
 
+export const selectBookDownloadedSize = (bookId: number) =>
+  createSelector(selectDownloadsState, (byBookId) => {
+    const record = byBookId[bookId];
+    if (record && record.status === "downloaded") {
+      return record.size ?? 0;
+    }
+    return 0;
+  });
+
 // ---------- Direct IndexedDB access (for the reader component) ----------
 
 export async function getOfflineEpub(

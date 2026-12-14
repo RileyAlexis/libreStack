@@ -5,7 +5,7 @@ import { api } from "@/utils/api";
 
 // Redeux
 import {
-  selectTotalDownloadedSize,
+  selectBookDownloadedSize,
   deleteDownload,
   selectDownloadStatus,
 } from "@/redux/reducers/DownloadReducer";
@@ -61,7 +61,7 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
   const dispatch = useDispatch<AppDispatch>();
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const isTouchDevice = /iPad|iPhone|iPod|Android/.test(navigator.userAgent);
-  const totalSize = useSelector(selectTotalDownloadedSize);
+  const totalSize = useSelector(selectBookDownloadedSize(book.id));
   const selections = useSelector((state: LibreRootState) => state.selections);
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const localSettings = useSelector(
