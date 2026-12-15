@@ -9,11 +9,7 @@ import type { LibreRootState } from "@/types/LibreRootState";
 
 // UI
 import { IconButton, TextField, Typography } from "@mui/material";
-import {
-  BookmarkXIcon,
-  TextCursorIcon,
-  TextCursorInputIcon,
-} from "lucide-react";
+import { BookmarkXIcon, TextCursorInputIcon } from "lucide-react";
 
 // Actions
 import {
