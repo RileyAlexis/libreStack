@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { createPortal } from "react-dom";
 import type { LibreRootState } from "@/types/LibreRootState";
 import { useSelector, useDispatch } from "react-redux";
@@ -29,6 +30,7 @@ const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
   "medium-light": readerThemeMediumLight,
 };
 
+const SWIPE_THRESHOLD = 60;
 type TocItem = NonNullable<Manifest["nav"]>["toc"][number];
 
 interface InReaderTocDrawerProps {
@@ -57,8 +59,33 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
     handleGoToToc(tocLine.title, tocLine.href);
   };
 
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+
+    if (dx < -SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+      dispatch(closeTocDrawer());
+    }
+  };
+
   return createPortal(
-    <div className={`tocDrawerContainer ${isTocOpen ? "isVisible" : ""}`}>
+    <div
+      className={`tocDrawerContainer ${isTocOpen ? "isVisible" : ""}`}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
       <div className="tocContentContainer">
         <div
           className={`tocLineContainer ${appSettings.readingTheme}`}
