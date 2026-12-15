@@ -1,9 +1,66 @@
-.drawerBookmarksContainer {
+.bookmarkDrawerContainer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 15;
+  width: min(50dvw, 30rem);
+  height: 100dvh;
+
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(150%);
+}
+
+.bookmarkDrawerContainer.isVisible {
+  transform: translateX(0);
+}
+
+.bookmarkContentContainer {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.25em;
-  margin-left: 0.5em;
-  margin-right: 0.5em;
-  margin-top: env(safe-area-inset-top);
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-left: 1em;
+  padding-right: 1em;
+  padding-top: 4em;
+  padding-bottom: 5.5em;
+  box-sizing: border-box;
+}
+
+.bookmarkContentContainer::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 145%;
+  height: 100dvh;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.25);
+  -webkit-mask-image: linear-gradient(to left, black 66.67%, transparent 100%);
+  mask-image: linear-gradient(to left, black 66.67%, transparent 100%);
+}
+
+.bookmarkLineContainer {
+  padding: 1em;
+  margin-top: 0.5em;
+  margin-bottom: 0em;
+  border-radius: 25px;
+  inset: 0;
+  z-index: 15;
+  cursor: pointer;
+  backdrop-filter: blur(5px);
+  white-space: wrap;
+}
+
+/* iPad */
+@media only screen and (min-width: 552px) and (orientation: portrait) {
+  .bookmarkContentContainer::before {
+    width: 115%;
+  }
+}
+
+/* iPhone */
+@media only screen and (max-width: 551px) and (orientation: portrait) {
 }

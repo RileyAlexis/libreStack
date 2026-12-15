@@ -5,6 +5,7 @@ export type CustomProseTheme = {
   menuBackground: string;
   readerBackground: string;
   link: string;
+  borderRingColor: string;
 };
 
 export function themeCss(t: CustomProseTheme) {
@@ -37,40 +38,45 @@ export const readerThemeMediumLight: CustomProseTheme = {
   menuBackground: "rgba(176, 176, 176, 0.698)",
   readerBackground: "#eaeaea",
   link: "#0b4fa8",
+  borderRingColor: "#776d6d",
 };
 
 export const readerThemeMediumDark: CustomProseTheme = {
   background: "#6d6d6d",
   color: "white",
-  lightText: "rgb(206, 206, 206)",
+  lightText: "rgb(230, 230, 230)",
   menuBackground: "rgba(59, 59, 59, 0.607)",
   readerBackground: "#6d6d6d",
   link: "#a8c7fa",
+  borderRingColor: "#b7abab",
 };
 
 export const readerThemeLight: CustomProseTheme = {
   background: "white",
   color: "black",
-  lightText: "#ababab",
+  lightText: "#161616",
   menuBackground: "rgba(232, 232, 232, 0.607)",
   readerBackground: "#fff",
   link: "#0b57d0",
+  borderRingColor: "#828282",
 };
 
 export const readerThemeDark: CustomProseTheme = {
   background: "#000",
   color: "#fff",
-  lightText: "lightgray",
+  lightText: "#d3d3d3",
   menuBackground: "rgba(119, 119, 119, 0.668)",
   readerBackground: "#000",
   link: "#8ab4f8",
+  borderRingColor: "#beb9b9",
 };
 
 export const readerThemePaper: CustomProseTheme = {
   background: "#f7e6ca",
   color: "black",
-  lightText: "rgb(126, 126, 126)",
+  lightText: "#161616",
   menuBackground: "rgba(222, 222, 222, 0.498)",
   readerBackground: "#f7e6ca",
   link: "#0000EE",
+  borderRingColor: "#766a5c",
 };

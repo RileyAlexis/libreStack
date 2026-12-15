@@ -1,21 +1,22 @@
-.bookmarkCardContainer {
+.bookmarkCardContainerProse {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  align-items: center;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  margin-bottom: 0.5em;
-  margin-left: 0.25em;
-  margin-right: 0.25em;
+  align-items: baseline;
   cursor: pointer;
 }
 
-.bookmarkCardData {
+.bookmarkCardDataProse {
+  inset: 0;
+  z-index: 20;
+  cursor: pointer;
+  white-space: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.bookmarkButtonContainerProse {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin-left: 1em;
-  text-justify: auto;
+  flex-direction: row;
+  justify-content: flex-end;
 }

@@ -8,6 +8,7 @@ import type { LibreDialogType } from "./LibreDialogType";
 import type { BookLocationsType } from "./LocationStackType";
 import type { LocalSettingsType } from "./LocalSettingsType";
 import type { LibreStackSync } from "./LibreStackSync";
+import type { ReaderUiDrawersType } from "./ReaderUIDrawers";
 
 export interface LibreRootState {
   library: LibraryType;
@@ -21,4 +22,5 @@ export interface LibreRootState {
   locationStack: BookLocationsType;
   localSettings: LocalSettingsType;
   sync: LibreStackSync;
+  readerUiDrawers: ReaderUiDrawersType;
 }
