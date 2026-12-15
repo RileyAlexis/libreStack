@@ -6,7 +6,7 @@
   z-index: 20;
   background: var(--menu-background);
   box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.15);
-  transition: transform 0.3s ease-in-out;
+  transition: transform 0.2s ease-in-out;
   transform: translateY(-100%);
 }
 

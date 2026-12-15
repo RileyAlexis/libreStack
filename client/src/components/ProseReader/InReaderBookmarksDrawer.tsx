@@ -1,6 +1,5 @@
 import { useRef } from "react";
 import { createPortal } from "react-dom";
-import type { Dispatch, SetStateAction } from "react";
 import { useParams } from "react-router";
 import { useDispatch, useSelector } from "react-redux";
 import type { LibreRootState } from "@/types/LibreRootState";
