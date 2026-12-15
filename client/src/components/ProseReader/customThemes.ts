@@ -6,6 +6,9 @@ export type CustomProseTheme = {
   readerBackground: string;
   link: string;
   borderRingColor: string;
+  activeButton: string;
+  inactiveButton: string;
+  iconColor: string;
 };
 
 export function themeCss(t: CustomProseTheme) {
@@ -39,6 +42,9 @@ export const readerThemeMediumLight: CustomProseTheme = {
   readerBackground: "#eaeaea",
   link: "#0b4fa8",
   borderRingColor: "#776d6d",
+  activeButton: "#7e7e7e",
+  inactiveButton: "rgba(211, 211, 211, 0.5)",
+  iconColor: "#d08700",
 };
 
 export const readerThemeMediumDark: CustomProseTheme = {
@@ -49,6 +55,9 @@ export const readerThemeMediumDark: CustomProseTheme = {
   readerBackground: "#6d6d6d",
   link: "#a8c7fa",
   borderRingColor: "#b7abab",
+  activeButton: "#7e7e7e",
+  inactiveButton: "rgba(211, 211, 211, 0.5)",
+  iconColor: "#de9e27",
 };
 
 export const readerThemeLight: CustomProseTheme = {
@@ -59,6 +68,9 @@ export const readerThemeLight: CustomProseTheme = {
   readerBackground: "#fff",
   link: "#0b57d0",
   borderRingColor: "#828282",
+  activeButton: "#7e7e7e",
+  inactiveButton: "rgba(211, 211, 211, 0.5)",
+  iconColor: "#de9e27",
 };
 
 export const readerThemeDark: CustomProseTheme = {
@@ -69,6 +81,9 @@ export const readerThemeDark: CustomProseTheme = {
   readerBackground: "#000",
   link: "#8ab4f8",
   borderRingColor: "#beb9b9",
+  activeButton: "#7e7e7e",
+  inactiveButton: "rgba(119, 119, 119, 0.5)",
+  iconColor: "#b8821e",
 };
 
 export const readerThemePaper: CustomProseTheme = {
@@ -79,4 +94,7 @@ export const readerThemePaper: CustomProseTheme = {
   readerBackground: "#f7e6ca",
   link: "#0000EE",
   borderRingColor: "#766a5c",
+  activeButton: "#7e7e7e",
+  inactiveButton: "rgba(211, 211, 211, 0.5)",
+  iconColor: "#f8af27",
 };

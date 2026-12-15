@@ -33,6 +33,15 @@ import {
   StepBackIcon,
   EraserIcon,
 } from "lucide-react";
+import {
+  type CustomProseTheme,
+  readerThemeLight,
+  readerThemeDark,
+  readerThemeMediumDark,
+  readerThemeMediumLight,
+  readerThemePaper,
+} from "./customThemes";
+import type { ReadingThemeType } from "@/types/AppSettings";
 
 // Components
 import { InReaderTocDrawer } from "./InReaderTocDrawer";
@@ -41,6 +50,14 @@ import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
 import type { LibreRootState } from "@/types/LibreRootState";
 
 import "./InReaderBottomBarProse.css";
+
+const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
+  light: readerThemeLight,
+  dark: readerThemeDark,
+  paper: readerThemePaper,
+  "medium-dark": readerThemeMediumDark,
+  "medium-light": readerThemeMediumLight,
+};
 
 interface InReaderBottomBarProseProps {
   bookInfo: {
@@ -73,6 +90,11 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const locationStack = useSelector(
     (state: LibreRootState) => state.locationStack,
   );
+  const readerUiDrawers = useSelector(
+    (state: LibreRootState) => state.readerUiDrawers,
+  );
+  const appSettings = useSelector((state: LibreRootState) => state.appSettings);
+  const theme = themeByReadingTheme[appSettings.readingTheme];
   const dispatch = useDispatch<AppDispatch>();
 
   const handleOpenDrawer = (e: React.MouseEvent) => {
@@ -122,14 +144,21 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   return (
     <div className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}>
       <div className="inReaderBottomBarContent">
-        <Button
-          variant="text"
-          size="small"
+        <IconButton
           onClick={(e) => handleOpenDrawer(e)}
           aria-label="Open Spine"
+          style={{
+            background: readerUiDrawers.isTocOpen ? theme.activeButton : "",
+            marginLeft: "0.25em",
+            marginTop: "0.5em",
+          }}
         >
-          <PanelLeftOpenIcon size={32} />
-        </Button>
+          <PanelLeftOpenIcon
+            size={40}
+            strokeWidth={2}
+            color={theme.iconColor}
+          />
+        </IconButton>
         <div className="inReaderBottomBarContainer">
           <div className="inReaderBottomBarText">
             {!isSmallScreen && (
@@ -192,14 +221,19 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             </Tooltip>
           </div>
         </div>
-        <Button
-          variant="text"
-          size="small"
+        <IconButton
           onClick={(e) => handleOpenBookmarks(e)}
           aria-label="Open Bookmakrs"
+          style={{
+            background: readerUiDrawers.isBookmarksOpen
+              ? theme.activeButton
+              : "",
+            marginLeft: "0.25em",
+            marginTop: "0.5em",
+          }}
         >
-          <BookBookmarkIcon size={32} />
-        </Button>
+          <BookBookmarkIcon size={40} strokeWidth={2} color={theme.iconColor} />
+        </IconButton>
       </div>
       <InReaderTocDrawer handleGoToToc={handleToGoToc} toc={toc} />
       <InReaderBookmarksDrawer
