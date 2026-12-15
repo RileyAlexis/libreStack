@@ -4,31 +4,40 @@ import { useParams } from "react-router";
 // Redux
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
-
 import type { BookmarkType } from "@/types/BookType";
+import type { LibreRootState } from "@/types/LibreRootState";
 
+// UI
 import { IconButton, TextField, Typography } from "@mui/material";
-import { BookmarkXIcon, TextCursorIcon } from "lucide-react";
+import {
+  BookmarkXIcon,
+  TextCursorIcon,
+  TextCursorInputIcon,
+} from "lucide-react";
+
+// Actions
 import {
   removeBookmark,
   updateBookmark,
 } from "@/redux/reducers/LibraryReducer";
-import type { LibreRootState } from "@/types/LibreRootState";
 import {
   addBookmarkSyncStack,
   removeBookmarkFromStack,
 } from "@/redux/reducers/SyncReducer";
 
 import "./BookmarkCardProse.css";
+import type { CustomProseTheme } from "./customThemes";
 
 interface BookmarkCardProseProps {
   bookmark: BookmarkType;
   handleGoToBookmark: (title: string, href: string) => void;
+  theme: CustomProseTheme;
 }
 
 export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
   bookmark,
   handleGoToBookmark,
+  theme,
 }) => {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
@@ -36,6 +45,10 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
   const [newName, setNewName] = useState<string>("");
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
+  );
+  const appSettings = useSelector((state: LibreRootState) => state.appSettings);
+  const localSettings = useSelector(
+    (state: LibreRootState) => state.localSettings,
   );
 
   const handleSelectBookmark = () => {
@@ -46,6 +59,7 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
 
   const handleEdit = (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
     e.stopPropagation();
+    setNewName(bookmark.name);
     setIsEditing(!isEditing);
   };
 
@@ -103,30 +117,42 @@ export const BookmarkCardProse: React.FC<BookmarkCardProseProps> = ({
     setIsEditing(false);
   };
 
+  const textStyle = {
+    color: theme.lightText,
+    fontFamily: appSettings.readingFont.value,
+    fontSize: `${localSettings.readingFontSize}px`,
+  };
+
   return (
-    <div className="bookmarkCardContainer" onClick={handleSelectBookmark}>
-      <div className="bookmarkCardData">
-        <div>
-          {!isEditing && <Typography variant="h6">{bookmark.name}</Typography>}
-          {isEditing && (
-            <TextField
-              autoFocus
-              label={bookmark.name}
-              variant="standard"
-              value={newName}
-              placeholder="Bookmark Name"
-              onChange={(e) => setNewName(e.target.value)}
-              onBlur={handleSetName}
-            />
-          )}
-        </div>
+    <div className="bookmarkCardContainerProse" onClick={handleSelectBookmark}>
+      <div className="bookmarkCardDataProse">
+        {!isEditing && (
+          <Typography variant="body1" style={textStyle}>
+            {bookmark.name}
+          </Typography>
+        )}
+        {isEditing && (
+          <TextField
+            autoFocus
+            fullWidth
+            variant="standard"
+            value={newName}
+            placeholder="Bookmark Name"
+            onChange={(e) => setNewName(e.target.value)}
+            onBlur={handleSetName}
+            slotProps={{
+              input: { style: textStyle },
+              htmlInput: { style: { padding: 0, lineHeight: 1.5 } },
+            }}
+          />
+        )}
       </div>
-      <div className="buttonContainer">
+      <div className="bookmarkButtonContainerProse">
         <IconButton onClick={(e) => handleEdit(e)}>
-          <TextCursorIcon color="var(--primary)" />
+          <TextCursorInputIcon color="var(--primary)" size={24} />
         </IconButton>
         <IconButton color="error" onClick={(e) => handleDeleteBookmark(e)}>
-          <BookmarkXIcon />
+          <BookmarkXIcon size={24} />
         </IconButton>
       </div>
     </div>

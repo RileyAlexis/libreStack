@@ -260,6 +260,7 @@ export const ProseReader: React.FC = () => {
           setActivityKey((k) => k + 1);
           setIsMenuShowing((prev) => !prev);
           dispatch(closeTocDrawer());
+          dispatch(closeBookmarkDrawer());
         }
       });
 
@@ -436,12 +437,6 @@ export const ProseReader: React.FC = () => {
   }, [pagesPerItem]);
 
   // End Page calculation useEffects
-
-  // ! Debug
-  useEffect(() => {
-    console.log("suppressPageCalc", suppressPageCalc);
-  }, [suppressPageCalc]);
-  // ! End Debug
 
   return (
     <div

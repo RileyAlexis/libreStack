@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
 import type { AppDispatch } from "@/redux/store";
@@ -10,7 +9,11 @@ import {
   removeMostRecentStack,
   clearLocationStack,
 } from "@/redux/reducers/LocationStackReducer";
-import { toggleTocDrawer } from "@/redux/reducers/ReaderUiDrawers";
+import {
+  closeBookmarkDrawer,
+  toggleBookmarkDrawer,
+  toggleTocDrawer,
+} from "@/redux/reducers/ReaderUiDrawers";
 
 // Prose
 import type { Manifest } from "@prose-reader/core";
@@ -67,7 +70,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   isMenuShowing,
 }) => {
   const isSmallScreen = window.innerWidth <= 450;
-  const [isBookmarksOpen, setIsBookmarksOpen] = useState(false);
   const locationStack = useSelector(
     (state: LibreRootState) => state.locationStack,
   );
@@ -80,7 +82,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
 
   const handleOpenBookmarks = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsBookmarksOpen(true);
+    dispatch(toggleBookmarkDrawer());
   };
 
   const handleToGoToc = (title: string, href: string) => {
@@ -94,7 +96,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   };
 
   const handleGoToBookmark = (title: string, href: string) => {
-    setIsBookmarksOpen(false);
+    dispatch(closeBookmarkDrawer());
     const data = readerRef.current?.navigation.getNavigation().anchor?.cfi;
     if (locationStack.readingCfiLocation === "") {
       dispatch(setReadingLocation(data ?? ""));
@@ -202,8 +204,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
       <InReaderTocDrawer handleGoToToc={handleToGoToc} toc={toc} />
       <InReaderBookmarksDrawer
         readerRef={readerRef}
-        setIsBookmarksOpen={setIsBookmarksOpen}
-        isBookmarksOpen={isBookmarksOpen}
         handleGoToBookmark={handleGoToBookmark}
       />
     </div>

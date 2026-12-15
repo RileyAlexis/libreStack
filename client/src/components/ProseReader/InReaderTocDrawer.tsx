@@ -88,7 +88,7 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
     >
       <div className="tocContentContainer">
         <div
-          className={`tocLineContainer ${appSettings.readingTheme}`}
+          className="tocLineContainer"
           style={{
             background: theme.readerBackground,
             textAlign: "center",
@@ -111,7 +111,7 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
         </div>
         {toc.map((tocLine) => (
           <div
-            className={`tocLineContainer ${appSettings.readingTheme}`}
+            className="tocLineContainer"
             style={{
               background: theme.readerBackground,
               border: `2px solid ${theme.borderRingColor}`,
@@ -122,7 +122,7 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
               style={{
                 color: theme.lightText,
                 fontFamily: appSettings.readingFont.value,
-                fontSize: `${localSettings.readingFontSize}pt`,
+                fontSize: `${localSettings.readingFontSize}px`,
               }}
             >
               {tocLine.title}
