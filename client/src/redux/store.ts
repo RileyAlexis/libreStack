@@ -24,6 +24,7 @@ import libreDialogs from "./reducers/LibreDialogReducer";
 import localSettings from "./reducers/LocalSettingsReducer";
 import locationStack from "./reducers/LocationStackReducer";
 import sync from "./reducers/SyncReducer";
+import readerUiDrawer from "./reducers/ReaderUiDrawers";
 
 // const logger: Middleware = (store) => (next) => (action) => {
 //   if (import.meta.env.DEV) {
@@ -55,6 +56,7 @@ const allReducers = combineReducers({
   localSettings: localSettings,
   locationStack: locationStack,
   sync: sync,
+  readerUiDrawers: readerUiDrawer,
 });
 
 export const resetApp = () => ({

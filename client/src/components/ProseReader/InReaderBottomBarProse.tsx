@@ -10,6 +10,7 @@ import {
   removeMostRecentStack,
   clearLocationStack,
 } from "@/redux/reducers/LocationStackReducer";
+import { toggleTocDrawer } from "@/redux/reducers/ReaderUiDrawers";
 
 // Prose
 import type { Manifest } from "@prose-reader/core";
@@ -66,7 +67,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   isMenuShowing,
 }) => {
   const isSmallScreen = window.innerWidth <= 450;
-  const [isTocOpen, setIsTocOpen] = useState(false);
   const [isBookmarksOpen, setIsBookmarksOpen] = useState(false);
   const locationStack = useSelector(
     (state: LibreRootState) => state.locationStack,
@@ -75,7 +75,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
 
   const handleOpenDrawer = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsTocOpen(true);
+    dispatch(toggleTocDrawer());
   };
 
   const handleOpenBookmarks = (e: React.MouseEvent) => {
@@ -91,7 +91,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
       dispatch(addLocationStack({ title: title, cfiLocation: data ?? "" }));
     }
     readerRef.current?.navigation.goToUrl(`file://${href}`);
-    setIsTocOpen(false);
   };
 
   const handleGoToBookmark = (title: string, href: string) => {
@@ -200,12 +199,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           <BookBookmarkIcon size={32} />
         </Button>
       </div>
-      <InReaderTocDrawer
-        handleGoToToc={handleToGoToc}
-        toc={toc}
-        isTocOpen={isTocOpen}
-        setIsTocOpen={setIsTocOpen}
-      />
+      <InReaderTocDrawer handleGoToToc={handleToGoToc} toc={toc} />
       <InReaderBookmarksDrawer
         readerRef={readerRef}
         setIsBookmarksOpen={setIsBookmarksOpen}

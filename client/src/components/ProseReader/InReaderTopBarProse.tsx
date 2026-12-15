@@ -62,6 +62,10 @@ import { availableReadingFonts } from "../Reader/AvailableReadingFonts";
 import { availableReadingThemes } from "../Reader/AvailableReadingThemes";
 
 import "./InReaderTopBarProse.css";
+import {
+  closeBookmarkDrawer,
+  closeTocDrawer,
+} from "@/redux/reducers/ReaderUiDrawers";
 
 interface InReaderTopBarProseProps {
   bookInfo: {
@@ -172,6 +176,8 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   };
 
   const handleCloseBook = () => {
+    dispatch(closeTocDrawer());
+    dispatch(closeBookmarkDrawer());
     dispatch(clearLocationStack());
     navigate("/library");
   };

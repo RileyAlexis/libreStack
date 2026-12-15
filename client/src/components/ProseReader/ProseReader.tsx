@@ -9,6 +9,11 @@ import type { AppDispatch } from "@/redux/store";
 import { addReadingProgressSyncStack } from "@/redux/reducers/SyncReducer";
 import { updateReadingProgress } from "@/redux/reducers/LibraryReducer";
 import { setTotalPages } from "@/redux/reducers/LocalSettingsReducer";
+import {
+  closeBookmarkDrawer,
+  closeReaderLayoutDrawer,
+  closeTocDrawer,
+} from "@/redux/reducers/ReaderUiDrawers";
 
 // Prose
 import { createReader } from "@prose-reader/core";
@@ -41,11 +46,11 @@ import { computeCurrentPage } from "./computeCurrentPage";
 import { useKeepAwake } from "../Reader/useKeepAwake";
 import { createStreamer } from "./createStreamer";
 import { cleanEpubCss } from "./cleanEpubCss";
+import { justificationCss } from "./justification";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
 import { InReaderTopBarProse } from "./InReaderTopBarProse";
-import { justificationCss } from "./justification";
 
 const createAppReader = gesturesEnhancer(createReader);
 export type AppReader = ReturnType<typeof createAppReader>;
@@ -187,6 +192,9 @@ export const ProseReader: React.FC = () => {
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
         setActivityKey((k) => k + 1);
         setProgress(readingPosition.cfi);
+        dispatch(closeTocDrawer());
+        dispatch(closeBookmarkDrawer());
+        dispatch(closeReaderLayoutDrawer());
         if (authStatus === "offline") {
           dispatch(
             addReadingProgressSyncStack({
@@ -241,14 +249,17 @@ export const ProseReader: React.FC = () => {
         });
       });
 
+      // Tap and Gesture controls for page turns
       reader.gestures.gestures$.subscribe((event) => {
         const width = renderAreaRef.current!.getBoundingClientRect().width;
         const tapX = event.gestureEvent.center.x;
         const ratio = tapX / width;
         const isCenter = ratio > 0.3 && ratio < 0.7;
+        // Center Tap
         if (event.type === "tap" && isCenter) {
           setActivityKey((k) => k + 1);
           setIsMenuShowing((prev) => !prev);
+          dispatch(closeTocDrawer());
         }
       });
 
