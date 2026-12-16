@@ -35,7 +35,7 @@ import {
 } from "@mui/material";
 import type { NumberField } from "@base-ui/react/number-field";
 import { NumberSpinner } from "../UI/NumberSpinner";
-import { themeByReadingTheme } from "./themeByReadingTheme";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
 
 import {
   ListChevronsDownUp,
@@ -54,8 +54,8 @@ import type { ReadingMarginsProse } from "@/types/LocalSettingsType";
 import type { ReadingThemeType, SpreadType } from "@/types/AppSettings";
 
 // Constants
-import { availableReadingFonts } from "./availableReadingFonts";
-import { availableReadingThemes } from "./availableReadingThemes";
+import { availableReadingFonts } from "./Helpers/availableReadingFonts";
+import { availableReadingThemes } from "./Helpers/availableReadingThemes";
 
 import "./InReaderLayout.css";
 

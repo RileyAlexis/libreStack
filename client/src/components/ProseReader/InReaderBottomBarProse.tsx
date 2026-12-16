@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
 import type { AppDispatch } from "@/redux/store";
@@ -32,8 +32,12 @@ import {
   Divider,
 } from "@mui/material";
 import { BookBookmarkIcon, PanelLeftOpenIcon, LayersIcon } from "lucide-react";
-import { themeByReadingTheme } from "./themeByReadingTheme";
-import { iconMargin, iconSize, iconStrokeWidth } from "./readerConstants";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
+import {
+  iconMargin,
+  iconSize,
+  iconStrokeWidth,
+} from "./Helpers/readerConstants";
 
 // Components
 import { InReaderTocDrawer } from "./InReaderTocDrawer";
@@ -153,12 +157,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const handleCloseNavStack = () => {
     setAnchorEl(null);
   };
-
-  // ! Debug
-  useEffect(() => {
-    console.log(locationStack);
-  }, [locationStack]);
-  // ! Debug
 
   return (
     <div className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}>

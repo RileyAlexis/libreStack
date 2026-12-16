@@ -20,9 +20,9 @@ import { createReader } from "@prose-reader/core";
 import { Streamer } from "@prose-reader/streamer";
 import { from } from "rxjs";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
-import { justificationMap, spreadMap } from "./maps";
-import { fontCss } from "./customFonts";
-import { spacingCss } from "./spacing";
+import { justificationMap, spreadMap } from "./Helpers/maps";
+import { fontCss } from "./Helpers/customFonts";
+import { spacingCss } from "./Helpers/spacing";
 import type { Manifest } from "@prose-reader/core";
 
 // Themes
@@ -35,18 +35,17 @@ import {
   readerThemePaper,
   themeCss,
   upsertStyle,
-} from "./customThemes";
-
+} from "./Helpers/customThemes";
 // Helpers
-import { resetStatusBarToDefault } from "./resetStatusBarToDefault";
-import { syncStatusBarToTheme } from "./syncStatusBarToTheme";
-import { ptToFontScale } from "./fontPtToScale";
-import { getTotalPages } from "./getTotalPages";
-import { computeCurrentPage } from "./computeCurrentPage";
+import { resetStatusBarToDefault } from "./Helpers/resetStatusBarToDefault";
+import { syncStatusBarToTheme } from "./Helpers/syncStatusBarToTheme";
+import { ptToFontScale } from "./Helpers/fontPtToScale";
+import { getTotalPages } from "./Helpers/getTotalPages";
+import { computeCurrentPage } from "./Helpers/computeCurrentPage";
 import { useKeepAwake } from "../Reader/useKeepAwake";
-import { createStreamer } from "./createStreamer";
-import { cleanEpubCss } from "./cleanEpubCss";
-import { justificationCss } from "./justification";
+import { createStreamer } from "./Helpers/createStreamer";
+import { cleanEpubCss } from "./Helpers/cleanEpubCss";
+import { justificationCss } from "./Helpers/justification";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -130,6 +129,9 @@ export const ProseReader: React.FC = () => {
       const streamer = await createStreamer(id);
       const manifestResponse = await streamer.fetchManifest();
       const manifest = await manifestResponse.json();
+
+      console.log("manifest", manifest);
+
       if (cancelled) return;
       setToc(manifest.nav?.toc ?? []);
       let currentProgress: string = "";

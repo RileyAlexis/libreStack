@@ -9,7 +9,7 @@ import type { AppDispatch } from "@/redux/store";
 import type { AppReader } from "./ProseReader";
 
 // UI
-import { themeByReadingTheme } from "./themeByReadingTheme";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
 
 // Components
 import { BookmarkCardProse } from "./BookmarkCardProse";

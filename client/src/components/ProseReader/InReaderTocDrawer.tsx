@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef, Fragment } from "react";
 import { createPortal } from "react-dom";
 import type { LibreRootState } from "@/types/LibreRootState";
 import { useSelector, useDispatch } from "react-redux";
@@ -9,7 +9,7 @@ import type { Manifest } from "@prose-reader/core";
 
 // UI
 import { Typography } from "@mui/material";
-import { themeByReadingTheme } from "./themeByReadingTheme";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
 
 import "./InReaderTocDrawer.css";
 import { closeTocDrawer } from "@/redux/reducers/ReaderUiDrawers";
@@ -64,6 +64,12 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
     }
   };
 
+  //! Debug
+  useEffect(() => {
+    console.log("toc", toc);
+  }, [toc]);
+  // ! End Debug
+
   return createPortal(
     <div
       className={`tocDrawerContainer ${isTocOpen ? "isVisible" : ""}`}
@@ -93,25 +99,48 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
             Table of Contents
           </Typography>
         </div>
-        {toc.map((tocLine) => (
-          <div
-            className="tocLineContainer"
-            style={{
-              background: theme.readerBackground,
-              border: `2px solid ${theme.borderRingColor}`,
-            }}
-            onClick={(e) => goToItem(e, tocLine)}
-          >
-            <Typography
+        {toc.map((tocLine, i) => (
+          <Fragment key={i}>
+            <div
+              className="tocLineContainer"
               style={{
-                color: theme.lightText,
-                fontFamily: appSettings.readingFont.value,
-                fontSize: `${localSettings.readingFontSize}px`,
+                background: theme.readerBackground,
+                border: `2px solid ${theme.borderRingColor}`,
               }}
+              onClick={(e) => goToItem(e, tocLine)}
             >
-              {tocLine.title}
-            </Typography>
-          </div>
+              <Typography
+                style={{
+                  color: theme.lightText,
+                  fontFamily: appSettings.readingFont.value,
+                  fontSize: `${localSettings.readingFontSize}px`,
+                }}
+              >
+                {tocLine.title}
+              </Typography>
+            </div>
+            {tocLine.contents.map((subLine, j) => (
+              <div
+                key={j}
+                className="tocSubLineContainer"
+                style={{
+                  background: theme.readerBackground,
+                  border: `2px solid ${theme.borderRingColor}`,
+                }}
+                onClick={(e) => goToItem(e, subLine)}
+              >
+                <Typography
+                  style={{
+                    color: theme.lightText,
+                    fontFamily: appSettings.readingFont.value,
+                    fontSize: `${localSettings.readingFontSize}px`,
+                  }}
+                >
+                  {subLine.title}
+                </Typography>
+              </div>
+            ))}
+          </Fragment>
         ))}
       </div>
     </div>,

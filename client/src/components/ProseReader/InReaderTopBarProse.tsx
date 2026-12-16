@@ -16,14 +16,18 @@ import {
 
 // UI
 import { Typography, IconButton } from "@mui/material";
-import { themeByReadingTheme } from "./themeByReadingTheme";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
 
 import { BookTypeIcon, CircleXIcon, BookmarkIcon } from "lucide-react";
 
 // Constants
 
 import "./InReaderTopBarProse.css";
-import { iconMargin, iconSize, iconStrokeWidth } from "./readerConstants";
+import {
+  iconMargin,
+  iconSize,
+  iconStrokeWidth,
+} from "./Helpers/readerConstants";
 import { InReaderLayout } from "./InReaderLayout";
 
 interface InReaderTopBarProseProps {

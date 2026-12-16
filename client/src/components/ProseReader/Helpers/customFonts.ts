@@ -1,4 +1,4 @@
-import fontFacesRaw from "./proseReaderFonts.css?raw";
+import fontFacesRaw from "../proseReaderFonts.css?raw";
 
 const fontFaces = fontFacesRaw.replace(
   /url\(\s*(\/[^)]+)\)/g,

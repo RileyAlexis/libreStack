@@ -22,7 +22,7 @@ import {
 } from "@/redux/reducers/SyncReducer";
 
 import "./BookmarkCardProse.css";
-import type { CustomProseTheme } from "./customThemes";
+import type { CustomProseTheme } from "./Helpers/customThemes";
 
 interface BookmarkCardProseProps {
   bookmark: BookmarkType;
