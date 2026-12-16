@@ -58,9 +58,6 @@ import { availableReadingFonts } from "./availableReadingFonts";
 import { availableReadingThemes } from "./availableReadingThemes";
 
 import "./InReaderLayout.css";
-import { closeReaderLayoutDrawer } from "@/redux/reducers/ReaderUiDrawers";
-
-const SWIPE_THRESHOLD = 60;
 
 export const InReaderLayout: React.FC = () => {
   const mountNode = document.body;
@@ -139,27 +136,6 @@ export const InReaderLayout: React.FC = () => {
 
   const fontStyle: CSSProperties = {
     fontFamily: appSettings.readingFont.value,
-  };
-
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
-
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY };
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start) return;
-
-    const t = e.changedTouches[0];
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-
-    if (dy < -SWIPE_THRESHOLD && Math.abs(dy) > Math.abs(dx)) {
-      dispatch(closeReaderLayoutDrawer());
-    }
   };
 
   const handleReadingFontSelect = (event: SelectChangeEvent<string>) => {
@@ -294,8 +270,6 @@ export const InReaderLayout: React.FC = () => {
   return createPortal(
     <div
       className={`inReaderLayoutContainer ${readerUiDrawers.isReaderLayoutOpen ? "isVisible" : ""} ${activeSetting ? "isPreviewing" : ""}`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     >
       <div className="inReaderLayoutContent" ref={contentRef}>
         <div {...previewProps("fontSize")} style={cardStyle}>
