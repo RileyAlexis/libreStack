@@ -88,6 +88,22 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const theme = themeByReadingTheme[appSettings.readingTheme];
   const dispatch = useDispatch<AppDispatch>();
 
+  const menuProps = {
+    slotProps: {
+      paper: {
+        sx: {
+          color: theme.lightText,
+          background: theme.readerBackground,
+          "& .MuiMenuItem-root.Mui-selected, & .MuiMenuItem-root.Mui-selected:hover, & .MuiMenuItem-root.Mui-selected.Mui-focusVisible":
+            {
+              backgroundColor: "transparent",
+              boxShadow: `inset 0 0 0 2px ${theme.borderRingColor}`,
+            },
+        },
+      },
+    },
+  };
+
   const handleOpenDrawer = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(toggleTocDrawer());
@@ -278,13 +294,27 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                   horizontal: "right",
                 }}
                 slotProps={{
+                  paper: {
+                    sx: {
+                      backgroundColor: theme.readerBackground,
+                      color: theme.lightText,
+                      backgroundImage: "none",
+                    },
+                  },
                   list: {
                     "aria-labelledby": buttonId,
                   },
                 }}
               >
                 <MenuItem onClick={handleNavigateToOriginal}>
-                  Original Reading Position
+                  <Typography
+                    style={{
+                      fontFamily: appSettings.readingFont.value,
+                      fontSize: `${localSettings.readingFontSize}px`,
+                    }}
+                  >
+                    Original Reading Position
+                  </Typography>
                 </MenuItem>
                 <Divider />
                 <MenuItem onClick={handleResetStack}>Clear Stack</MenuItem>
@@ -293,7 +323,14 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                   <MenuItem
                     onClick={() => handleNavigateBack(item.cfiLocation)}
                   >
-                    <Typography variant="caption">{item.title}</Typography>
+                    <Typography
+                      style={{
+                        fontFamily: appSettings.readingFont.value,
+                        fontSize: `${localSettings.readingFontSize}px`,
+                      }}
+                    >
+                      {item.title}
+                    </Typography>
                   </MenuItem>
                 ))}
               </Menu>
