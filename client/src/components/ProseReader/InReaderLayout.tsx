@@ -2,7 +2,7 @@ import type { LibreRootState } from "@/types/LibreRootState";
 import { createPortal } from "react-dom";
 import { useSelector, useDispatch } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, useEffect, type CSSProperties } from "react";
 
 // Redux Actions
 import {
@@ -66,6 +66,7 @@ export const InReaderLayout: React.FC = () => {
   const mountNode = document.body;
   const minMargin = 0.1;
   const maxMargin = 6;
+  const contentRef = useRef<HTMLDivElement>(null);
   const dispatch = useDispatch<AppDispatch>();
   const readerUiDrawers = useSelector(
     (state: LibreRootState) => state.readerUiDrawers,
@@ -284,13 +285,19 @@ export const InReaderLayout: React.FC = () => {
     } else dispatch(setLetterSpacing(Number(value)));
   };
 
+  useEffect(() => {
+    if (readerUiDrawers.isReaderLayoutOpen) {
+      contentRef.current?.scrollTo({ top: 0 });
+    }
+  }, [readerUiDrawers.isReaderLayoutOpen]);
+
   return createPortal(
     <div
       className={`inReaderLayoutContainer ${readerUiDrawers.isReaderLayoutOpen ? "isVisible" : ""} ${activeSetting ? "isPreviewing" : ""}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <div className="inReaderLayoutContent">
+      <div className="inReaderLayoutContent" ref={contentRef}>
         <div {...previewProps("fontSize")} style={cardStyle}>
           <Typography variant="h6" style={fontStyle}>
             Font Size
