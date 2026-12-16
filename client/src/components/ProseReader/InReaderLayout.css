@@ -95,4 +95,11 @@
 
 /* iPhone */
 @media only screen and (max-width: 551px) and (orientation: portrait) {
+  .inReaderLayoutContent {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .inReaderSettingsCard {
+    padding: 1.5em;
+  }
 }

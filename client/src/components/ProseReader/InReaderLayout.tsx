@@ -425,7 +425,7 @@ export const InReaderLayout: React.FC = () => {
                   <ChevronRight size={24} />
                 )}
               </Button>
-              <Typography variant="body1" style={fontStyle}>
+              <Typography variant="body1">
                 Vertical:{" "}
                 {localSettings.readingMarginsProse.vertical.toFixed(1)} |
                 Horizontal:{" "}
