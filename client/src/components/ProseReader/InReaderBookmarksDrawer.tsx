@@ -9,15 +9,7 @@ import type { AppDispatch } from "@/redux/store";
 import type { AppReader } from "./ProseReader";
 
 // UI
-import type { ReadingThemeType } from "@/types/AppSettings";
-import {
-  type CustomProseTheme,
-  readerThemeLight,
-  readerThemeDark,
-  readerThemeMediumDark,
-  readerThemeMediumLight,
-  readerThemePaper,
-} from "./customThemes";
+import { themeByReadingTheme } from "./themeByReadingTheme";
 
 // Components
 import { BookmarkCardProse } from "./BookmarkCardProse";
@@ -25,14 +17,6 @@ import { BookmarkCardProse } from "./BookmarkCardProse";
 import "./InReaderBookmarksDrawer.css";
 import { Typography } from "@mui/material";
 import { closeBookmarkDrawer } from "@/redux/reducers/ReaderUiDrawers";
-
-const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
-  light: readerThemeLight,
-  dark: readerThemeDark,
-  paper: readerThemePaper,
-  "medium-dark": readerThemeMediumDark,
-  "medium-light": readerThemeMediumLight,
-};
 
 const SWIPE_THRESHOLD = 60;
 

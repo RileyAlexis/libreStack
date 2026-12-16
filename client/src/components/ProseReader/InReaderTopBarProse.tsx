@@ -25,6 +25,10 @@ import {
 import { addBookmark, removeBookmark } from "@/redux/reducers/LibraryReducer";
 import { clearLocationStack } from "@/redux/reducers/LocationStackReducer";
 import { addBookmarkSyncStack } from "@/redux/reducers/SyncReducer";
+import {
+  closeBookmarkDrawer,
+  closeTocDrawer,
+} from "@/redux/reducers/ReaderUiDrawers";
 
 // UI
 import {
@@ -40,14 +44,7 @@ import {
 } from "@mui/material";
 import type { NumberField } from "@base-ui/react/number-field";
 import { NumberSpinner } from "../UI/NumberSpinner";
-import {
-  type CustomProseTheme,
-  readerThemeLight,
-  readerThemeDark,
-  readerThemeMediumDark,
-  readerThemeMediumLight,
-  readerThemePaper,
-} from "./customThemes";
+import { themeByReadingTheme } from "./themeByReadingTheme";
 
 import {
   ListChevronsDownUp,
@@ -70,18 +67,7 @@ import { availableReadingFonts } from "../Reader/AvailableReadingFonts";
 import { availableReadingThemes } from "../Reader/AvailableReadingThemes";
 
 import "./InReaderTopBarProse.css";
-import {
-  closeBookmarkDrawer,
-  closeTocDrawer,
-} from "@/redux/reducers/ReaderUiDrawers";
-
-const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
-  light: readerThemeLight,
-  dark: readerThemeDark,
-  paper: readerThemePaper,
-  "medium-dark": readerThemeMediumDark,
-  "medium-light": readerThemeMediumLight,
-};
+import { iconMargin, iconSize, iconStrokeWidth } from "./readerConstants";
 
 interface InReaderTopBarProseProps {
   bookInfo: {
@@ -316,44 +302,51 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
             aria-label="Open Formatting Dialog"
             style={{
               background: isFormattingDialogOpen ? theme.activeButton : "",
-              marginLeft: "0.25em",
-              marginBottom: "0.5em",
+              marginTop: iconMargin,
+              marginBottom: iconMargin,
+              marginLeft: iconMargin,
             }}
           >
-            <BookTypeIcon size={40} strokeWidth={2} color={theme.iconColor} />
+            <BookTypeIcon
+              size={iconSize}
+              strokeWidth={iconStrokeWidth}
+              color={theme.iconColor}
+            />
           </IconButton>
-          <Typography>{bookInfo.chapterTitle}</Typography>
+          <Typography
+            style={{
+              color: theme.lightText,
+              fontFamily: appSettings.readingFont.value,
+              fontSize: `${localSettings.readingFontSize}px`,
+            }}
+          >
+            {bookInfo.chapterTitle}
+          </Typography>
           <IconButton
             onClick={handleSetBookmark}
             aria-label="Bookmark Page"
-            style={{
-              marginLeft: "0.25em",
-              marginBottom: "0.5em",
-            }}
+            style={{}}
           >
             {isCurrentPageBookmarked && (
               <BookmarkIcon
                 fill="var(--primary)"
                 stroke=""
-                size={40}
-                strokeWidth={2}
+                size={iconSize}
+                strokeWidth={iconStrokeWidth}
                 color={theme.iconColor}
               />
             )}
             {!isCurrentPageBookmarked && (
-              <BookmarkIcon size={40} strokeWidth={2} />
+              <BookmarkIcon size={iconSize} strokeWidth={iconStrokeWidth} />
             )}
           </IconButton>
         </div>
         <IconButton
           onClick={handleCloseBook}
           aria-label="Close Book"
-          style={{
-            marginLeft: "0.25em",
-            marginBottom: "0.5em",
-          }}
+          style={{}}
         >
-          <CircleXIcon size={40} strokeWidth={2} />
+          <CircleXIcon size={iconSize} strokeWidth={iconStrokeWidth} />
         </IconButton>
       </div>
 

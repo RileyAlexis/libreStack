@@ -62,4 +62,10 @@
 
 /* iPhone */
 @media only screen and (max-width: 551px) and (orientation: portrait) {
+  .tocDrawerContainer {
+    max-width: 100dvw;
+  }
+  .tocContentContainer::before {
+    width: 125%;
+  }
 }

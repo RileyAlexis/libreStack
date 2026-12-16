@@ -9,26 +9,10 @@ import type { Manifest } from "@prose-reader/core";
 
 // UI
 import { Typography } from "@mui/material";
-import type { ReadingThemeType } from "@/types/AppSettings";
-import {
-  type CustomProseTheme,
-  readerThemeLight,
-  readerThemeDark,
-  readerThemeMediumDark,
-  readerThemeMediumLight,
-  readerThemePaper,
-} from "./customThemes";
+import { themeByReadingTheme } from "./themeByReadingTheme";
 
 import "./InReaderTocDrawer.css";
 import { closeTocDrawer } from "@/redux/reducers/ReaderUiDrawers";
-
-const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
-  light: readerThemeLight,
-  dark: readerThemeDark,
-  paper: readerThemePaper,
-  "medium-dark": readerThemeMediumDark,
-  "medium-light": readerThemeMediumLight,
-};
 
 const SWIPE_THRESHOLD = 60;
 type TocItem = NonNullable<Manifest["nav"]>["toc"][number];

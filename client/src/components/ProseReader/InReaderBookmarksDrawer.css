@@ -63,4 +63,10 @@
 
 /* iPhone */
 @media only screen and (max-width: 551px) and (orientation: portrait) {
+  .bookmarkDrawerContainer {
+    width: min(90dvw, 30rem);
+  }
+  .bookmarkContentContainer::before {
+    width: 115%;
+  }
 }

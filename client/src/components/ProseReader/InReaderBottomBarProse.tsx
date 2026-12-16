@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
 import type { AppDispatch } from "@/redux/store";
+import type { LibreRootState } from "@/types/LibreRootState";
 
 // Actions
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/redux/reducers/LocationStackReducer";
 import {
   closeBookmarkDrawer,
+  closeTocDrawer,
   toggleBookmarkDrawer,
   toggleTocDrawer,
 } from "@/redux/reducers/ReaderUiDrawers";
@@ -33,31 +35,14 @@ import {
   StepBackIcon,
   EraserIcon,
 } from "lucide-react";
-import {
-  type CustomProseTheme,
-  readerThemeLight,
-  readerThemeDark,
-  readerThemeMediumDark,
-  readerThemeMediumLight,
-  readerThemePaper,
-} from "./customThemes";
-import type { ReadingThemeType } from "@/types/AppSettings";
+import { themeByReadingTheme } from "./themeByReadingTheme";
+import { iconMargin, iconSize, iconStrokeWidth } from "./readerConstants";
 
 // Components
 import { InReaderTocDrawer } from "./InReaderTocDrawer";
-
 import { InReaderBookmarksDrawer } from "./InReaderBookmarksDrawer";
-import type { LibreRootState } from "@/types/LibreRootState";
 
 import "./InReaderBottomBarProse.css";
-
-const themeByReadingTheme: Record<ReadingThemeType, CustomProseTheme> = {
-  light: readerThemeLight,
-  dark: readerThemeDark,
-  paper: readerThemePaper,
-  "medium-dark": readerThemeMediumDark,
-  "medium-light": readerThemeMediumLight,
-};
 
 interface InReaderBottomBarProseProps {
   bookInfo: {
@@ -94,17 +79,26 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
     (state: LibreRootState) => state.readerUiDrawers,
   );
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
+  const localSettings = useSelector(
+    (state: LibreRootState) => state.localSettings,
+  );
   const theme = themeByReadingTheme[appSettings.readingTheme];
   const dispatch = useDispatch<AppDispatch>();
 
   const handleOpenDrawer = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(toggleTocDrawer());
+    if (isSmallScreen) {
+      dispatch(closeBookmarkDrawer());
+    }
   };
 
   const handleOpenBookmarks = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(toggleBookmarkDrawer());
+    if (isSmallScreen) {
+      dispatch(closeTocDrawer());
+    }
   };
 
   const handleToGoToc = (title: string, href: string) => {
@@ -149,13 +143,14 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           aria-label="Open Spine"
           style={{
             background: readerUiDrawers.isTocOpen ? theme.activeButton : "",
-            marginLeft: "0.25em",
-            marginTop: "0.5em",
+            marginTop: iconMargin,
+            marginBottom: iconMargin,
+            marginLeft: iconMargin,
           }}
         >
           <PanelLeftOpenIcon
-            size={40}
-            strokeWidth={2}
+            size={iconSize}
+            strokeWidth={iconStrokeWidth}
             color={theme.iconColor}
           />
         </IconButton>
@@ -163,11 +158,23 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           <div className="inReaderBottomBarText">
             {!isSmallScreen && (
               <div className="inReaderBottomBarProgress">
-                <Typography>
+                <Typography
+                  style={{
+                    color: theme.lightText,
+                    fontFamily: appSettings.readingFont.value,
+                    fontSize: `${localSettings.readingFontSize}px`,
+                  }}
+                >
                   {bookInfo.chapterPage} of {bookInfo.chapterPages} in chapter
                 </Typography>
                 {!isCalculatingTotalPages && (
-                  <Typography>
+                  <Typography
+                    style={{
+                      color: theme.lightText,
+                      fontFamily: appSettings.readingFont.value,
+                      fontSize: `${localSettings.readingFontSize}px`,
+                    }}
+                  >
                     {currentPage} of {totalPages} in Book
                   </Typography>
                 )}
@@ -176,17 +183,39 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             )}
             {!isSmallScreen && (
               <div className="inReaderBottomBarInfo">
-                <Typography>{book?.title}</Typography>
+                <Typography
+                  style={{
+                    color: theme.lightText,
+                    fontFamily: appSettings.readingFont.value,
+                    fontSize: `${localSettings.readingFontSize}px`,
+                  }}
+                >
+                  {book?.title}
+                </Typography>
               </div>
             )}
 
             {isSmallScreen && (
               <div className="inReaderBottomBarProgress">
-                <Typography variant="caption">
+                <Typography
+                  // variant="caption"
+                  style={{
+                    color: theme.lightText,
+                    fontFamily: appSettings.readingFont.value,
+                    fontSize: `${localSettings.readingFontSize}px`,
+                  }}
+                >
                   ch:{bookInfo.chapterPage}/{bookInfo.chapterPages}
                 </Typography>
                 {!isCalculatingTotalPages && (
-                  <Typography variant="caption">
+                  <Typography
+                    // variant="caption"
+                    style={{
+                      color: theme.lightText,
+                      fontFamily: appSettings.readingFont.value,
+                      fontSize: `${localSettings.readingFontSize}px`,
+                    }}
+                  >
                     bk:{currentPage} / {totalPages}
                   </Typography>
                 )}
@@ -199,7 +228,9 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           >
             <Button
               size="small"
-              startIcon={<StepBackIcon size={18} />}
+              startIcon={
+                <StepBackIcon size={iconSize} color={theme.iconColor} />
+              }
               variant="text"
               onClick={() =>
                 handleNavigateBack(
@@ -216,7 +247,11 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             </Button>
             <Tooltip title="Clear Navigation Stack">
               <IconButton onClick={handleResetStack}>
-                <EraserIcon size={18} />
+                <EraserIcon
+                  size={iconSize}
+                  strokeWidth={iconStrokeWidth}
+                  color={theme.iconColor}
+                />
               </IconButton>
             </Tooltip>
           </div>
@@ -228,11 +263,16 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             background: readerUiDrawers.isBookmarksOpen
               ? theme.activeButton
               : "",
-            marginLeft: "0.25em",
-            marginTop: "0.5em",
+            marginTop: iconMargin,
+            marginBottom: iconMargin,
+            marginRight: iconMargin,
           }}
         >
-          <BookBookmarkIcon size={40} strokeWidth={2} color={theme.iconColor} />
+          <BookBookmarkIcon
+            size={iconSize}
+            strokeWidth={iconStrokeWidth}
+            color={theme.iconColor}
+          />
         </IconButton>
       </div>
       <InReaderTocDrawer handleGoToToc={handleToGoToc} toc={toc} />
