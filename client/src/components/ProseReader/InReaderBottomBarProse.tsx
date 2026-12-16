@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { BookType } from "@/types/BookType";
 import type { AppDispatch } from "@/redux/store";
@@ -25,21 +25,13 @@ import type { AppReader } from "./ProseReader";
 // UI
 import {
   Typography,
-  Button,
-  Tooltip,
   IconButton,
   CircularProgress,
   Menu,
   MenuItem,
   Divider,
 } from "@mui/material";
-import {
-  BookBookmarkIcon,
-  PanelLeftOpenIcon,
-  StepBackIcon,
-  EraserIcon,
-  LayersIcon,
-} from "lucide-react";
+import { BookBookmarkIcon, PanelLeftOpenIcon, LayersIcon } from "lucide-react";
 import { themeByReadingTheme } from "./themeByReadingTheme";
 import { iconMargin, iconSize, iconStrokeWidth } from "./readerConstants";
 
@@ -162,6 +154,12 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
     setAnchorEl(null);
   };
 
+  // ! Debug
+  useEffect(() => {
+    console.log(locationStack);
+  }, [locationStack]);
+  // ! Debug
+
   return (
     <div className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}>
       <div className="inReaderBottomBarContent">
@@ -253,88 +251,53 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
           <div
             className={`inReaderBottomBarStackButtons ${locationStack.stack.length > 0 ? "is-visible" : ""}`}
           >
-            {!isSmallScreen && (
-              <>
-                <Button
-                  size="small"
-                  startIcon={
-                    <StepBackIcon size={iconSize} color={theme.iconColor} />
-                  }
-                  variant="text"
-                  onClick={() =>
-                    handleNavigateBack(
-                      locationStack.stack.at(-2)?.cfiLocation ??
-                        locationStack.readingCfiLocation,
-                    )
-                  }
-                >
-                  <div id="locationStackTitle">
-                    <Typography variant="caption">
-                      {locationStack.stack.at(-2)?.title ?? "Original"}
-                    </Typography>
-                  </div>
-                </Button>
-                <Tooltip title="Clear Navigation Stack">
-                  <IconButton onClick={handleResetStack}>
-                    <EraserIcon
-                      size={iconSize}
-                      strokeWidth={iconStrokeWidth}
-                      color={theme.iconColor}
-                    />
-                  </IconButton>
-                </Tooltip>
-              </>
-            )}
-            {isSmallScreen && (
-              <>
-                <IconButton
-                  onClick={handleOpenNavStack}
-                  id={buttonId}
-                  style={{
-                    background: isNavStackOpen ? theme.activeButton : "",
-                    marginTop: iconMargin,
-                    marginBottom: iconMargin,
-                    marginLeft: iconMargin,
-                  }}
-                >
-                  <LayersIcon size={iconSize} color={theme.iconColor} />
-                </IconButton>
-                <Menu
-                  id={menuId}
-                  anchorEl={anchorEl}
-                  open={isNavStackOpen}
-                  onClose={handleCloseNavStack}
-                  // anchorPosition={{ top: -50, left: 0 }}
-                  anchorOrigin={{
-                    vertical: "top",
-                    horizontal: "left",
-                  }}
-                  transformOrigin={{
-                    vertical: "bottom",
-                    horizontal: "right",
-                  }}
-                  slotProps={{
-                    list: {
-                      "aria-labelledby": buttonId,
-                    },
-                  }}
-                >
-                  <MenuItem onClick={handleNavigateToOriginal}>
-                    Original Reading Position
+            <>
+              <IconButton
+                onClick={handleOpenNavStack}
+                id={buttonId}
+                style={{
+                  background: isNavStackOpen ? theme.activeButton : "",
+                  marginTop: iconMargin,
+                  marginBottom: iconMargin,
+                  marginLeft: iconMargin,
+                }}
+              >
+                <LayersIcon size={iconSize} color={theme.iconColor} />
+              </IconButton>
+              <Menu
+                id={menuId}
+                anchorEl={anchorEl}
+                open={isNavStackOpen}
+                onClose={handleCloseNavStack}
+                anchorOrigin={{
+                  vertical: "top",
+                  horizontal: "left",
+                }}
+                transformOrigin={{
+                  vertical: "bottom",
+                  horizontal: "right",
+                }}
+                slotProps={{
+                  list: {
+                    "aria-labelledby": buttonId,
+                  },
+                }}
+              >
+                <MenuItem onClick={handleNavigateToOriginal}>
+                  Original Reading Position
+                </MenuItem>
+                <Divider />
+                <MenuItem onClick={handleResetStack}>Clear Stack</MenuItem>
+                <Divider />
+                {locationStack.stack.map((item) => (
+                  <MenuItem
+                    onClick={() => handleNavigateBack(item.cfiLocation)}
+                  >
+                    <Typography variant="caption">{item.title}</Typography>
                   </MenuItem>
-                  <Divider />
-                  <MenuItem onClick={handleResetStack}>Clear Stack</MenuItem>
-                  <Divider />
-                  {locationStack.stack.map((item) => (
-                    <MenuItem
-                      onClick={() => handleNavigateBack(item.cfiLocation)}
-                    >
-                      <Typography variant="caption">{item.title}</Typography>
-                    </MenuItem>
-                  ))}
-                </Menu>
-              </>
-            )}
+                ))}
+              </Menu>
+            </>
           </div>
         </div>
         <IconButton
