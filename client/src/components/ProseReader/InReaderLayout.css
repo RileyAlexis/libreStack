@@ -24,7 +24,7 @@
 .inReaderLayoutContent {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   align-items: center;
   height: 100dvh;
   overflow-y: auto;
