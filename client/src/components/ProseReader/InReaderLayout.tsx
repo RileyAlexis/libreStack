@@ -2,7 +2,7 @@ import type { LibreRootState } from "@/types/LibreRootState";
 import { createPortal } from "react-dom";
 import { useSelector, useDispatch } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 
 // Redux Actions
 import {
@@ -31,6 +31,7 @@ import {
   IconButton,
   Collapse,
   TextField,
+  Box,
 } from "@mui/material";
 import type { NumberField } from "@base-ui/react/number-field";
 import { NumberSpinner } from "../UI/NumberSpinner";
@@ -77,9 +78,63 @@ export const InReaderLayout: React.FC = () => {
   const [isMarginsOpen, setIsMarginsOpen] = useState<boolean>(false);
   const theme = themeByReadingTheme[appSettings.readingTheme];
 
+  const [activeSetting, setActiveSetting] = useState<string | null>(null);
+  const previewTimer = useRef<number | undefined>(undefined);
+
+  const preview = (id: string) => {
+    setActiveSetting(id);
+    window.clearTimeout(previewTimer.current);
+    previewTimer.current = window.setTimeout(
+      () => setActiveSetting(null),
+      1500,
+    );
+  };
+
+  const previewProps = (id: string) => ({
+    className: `inReaderSettingsCard ${activeSetting === id ? "isActive" : ""}`,
+    onClick: () => preview(id),
+    onKeyDown: () => preview(id),
+  });
+
+  const menuProps = {
+    slotProps: {
+      paper: {
+        sx: {
+          color: theme.lightText,
+          background: theme.readerBackground,
+          "& .MuiMenuItem-root.Mui-selected, & .MuiMenuItem-root.Mui-selected:hover, & .MuiMenuItem-root.Mui-selected.Mui-focusVisible":
+            {
+              backgroundColor: "transparent",
+              boxShadow: `inset 0 0 0 2px ${theme.borderRingColor}`,
+            },
+        },
+      },
+    },
+  };
+
+  const spinnerSx = {
+    "& .MuiFormLabel-root": { color: theme.lightText },
+    "& .MuiFormControl-root .MuiButton-root.MuiButton-root": {
+      color: theme.iconColor,
+      borderColor: theme.borderRingColor,
+      backgroundColor: "transparent",
+      "&.Mui-disabled": { opacity: 0.4 },
+    },
+    "& .MuiInputBase-root": { color: theme.lightText },
+    "& .MuiFormControl-root .MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline":
+      {
+        borderColor: theme.borderRingColor,
+      },
+  };
+
   const cardStyle: CSSProperties = {
     background: theme.readerBackground,
     border: `2px solid ${theme.borderRingColor}`,
+    color: theme.lightText,
+  };
+
+  const fontStyle: CSSProperties = {
+    fontFamily: appSettings.readingFont.value,
   };
 
   const handleReadingFontSelect = (event: SelectChangeEvent<string>) => {
@@ -207,11 +262,13 @@ export const InReaderLayout: React.FC = () => {
 
   return createPortal(
     <div
-      className={`inReaderLayoutContainer ${readerUiDrawers.isReaderLayoutOpen ? "isVisible" : ""}`}
+      className={`inReaderLayoutContainer ${readerUiDrawers.isReaderLayoutOpen ? "isVisible" : ""} ${activeSetting ? "isPreviewing" : ""}`}
     >
       <div className="inReaderLayoutContent">
-        <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Font Size</Typography>
+        <div {...previewProps("fontSize")} style={cardStyle}>
+          <Typography variant="h6" style={fontStyle}>
+            Font Size
+          </Typography>
           <ButtonGroup variant="text" sx={{ marginRight: "0.45em" }}>
             <Button
               onClick={() =>
@@ -219,7 +276,9 @@ export const InReaderLayout: React.FC = () => {
               }
               aria-label="Decrease Font Size"
             >
-              <Typography variant="button">A</Typography>
+              <Typography variant="button" style={fontStyle}>
+                A
+              </Typography>
             </Button>
             <Button
               onClick={() =>
@@ -227,13 +286,17 @@ export const InReaderLayout: React.FC = () => {
               }
               aria-label="Increase Font Size"
             >
-              <Typography variant="h5">A</Typography>
+              <Typography variant="h5" style={fontStyle}>
+                A
+              </Typography>
             </Button>
           </ButtonGroup>
         </div>
-        <div className="inReaderSettingsCard" style={cardStyle}>
+        <div {...previewProps("lineHeight")} style={cardStyle}>
           {/* Line Height */}
-          <Typography variant="h6">Line Height</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Line Height
+          </Typography>
           <ButtonGroup variant="text" sx={{ marginLeft: "0.45em" }}>
             <Button
               variant="text"
@@ -256,7 +319,9 @@ export const InReaderLayout: React.FC = () => {
           </ButtonGroup>
         </div>
         <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Font</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Font
+          </Typography>
           <FormControl>
             <Select
               id="readingFontSelector"
@@ -264,7 +329,11 @@ export const InReaderLayout: React.FC = () => {
               value={appSettings.readingFont.value}
               label="Font"
               onChange={handleReadingFontSelect}
-              sx={{ color: "var(--lightText)" }}
+              MenuProps={menuProps}
+              sx={{
+                color: theme.lightText,
+                "& .MuiSelect-icon": { color: theme.iconColor },
+              }}
               aria-label="Font Selector"
             >
               {availableReadingFonts.map((item) => (
@@ -280,7 +349,9 @@ export const InReaderLayout: React.FC = () => {
           </FormControl>
         </div>
         <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Theme</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Theme
+          </Typography>
           <FormControl>
             <Select
               id="readingThemeSelector"
@@ -288,7 +359,11 @@ export const InReaderLayout: React.FC = () => {
               value={appSettings.readingTheme}
               label="Font"
               onChange={handleChangeTheme}
-              sx={{ color: "var(--lightText)" }}
+              MenuProps={menuProps}
+              sx={{
+                color: theme.lightText,
+                "& .MuiSelect-icon": { color: theme.iconColor },
+              }}
               aria-label="Theme Selector"
             >
               {availableReadingThemes.map((item) => (
@@ -300,7 +375,9 @@ export const InReaderLayout: React.FC = () => {
           </FormControl>
         </div>
         <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Spread</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Spread
+          </Typography>
           <FormControl>
             <Select
               id="readingSpreadSelector"
@@ -308,7 +385,11 @@ export const InReaderLayout: React.FC = () => {
               value={appSettings.spread}
               label="Font"
               onChange={handleChangeSpread}
-              sx={{ color: "var(--lightText)" }}
+              MenuProps={menuProps}
+              sx={{
+                color: theme.lightText,
+                "& .MuiSelect-icon": { color: theme.iconColor },
+              }}
               aria-label="Spread Selector"
             >
               <MenuItem value="none" aria-label="Single">
@@ -321,11 +402,13 @@ export const InReaderLayout: React.FC = () => {
           </FormControl>
         </div>
         <div
-          className="inReaderSettingsCard"
+          className={`inReaderSettingsCard ${activeSetting === "margins" ? "isActive" : ""}`}
           style={cardStyle}
           onClick={handleOpenMargins}
         >
-          <Typography variant="h6">Margins</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Margins
+          </Typography>
           <div className="collapseCardOuter">
             <div className="collapseCardInner">
               <Button onClick={() => setIsMarginsOpen(!isMarginsOpen)}>
@@ -335,7 +418,7 @@ export const InReaderLayout: React.FC = () => {
                   <ChevronRight size={24} />
                 )}
               </Button>
-              <Typography variant="body1">
+              <Typography variant="body1" style={fontStyle}>
                 Vertical:{" "}
                 {localSettings.readingMarginsProse.vertical.toFixed(1)} |
                 Horizontal:{" "}
@@ -344,7 +427,12 @@ export const InReaderLayout: React.FC = () => {
             </div>
             {isMarginsOpen && (
               <Collapse in={isMarginsOpen}>
-                <div className="collapseCardOpen">
+                <Box
+                  className="collapseCardOpen"
+                  sx={spinnerSx}
+                  onClickCapture={() => preview("margins")}
+                  onKeyDown={() => preview("margins")}
+                >
                   <div className="marginBox">
                     <NumberSpinner
                       label="Vertical"
@@ -381,24 +469,39 @@ export const InReaderLayout: React.FC = () => {
                       onValueCommitted={handleSaveMargins}
                     />
                   </div>
-                </div>
+                </Box>
               </Collapse>
             )}
           </div>
         </div>
         <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Keep Awake</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Keep Awake
+          </Typography>
           <div className="marginBox">
             <TextField
               size="small"
               label="Minutes"
               value={Number(localSettings.keepAwake)}
               onChange={(e) => handleSetKeepAwakeTimer(Number(e.target.value))}
+              sx={{
+                "& .MuiInputBase-input": { color: theme.lightText },
+                "& .MuiInputLabel-root, & .MuiInputLabel-root.Mui-focused": {
+                  color: theme.lightText,
+                },
+                "& .MuiOutlinedInput-root": {
+                  "& fieldset, &:hover fieldset, &.Mui-focused fieldset": {
+                    borderColor: theme.borderRingColor,
+                  },
+                },
+              }}
             />
           </div>
         </div>
         <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Justification</Typography>
+          <Typography variant="h6" style={fontStyle}>
+            Justification
+          </Typography>
           <ButtonGroup variant="text" sx={{ marginRight: "0.45em" }}>
             <Button onClick={() => handleSetJustification("left")}>
               <TextAlignStart />
@@ -411,15 +514,17 @@ export const InReaderLayout: React.FC = () => {
             </Button>
           </ButtonGroup>
         </div>
-        <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Word Spacing</Typography>
+        <div {...previewProps("wordSpacing")} style={cardStyle}>
+          <Typography variant="h6" style={fontStyle}>
+            Word Spacing
+          </Typography>
 
           <div className="marginBox">
             <IconButton
               onClick={handleDecreaseWordSpacing}
               disabled={Number(localSettings.wordSpacing) <= -0.2}
             >
-              <MinusIcon size={24} />
+              <MinusIcon size={24} color={theme.iconColor} />
             </IconButton>
             {localSettings.wordSpacing === "normal" && (
               <Button variant="text">Normal</Button>
@@ -430,25 +535,38 @@ export const InReaderLayout: React.FC = () => {
                 label="Word Spacing"
                 value={Number(localSettings.wordSpacing)}
                 onChange={(e) => handleSetWordSpacing(e.target.value)}
+                sx={{
+                  "& .MuiInputBase-input": { color: theme.lightText },
+                  "& .MuiInputLabel-root, & .MuiInputLabel-root.Mui-focused": {
+                    color: theme.lightText,
+                  },
+                  "& .MuiOutlinedInput-root": {
+                    "& fieldset, &:hover fieldset, &.Mui-focused fieldset": {
+                      borderColor: theme.borderRingColor,
+                    },
+                  },
+                }}
               />
             )}
             <IconButton
               onClick={handleIncreaseWordSpacing}
               disabled={Number(localSettings.wordSpacing) >= 1}
             >
-              <PlusIcon size={24} />
+              <PlusIcon size={24} color={theme.iconColor} />
             </IconButton>
           </div>
         </div>
-        <div className="inReaderSettingsCard" style={cardStyle}>
-          <Typography variant="h6">Letter Spacing</Typography>
+        <div {...previewProps("letterSpacing")} style={cardStyle}>
+          <Typography variant="h6" style={fontStyle}>
+            Letter Spacing
+          </Typography>
 
           <div className="marginBox">
             <IconButton
               onClick={handleDecreaseLetterSpacing}
               disabled={Number(localSettings.letterSpacing) <= -0.1}
             >
-              <MinusIcon size={24} />
+              <MinusIcon size={24} color={theme.iconColor} />
             </IconButton>
             {localSettings.letterSpacing === "normal" && (
               <Button variant="text">Normal</Button>
@@ -459,13 +577,24 @@ export const InReaderLayout: React.FC = () => {
                 label="Letter Spacing"
                 value={Number(localSettings.letterSpacing)}
                 onChange={(e) => handleSetLetterSpacing(e.target.value)}
+                sx={{
+                  "& .MuiInputBase-input": { color: theme.lightText },
+                  "& .MuiInputLabel-root, & .MuiInputLabel-root.Mui-focused": {
+                    color: theme.lightText,
+                  },
+                  "& .MuiOutlinedInput-root": {
+                    "& fieldset, &:hover fieldset, &.Mui-focused fieldset": {
+                      borderColor: theme.borderRingColor,
+                    },
+                  },
+                }}
               />
             )}
             <IconButton
               onClick={handleIncreaseLetterSpacing}
               disabled={Number(localSettings.letterSpacing) >= 0.5}
             >
-              <PlusIcon size={24} />
+              <PlusIcon size={24} color={theme.iconColor} />
             </IconButton>
           </div>
         </div>
