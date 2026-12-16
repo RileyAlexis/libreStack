@@ -143,7 +143,9 @@ export const ProseReader: React.FC = () => {
             response.data.value.cfiLocation ?? storedCfiLocation;
           setProgress(currentProgress);
         })
-        .catch(() => null);
+        .catch(() => {
+          if (storedCfiLocation) setProgress(storedCfiLocation);
+        });
 
       reader = createAppReader({
         manifest,
