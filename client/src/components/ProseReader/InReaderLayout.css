@@ -1,0 +1,88 @@
+.inReaderLayoutContainer {
+  position: absolute;
+  top: 0em;
+  left: 0;
+  right: 0;
+  z-index: 10;
+
+  transition: transform 0.2s ease-in-out;
+  transform: translateY(-150%);
+}
+
+.inReaderLayoutContainer.isVisible {
+  transform: translateY(0);
+}
+
+.inReaderLayoutContainer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(5px);
+}
+
+.inReaderLayoutContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  gap: 1em;
+  margin-left: 2em;
+  margin-right: 2em;
+  gap: 1em;
+  padding-left: 1em;
+  padding-right: 1em;
+  padding-top: 6em;
+  padding-bottom: 10em;
+}
+
+.inReaderSettingsCard {
+  width: 100%;
+  display: flex;
+  border-radius: 25px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2em;
+}
+
+.collapseCardOuter {
+  display: flex;
+  flex-direction: column;
+}
+
+.collapseCardInner {
+  display: flex;
+  flex-direction: row;
+  justify-content: right;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.collapseCardOpen {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.marginBox {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5em;
+  width: "100%";
+}
+
+/* iPad */
+@media only screen and (min-width: 552px) and (orientation: portrait) {
+}
+
+/* iPhone */
+@media only screen and (max-width: 551px) and (orientation: portrait) {
+}
