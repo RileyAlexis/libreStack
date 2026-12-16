@@ -88,22 +88,6 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   const theme = themeByReadingTheme[appSettings.readingTheme];
   const dispatch = useDispatch<AppDispatch>();
 
-  const menuProps = {
-    slotProps: {
-      paper: {
-        sx: {
-          color: theme.lightText,
-          background: theme.readerBackground,
-          "& .MuiMenuItem-root.Mui-selected, & .MuiMenuItem-root.Mui-selected:hover, & .MuiMenuItem-root.Mui-selected.Mui-focusVisible":
-            {
-              backgroundColor: "transparent",
-              boxShadow: `inset 0 0 0 2px ${theme.borderRingColor}`,
-            },
-        },
-      },
-    },
-  };
-
   const handleOpenDrawer = (e: React.MouseEvent) => {
     e.stopPropagation();
     dispatch(toggleTocDrawer());
