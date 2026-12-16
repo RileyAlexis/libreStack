@@ -152,7 +152,7 @@ export const ProseReader: React.FC = () => {
         theme: "bright",
         target: currentProgress
           ? { type: "cfi", value: currentProgress }
-          : undefined,
+          : { type: "cfi", value: storedCfiLocation },
         pageTurnMode: "controlled",
         spreadMode: spreadMap[appSettings.spread],
         pageTurnAnimation: "slide",
