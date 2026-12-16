@@ -143,9 +143,9 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
     handleNavigate(href);
   };
 
-  const handleNavigateToOriginal = (href: string) => {
+  const handleNavigateToOriginal = () => {
     setAnchorEl(null);
-    handleNavigate(href);
+    handleNavigate(locationStack.readingCfiLocation);
     handleResetStack();
   };
 
@@ -319,14 +319,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                     },
                   }}
                 >
-                  <MenuItem
-                    onClick={() =>
-                      handleNavigateToOriginal(
-                        locationStack.stack.at(-2)?.cfiLocation ??
-                          locationStack.readingCfiLocation,
-                      )
-                    }
-                  >
+                  <MenuItem onClick={handleNavigateToOriginal}>
                     Original Reading Position
                   </MenuItem>
                   <Divider />
