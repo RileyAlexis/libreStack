@@ -57,6 +57,11 @@ public static class BookModelMapper
             Series = SeriesMapper(model.Series!) ?? null,
             CharacterCount = model.CharacterCount,
             IsImageBased = model.IsImageBased,
+            ComicVineId = model.ComicVineId,
+            ComicVineVolumeId = model.ComicVineVolumeId,
+            ComicVineSiteDetailUrl = model.ComicVineSiteDetailUrl,
+            ComicVineApiDetailUrl = model.ComicVineApiDetailUrl,
+            ComicVineResourceType = model.ComicVineResourceType,
         };
     }
 }

@@ -65,6 +65,7 @@ builder.Services.AddScoped<IBookShareService, BookShareService>();
 builder.Services.AddScoped<IUserManageService, UserManagerService>();
 builder.Services.AddScoped<IPathService, PathService>();
 builder.Services.AddScoped<IComicService, ComicService>();
+builder.Services.AddScoped<IComicVineService, ComicVineService>();
 
 builder.Services.AddHostedService<LibraryMonitorService>();
 

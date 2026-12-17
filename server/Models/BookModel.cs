@@ -49,6 +49,13 @@ public class Book
     public DateTime? AddedDate { get; set; }
     public int? CharacterCount { get; set; }
     public bool IsImageBased { get; set; }
+    public int ComicVineId { get; set; }
+    public int ComicVineVolumeId { get; set; }
+    public string ComicVineSiteDetailUrl { get; set; } = "";
+    public string ComicVineApiDetailUrl { get; set; } = "";
+    public string ComicVineResourceType { get; set; } = "";
+
+
 
     [JsonIgnore]
     public ICollection<Library> Libraries { get; set; } = new List<Library>();

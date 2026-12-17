@@ -322,9 +322,8 @@ public class BookService : IBookService
         {
             return Result.Failure($"Failed to parse epub: {ex.Message}", ErrorType.BadRequest);
         }
-
-        var resizedCover = ResizeBookCover(entry.CoverImage);
-        entry.CoverImage = resizedCover;
+        var resizedCover = ResizeBookCover(entry?.CoverImage);
+        entry?.CoverImage = resizedCover;
 
         _db.Books.Add(entry);
         library.Books.Add(entry);
