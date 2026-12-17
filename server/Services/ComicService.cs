@@ -22,6 +22,28 @@ public class ComicService : IComicService
     {
         if (filePath is null) throw new Exception("File not found");
 
+        var fileExt = Path.GetExtension(filePath).ToLowerInvariant();
+        BookFormat format = BookFormat.Unknown;
+
+        switch (fileExt)
+        {
+            case ".cbz":
+                format = BookFormat.Cbz;
+                break;
+            case ".cbr":
+                format = BookFormat.Cbr;
+                break;
+            case ".cbt":
+                format = BookFormat.Cbt;
+                break;
+            case ".cb7":
+                format = BookFormat.Cb7;
+                break;
+            default:
+                format = BookFormat.Unknown;
+                break;
+        }
+
         var comic = await ComicBook.OpenAsync(filePath);
         byte[]? coverImage = null;
         string? coverContentType = null;
@@ -56,7 +78,7 @@ public class ComicService : IComicService
             CoverImage = coverImage,
             CoverContentType = coverContentType,
             AddedDate = DateTime.UtcNow,
-            Format = BookFormat.Cbz
+            Format = format
         };
 
     }

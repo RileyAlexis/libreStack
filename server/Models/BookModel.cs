@@ -7,6 +7,9 @@ public enum BookFormat
 {
     Epub,
     Cbz,
+    Cbr,
+    Cb7,
+    Cbt,
     Pdf,
     Mobi,
     Unknown

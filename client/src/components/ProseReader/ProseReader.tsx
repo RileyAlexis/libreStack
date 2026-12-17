@@ -36,6 +36,7 @@ import {
   themeCss,
   upsertStyle,
 } from "./Helpers/customThemes";
+
 // Helpers
 import { resetStatusBarToDefault } from "./Helpers/resetStatusBarToDefault";
 import { syncStatusBarToTheme } from "./Helpers/syncStatusBarToTheme";
@@ -46,6 +47,7 @@ import { useKeepAwake } from "../Reader/useKeepAwake";
 import { createStreamer } from "./Helpers/createStreamer";
 import { cleanEpubCss } from "./Helpers/cleanEpubCss";
 import { justificationCss } from "./Helpers/justification";
+import { sanitizeManifest } from "./sanitizeManifest";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -103,6 +105,7 @@ export const ProseReader: React.FC = () => {
   const [isCalculatingTotalPages, setIsCalculatingTotalPages] = useState(false);
   const [activityKey, setActivityKey] = useState(0);
   const [suppressPageCalc, setSuppressPageCalc] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   // UseRefs
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
@@ -128,9 +131,15 @@ export const ProseReader: React.FC = () => {
     async function run() {
       const streamer = await createStreamer(id);
       const manifestResponse = await streamer.fetchManifest();
-      const manifest = await manifestResponse.json();
+      if (!manifestResponse.ok) {
+        throw new Error(`Manifest request failed (${manifestResponse.status})`);
+      }
+      const manifest = sanitizeManifest(await manifestResponse.json());
 
-      console.log("manifest", manifest);
+      manifest.spineItems = manifest.spineItems.filter(
+        (item: Manifest["spineItems"][number]) =>
+          !/\.(bin|json|txt)$/i.test(item.href),
+      );
 
       if (cancelled) return;
       setToc(manifest.nav?.toc ?? []);
@@ -276,7 +285,15 @@ export const ProseReader: React.FC = () => {
       setBookSource({ manifest, streamer });
     }
 
-    run();
+    setLoadError(null);
+    run().catch((error) => {
+      console.error("Failed to open book", error);
+      if (!cancelled) {
+        setLoadError(
+          error instanceof Error ? error.message : "Failed to open book",
+        );
+      }
+    });
 
     return () => {
       cancelled = true;
@@ -447,6 +464,19 @@ export const ProseReader: React.FC = () => {
       className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
       ref={readerRootRef}
     >
+      {loadError && (
+        <div
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            color: "red",
+          }}
+        >
+          {loadError}
+        </div>
+      )}
       <InReaderTopBarProse
         bookInfo={bookInfo}
         progress={progress}
