@@ -65,7 +65,8 @@ public class ComicService : IComicService
             CoverImage = coverImage,
             CoverContentType = coverContentType,
             AddedDate = DateTime.UtcNow,
-            Format = format
+            Format = format,
+            IsImageBased = true,
         };
 
     }

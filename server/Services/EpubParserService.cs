@@ -69,13 +69,22 @@ public class EpubParserService : IEpubParseService
     private static bool IsImageBased(EpubBook book, int characterCount)
     {
         var metaItems = book.Schema.Package.Metadata.MetaItems;
-        if (metaItems.Any(m =>
-                (m.Property == "rendition:layout" && m.Content?.Trim() == "pre-paginated")
-                || (m.Name == "fixed-layout" && m.Content == "true")))
-            return true;
+
+        // Check for standard "fixed-layout" or "pre-paginated" flags
+        bool isFixedLayout = metaItems.Any(m =>
+            (m.Property == "rendition:layout" && m.Content?.Trim().ToLowerInvariant() == "pre-paginated") ||
+            (m.Name == "fixed-layout" && m.Content?.ToLowerInvariant() == "true"));
+
+        if (isFixedLayout) return true;
 
         var items = book.ReadingOrder.Count;
-        return items > 0 && characterCount / items < 2000;
+        if (items > 0)
+        {
+            double avgCharsPerItem = (double)characterCount / items;
+            if (avgCharsPerItem < 500) return true;
+        }
+
+        return false;
     }
 
     private static int CountTextCharacters(EpubBook book)
@@ -97,7 +106,7 @@ public class EpubParserService : IEpubParseService
 
     public async Task<(int CharacterCount, bool ImageBased)> GetCharacterCount(string filePath)
     {
-        _logger.LogCritical($"Get Character Count for {filePath}");
+        _logger.LogInformation($"Get Character Count for {filePath}");
 
         var options = new EpubReaderOptions(EpubReaderOptionsPreset.RELAXED)
         {

@@ -37,7 +37,6 @@ public class LibraryScanService : IlibraryScanService
         return Result<List<ParseErrorModel>>.Success(result);
     }
 
-    // ! May not be required since everything defaults to format = 0 which is epub
     public async Task<Result> ScanForMissingBookFormats(int libraryId)
     {
         // _logger.LogInformation($"ScannForMissingBookFormats called for library Id {libraryId}");
@@ -87,7 +86,7 @@ public class LibraryScanService : IlibraryScanService
         // Fills in character Count for books that were added to db before update
         var booksToBackfill = library.Books
             .Where(b => b.CharacterCount is null
-                && b.Format == BookFormat.Epub
+                // && b.Format == BookFormat.Epub
                 && File.Exists(b.EpubPath))
             .ToList();
 
@@ -96,6 +95,7 @@ public class LibraryScanService : IlibraryScanService
             try
             {
                 (book.CharacterCount, book.IsImageBased) = await _epubParser.GetCharacterCount(book.EpubPath);
+                _logger.LogInformation($"Backfilling {book.Title} - Count: {book.CharacterCount}");
             }
             catch
             {
