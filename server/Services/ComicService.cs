@@ -2,8 +2,6 @@ using Librestack.Models;
 using Librestack.Database;
 using Librestack.Interfaces;
 using ComiX;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 
 namespace Librestack.Services;
 
@@ -25,31 +23,20 @@ public class ComicService : IComicService
         var fileExt = Path.GetExtension(filePath).ToLowerInvariant();
         BookFormat format = BookFormat.Unknown;
 
-        switch (fileExt)
+        format = fileExt switch
         {
-            case ".cbz":
-                format = BookFormat.Cbz;
-                break;
-            case ".cbr":
-                format = BookFormat.Cbr;
-                break;
-            case ".cbt":
-                format = BookFormat.Cbt;
-                break;
-            case ".cb7":
-                format = BookFormat.Cb7;
-                break;
-            default:
-                format = BookFormat.Unknown;
-                break;
-        }
+            ".cbz" => BookFormat.Cbz,
+            ".cbr" => BookFormat.Cbr,
+            ".cbt" => BookFormat.Cbt,
+            ".cb7" => BookFormat.Cb7,
+            _ => BookFormat.Unknown,
+        };
 
         var comic = await ComicBook.OpenAsync(filePath);
         byte[]? coverImage = null;
         string? coverContentType = null;
 
         var writers = comic.Metadata.Credits.Where(credit => credit.Role == ComicCreditRole.Writer);
-        _logger.LogCritical(writers.ToString());
 
         var coverImageFile = comic.Pages[0];
         var firstPage = comic.Pages[0];

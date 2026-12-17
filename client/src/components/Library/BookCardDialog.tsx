@@ -382,6 +382,9 @@ export const BookCardDialog: React.FC<BookCardDialogProps> = ({
         <Typography variant="body2" color="text.secondary">
           Edit metadata: Id {book.id}
         </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Format: {book.format}
+        </Typography>
         <Box className="metadataButtonsContainer" sx={{ mt: 1.5 }}>
           <Typography
             variant="caption"

@@ -99,12 +99,11 @@ public class LibraryScanService : IlibraryScanService
             }
             catch
             {
-                continue; // leave null; it will be retried on the next scan
+                continue;
             }
         }
         await _db.SaveChangesAsync();
 
-        // var epubFiles = Directory.EnumerateFiles(libraryPath, "*.epub", SearchOption.AllDirectories);
         var supportedExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".epub", ".cbz", ".cbr", ".cb7", ".cbt" };
         var bookFiles = Directory.EnumerateFiles(libraryPath, "*", SearchOption.AllDirectories)
             .Where(f => supportedExtensions.Contains(Path.GetExtension(f)));
