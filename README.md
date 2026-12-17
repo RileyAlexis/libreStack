@@ -143,14 +143,9 @@ Librestack uses Dotnet 10 on the back end with a Postgres 17 database and a Reac
 
 <strong>Update</strong>
 
-Librestack now uses Prose Reader[https://prose-reader.com] as the default e-reader library (epub-ts is still available but will be removed in a following update). Prose is a more up to date, maintained library with better documentation than epub-ts and allows for more robust and stable components. Prose also allows rendering of comic files (CBZ, CBR, CB7) and Librestack now supports these formats and will scan for and add them to the database.
+Librestack now uses Prose Reader[https://prose-reader.com] as the default e-reader library (epub-ts is still available but will be removed in a following update). Prose is a more up to date, maintained library with better documentation than epub-ts and allows for more robust and stable components. Prose also allows rendering of comic files and Librestack now supports these formats and will scan for and add them to the database. CBZ is supported. CBR, CB7 are not currently supported but can be opened in an external application. In case of parsing errors Librestack will attempt minimal repair of the offending file but its capabilities are limited. For more extensive repair or conversion of ebooks Calibre[https://calibre-ebook.com/download] or Sigil[https://sigil-ebook.com/sigil/download/] is recommended.
 
-All book files must be DRM free as Librestack does not support any DRM schemes.
-
-<strong>Outdated</strong>
-
-Librestack currently is only compatible with DRM free epub formats and depends on epub-ts[https://likecoin.github.io/epub.ts/] for front end rendering and VersOne[https://os.vers.one/EpubReader/] for parsing Epubs on the server. Librestack
-does not have the capability to read .CBZ, .MOBI or any formats utilizing DRM. It does not support audio books. In case of parsing errors Librestack will attempt minimal repair of the offending file but its capabilities are limited. For more extensive repair or conversion of ebooks Calibre[https://calibre-ebook.com/download] is recommended.
+All book files must be DRM free as Librestack does not support any DRM schemes. Audio books are not supported with no plans to add support.
 
 ## Offline Capability
 
