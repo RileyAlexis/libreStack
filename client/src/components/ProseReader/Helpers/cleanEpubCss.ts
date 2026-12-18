@@ -31,6 +31,9 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
         style.removeProperty("margin");
         style.removeProperty("padding");
         style.removeProperty("font-weight");
+        style.removeProperty("text-align");
+        style.removeProperty("text-justify");
+        style.removeProperty("line-height");
       }
     }
     if ("cssRules" in rule) {
@@ -67,6 +70,8 @@ export function cleanEpubCss(iframe: HTMLIFrameElement) {
 
   doc.body.style.removeProperty("font-weight");
   doc.body.style.removeProperty("text-justify");
+  doc.body.style.removeProperty("text-align");
+  doc.body.style.removeProperty("line-height");
 
   let parent: Element = doc.body;
   while (parent.childElementCount === 1) {
@@ -75,6 +80,8 @@ export function cleanEpubCss(iframe: HTMLIFrameElement) {
     child.style.setProperty("margin", "0", "important");
     child.style.setProperty("padding", "0", "important");
     child.style.removeProperty("font-weight");
+    child.style.removeProperty("line-height");
+    child.style.removeProperty("text-justify");
     parent = child;
   }
 }

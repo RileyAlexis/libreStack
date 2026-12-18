@@ -57,6 +57,8 @@ export function getTotalPages({
   });
 
   reader.hookManager.register("item.onDocumentLoad", async ({ itemId }) => {
+    await (globalThis.scheduler?.yield?.() ??
+      new Promise((r) => setTimeout(r, 0)));
     const frame = reader.spineItemsManager
       .get(itemId)
       ?.renderer.getDocumentFrame();
