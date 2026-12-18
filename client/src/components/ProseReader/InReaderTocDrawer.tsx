@@ -64,12 +64,6 @@ export const InReaderTocDrawer: React.FC<InReaderTocDrawerProps> = ({
     }
   };
 
-  //! Debug
-  useEffect(() => {
-    console.log("toc", toc);
-  }, [toc]);
-  // ! End Debug
-
   return createPortal(
     <div
       className={`tocDrawerContainer ${isTocOpen ? "isVisible" : ""}`}

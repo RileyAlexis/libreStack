@@ -18,7 +18,7 @@ import {
 // Prose
 import { createReader } from "@prose-reader/core";
 import { Streamer } from "@prose-reader/streamer";
-import { from } from "rxjs";
+import { from, tap } from "rxjs";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 import { justificationMap, spreadMap } from "./Helpers/maps";
 import { fontCss } from "./Helpers/customFonts";
@@ -166,7 +166,8 @@ export const ProseReader: React.FC = () => {
         spreadMode: spreadMap[appSettings.spread],
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
-        layoutAutoResize: "container",
+        numberOfAdjacentSpineItemToPreLoad: 1,
+        layoutAutoResize: false,
         pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
         pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
         getResource: (item) => {
@@ -233,15 +234,7 @@ export const ProseReader: React.FC = () => {
         }
       });
 
-      reader.spineItemsObserver.itemLoadStatusChange$.subscribe(
-        ({ item, loadStatus }) => {
-          if (loadStatus === "error")
-            console.warn(
-              `${item.item.href} failed to load`,
-              item.value.loadError,
-            );
-        },
-      );
+      reader.spineItemsObserver.itemStateChange$.subscribe(() => {});
 
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
@@ -396,11 +389,15 @@ export const ProseReader: React.FC = () => {
     }
     const { promise, cancel } = getTotalPages({
       manifest: bookSource.manifest,
-      getResource: (item) =>
-        from(bookSource.streamer.fetchResource({ resourcePath: item.href })),
+      getResource: (item) => {
+        return from(
+          bookSource.streamer.fetchResource({ resourcePath: item.href }),
+        );
+      },
       settings: {
-        theme: "bright",
+        // theme: "bright",
         pageTurnMode: "controlled",
+        pageTurnAnimation: "none",
         spreadMode: spreadMap[appSettings.spread],
         lineHeight: localSettings.lineHeight,
         pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
