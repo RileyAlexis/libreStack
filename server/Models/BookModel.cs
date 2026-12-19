@@ -58,6 +58,7 @@ public class Book
     public string? ComicVineSiteVolumeUrl { get; set; }
     public string? ComicVineResourceType { get; set; }
     public DateTime? ComicVineResourceLastUpdated { get; set; }
+    public string? ComicVineCoverUrl { get; set; }
 
 
 

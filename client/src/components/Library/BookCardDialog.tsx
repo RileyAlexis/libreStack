@@ -33,6 +33,7 @@ type EditableField = Exclude<keyof BookType, "series" | "seriesId">;
 
 type FieldConfig =
   | { kind: "series" }
+  | { kind: "seriesTotal" }
   | { kind: "text"; id: EditableField; label: string }
   | { kind: "textarea"; id: EditableField; label: string };
 
@@ -41,6 +42,7 @@ const FIELD_ORDER: FieldConfig[] = [
   { kind: "text", id: "author", label: "Author" },
   { kind: "series" },
   { kind: "text", id: "seriesOrder", label: "Series Order" },
+  { kind: "seriesTotal" },
   { kind: "text", id: "publisher", label: "Publisher" },
   { kind: "text", id: "publishDate", label: "Published Date" },
   { kind: "textarea", id: "description", label: "Description" },
@@ -70,6 +72,7 @@ const FIELD_ORDER: FieldConfig[] = [
     id: "comicVineSiteVolumeUrl",
     label: "Comic Vine Volume URL",
   },
+  { kind: "text", id: "comicVineCoverUrl", label: "Comic Vine Cover URL" },
   { kind: "text", id: "comicVineVolumeId", label: "Comic Vine Volume Id" },
 ];
 
@@ -197,6 +200,34 @@ export const BookCardDialog: React.FC<BookCardDialogProps> = ({
       });
   };
 
+  const handleSeriesTotalChange = (value: number) => {
+    setBook((prev) =>
+      prev?.series
+        ? { ...prev, series: { ...prev.series, seriesTotal: value } }
+        : prev,
+    );
+  };
+
+  const commitSeriesTotal = (value: string) => {
+    if (!book?.series) return;
+    const { readingProgress: _readingProgress, ...bookWithoutProgress } =
+      book as any;
+
+    api
+      .patch(`book/updateBookEntry`, {
+        ...bookWithoutProgress,
+        series: {
+          ...book.series,
+          seriesTotal: value === "" ? null : Number(value),
+        },
+      })
+      .then((response) => setBook(response.data?.value ?? response.data))
+      .catch((err) => {
+        console.error("Failed to save series total", err);
+        setError("Failed to save series total.");
+      });
+  };
+
   // -- Metadata sync buttons -----------------------------------------------------
 
   const handleOpenLibrary = () => {
@@ -289,6 +320,19 @@ export const BookCardDialog: React.FC<BookCardDialogProps> = ({
     />
   );
 
+  const renderSeriesTotalField = () => (
+    <TextField
+      key="seriesTotal"
+      label="Series Total"
+      fullWidth
+      size="small"
+      disabled={!book?.series}
+      value={book?.series?.seriesTotal ?? ""}
+      onChange={(e) => handleSeriesTotalChange(Number(e.target.value))}
+      onBlur={(e) => commitSeriesTotal(e.target.value)}
+    />
+  );
+
   const renderSeriesField = () => {
     if (isAddingSeries) {
       return (
@@ -374,6 +418,8 @@ export const BookCardDialog: React.FC<BookCardDialogProps> = ({
         return renderTextareaField(field.id, field.label);
       case "text":
         return renderTextField(field.id, field.label);
+      case "seriesTotal":
+        return renderSeriesTotalField();
     }
   };
 

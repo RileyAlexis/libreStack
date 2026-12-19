@@ -156,6 +156,10 @@ namespace libreStack.Migrations
                         .HasColumnType("text")
                         .HasColumnName("comic_vine_api_volume_url");
 
+                    b.Property<string>("ComicVineCoverUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_cover_url");
+
                     b.Property<int?>("ComicVineId")
                         .HasColumnType("integer")
                         .HasColumnName("comic_vine_id");

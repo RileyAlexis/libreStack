@@ -224,6 +224,22 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
     dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
   };
 
+  const handleQueryComicVine = async () => {
+    dispatch(setIsSyncing(true));
+    const results = await Promise.allSettled(
+      selections.selectedBooks.map((bookId) =>
+        api.get(`comicVine/queryComicVine?bookId=${bookId}`),
+      ),
+    );
+
+    const failures = results.filter((r) => r.status === "rejected");
+    if (failures.length > 0) {
+      console.error(`${failures.length} Comic Vine requests failed`, failures);
+    }
+    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+    dispatch(setIsSyncing(false));
+  };
+
   const handleQueryWikidata = async () => {
     dispatch(setIsSyncing(true));
     const results = await Promise.allSettled(
@@ -417,6 +433,15 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                       </>
                     ) : (
                       "Query Wikidata"
+                    )}
+                  </MenuItem>
+                  <MenuItem onClick={handleQueryComicVine}>
+                    {isSyncing ? (
+                      <>
+                        <CircularProgress size={14} sx={{ mr: 1 }} />
+                      </>
+                    ) : (
+                      "Query Comic Vine"
                     )}
                   </MenuItem>
                 </Menu>

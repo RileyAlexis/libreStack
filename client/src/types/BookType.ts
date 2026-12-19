@@ -79,4 +79,5 @@ export interface BookType {
   comicVineApiVolumeUrl: string;
   comicVineSiteVolumeUrl: string;
   comicVineResourceType: string;
+  comicVineCoverUrl: string;
 }
