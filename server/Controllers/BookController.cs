@@ -12,10 +12,12 @@ namespace Librestack.Controllers;
 public class BookController : ControllerBase
 {
     private readonly IBookService _bookService;
+    private readonly IComicService _comicService;
 
-    public BookController(IBookService bookService)
+    public BookController(IBookService bookService, IComicService comicService)
     {
         _bookService = bookService;
+        _comicService = comicService;
     }
 
     [HttpGet("getBookEntry")]
@@ -128,6 +130,20 @@ public class BookController : ControllerBase
 
         var result = await _bookService.DeleteBookEntry(bookId, userId);
 
+        if (!result.IsSuccess)
+            return BadRequest(new { error = result.Error });
+
+        return Ok(result);
+    }
+
+    [HttpPost("convertToCbz")]
+    [Authorize]
+    public async Task<IActionResult> ConvertToCbz(int bookId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Unauthorized();
+
+        var result = await _comicService.ConvertToCbZ(userId, bookId);
         if (!result.IsSuccess)
             return BadRequest(new { error = result.Error });
 

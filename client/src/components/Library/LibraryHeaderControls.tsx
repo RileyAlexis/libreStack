@@ -82,6 +82,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
   const [isRemoveFromCollectionOpen, setIsRemoveFromCollectionOpen] =
     useState(false);
   const [viewTitle, setViewTitle] = useState("");
+  const [isConversionOpen, setIsConversionOpen] = useState(false);
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const selections = useSelector((state: LibreRootState) => state.selections);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -222,6 +223,41 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
     }
     dispatch(setIsSyncing(false));
     dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+  };
+
+  const handleConvertToCbz = async () => {
+    setIsConversionOpen(false);
+    dispatch(setIsSyncing(true));
+    const results = await Promise.allSettled(
+      selections.selectedBooks.map((bookId) =>
+        api.post(`book/convertToCbZ?bookId=${bookId}`),
+      ),
+    );
+
+    const failures = results.filter((r) => r.status === "rejected");
+    if (failures.length > 0) {
+      console.error(
+        `${failures.length} Some conversion requests failed`,
+        failures,
+      );
+      dispatch(
+        runSnack({
+          isOpen: true,
+          severity: "warning",
+          description: `${failures.length} conversion requests failed`,
+        }),
+      );
+    } else {
+      dispatch(
+        runSnack({
+          isOpen: true,
+          severity: "success",
+          description: `${selections.selectedBooks.length} Books converted to Cbr format`,
+        }),
+      );
+    }
+    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+    dispatch(setIsSyncing(false));
   };
 
   const handleQueryComicVine = async () => {
@@ -444,6 +480,15 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                       "Query Comic Vine"
                     )}
                   </MenuItem>
+                  <MenuItem onClick={() => setIsConversionOpen(true)}>
+                    {isSyncing ? (
+                      <>
+                        <CircularProgress size={14} sx={{ mr: 1 }} />
+                      </>
+                    ) : (
+                      "Convert to Cbz"
+                    )}
+                  </MenuItem>
                 </Menu>
               </div>
 
@@ -600,6 +645,38 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             onClick={handleRemoveFromCollection}
           >
             Confirm!
+          </Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog
+        open={isConversionOpen}
+        onClose={() => setIsConversionOpen(false)}
+      >
+        <DialogTitle>
+          Convert {selections.selectedBooks.length} to CBZ Format?
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            This will convert the selected comic books to Cbz format which can
+            be used with LibreStack. The original files will not be retained.
+            This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setIsConversionOpen(false);
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConvertToCbz}
+          >
+            Confirm
           </Button>
         </DialogActions>
       </Dialog>

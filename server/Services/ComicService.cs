@@ -2,6 +2,7 @@ using Librestack.Models;
 using Librestack.Database;
 using Librestack.Interfaces;
 using ComiX;
+using Microsoft.EntityFrameworkCore;
 
 namespace Librestack.Services;
 
@@ -14,6 +15,25 @@ public class ComicService : IComicService
     {
         _db = db;
         _logger = logger;
+    }
+
+    public async Task<Result> ConvertToCbZ(string userId, int bookId)
+    {
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && b.UserId == userId);
+        if (book is null) return Result.Failure("Book Id Not Found", ErrorType.NotFound);
+
+        if (!book.IsImageBased) return Result.Failure("Not an image based book", ErrorType.BadRequest);
+        if (book.Format == BookFormat.Cbz) return Result.Failure("Book is already in CBZ Format", ErrorType.BadRequest);
+        var oldPath = book.EpubPath;
+        var comic = await ComicBook.OpenAsync(book.EpubPath);
+        var newExt = Path.ChangeExtension(book.EpubPath, ".cbz");
+        await comic.ExportAsync(newExt, ComicExportFormat.Cbz);
+        book.EpubPath = newExt;
+        book.Format = BookFormat.Cbz;
+        await _db.SaveChangesAsync();
+        File.Delete(oldPath);
+        return Result.Success();
+
     }
 
     public async Task<Book> ParseComicFile(string filePath, string userId)
