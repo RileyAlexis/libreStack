@@ -18,7 +18,7 @@ import {
 // Prose
 import { createReader } from "@prose-reader/core";
 import { Streamer } from "@prose-reader/streamer";
-import { from, tap } from "rxjs";
+import { from } from "rxjs";
 import { gesturesEnhancer } from "@prose-reader/enhancer-gestures";
 import { justificationMap, spreadMap } from "./Helpers/maps";
 import { fontCss } from "./Helpers/customFonts";

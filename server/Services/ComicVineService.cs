@@ -64,7 +64,6 @@ public class ComicVineService(
         var adminEmail = adminUser.FirstOrDefault()?.Email ?? "librestack";
         var client = _httpClientFactory.CreateClient();
         client.DefaultRequestHeaders.UserAgent.ParseAdd($"Librestack ({adminEmail})");
-        // client.BaseAddress = new Uri("https://comicvine.gamespot.com/api");
         return client;
     }
 
@@ -100,7 +99,7 @@ public class ComicVineService(
 
         var results = response?["results"]?[0];
         if (results is null) return Result.Failure("No Results Found", ErrorType.NotFound);
-        var title = results?["title"]?.GetValue<string>();
+        var title = results?["name"]?.GetValue<string>();
         var description = results?["description"]?.GetValue<string>();
         if (!string.IsNullOrEmpty(description))
         {
@@ -121,7 +120,7 @@ public class ComicVineService(
         var volumeApiUrl = volume?["api_detail_url"]?.GetValue<string>();
         var coverImageUrl = results?["image"]?["original_url"]?.GetValue<string>();
         var volumeSiteUrl = volume?["site_detail_url"]?.GetValue<string>();
-        var volumId = volume?["id"]?.GetValue<int>();
+        var volumeId = volume?["id"]?.GetValue<int>();
 
 
         if (!string.IsNullOrEmpty(lastUpdated))
@@ -174,17 +173,15 @@ public class ComicVineService(
         existing?.PublishDate = coverDate ?? existing.PublishDate;
         existing?.ComicVineLastUpdated = DateTime.UtcNow;
         existing?.ComicVineId = comicVineId ?? existing.ComicVineId;
-        existing?.ComicVineVolumeId = volumId ?? existing.ComicVineVolumeId;
+        existing?.ComicVineVolumeId = volumeId ?? existing.ComicVineVolumeId;
         existing?.ComicVineSiteDetailUrl = siteDetailUrl ?? existing.ComicVineSiteDetailUrl;
         existing?.ComicVineApiDetailUrl = apiDetailUrl ?? existing.ComicVineApiDetailUrl;
         existing?.ComicVineSiteVolumeUrl = volumeSiteUrl ?? existing.ComicVineSiteVolumeUrl;
         existing?.ComicVineApiVolumeUrl = volumeApiUrl ?? existing.ComicVineApiVolumeUrl;
         existing?.ComicVineResourceType = resourceType ?? existing.ComicVineResourceType;
-        existing?.ComicVineLastUpdated = DateTime.UtcNow;
         existing?.ComicVineCoverUrl = coverImageUrl ?? existing.ComicVineCoverUrl;
 
         await _db.SaveChangesAsync();
-
         return Result.Success();
 
     }
@@ -198,5 +195,82 @@ public class ComicVineService(
     public Task<Result> GetIssueData(string userId, int bookId)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<Result<List<ComicVineSearchModel>>> SearchComicVine(string userId, int bookId, string? queryString)
+    {
+        var comicvineApiKey = configuration["COMIC_VINE_KEY"];
+        if (string.IsNullOrEmpty(comicvineApiKey)) return Result<List<ComicVineSearchModel>>.Failure("Comic Vine Api Key not configured", ErrorType.BadRequest);
+
+        var existing = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && b.UserId == userId);
+        if (existing is null) return Result<List<ComicVineSearchModel>>.Failure("Book Not Found", ErrorType.NotFound);
+
+        if (string.IsNullOrEmpty(queryString))
+        {
+            queryString = existing.Title.Trim();
+        }
+
+        var client = await CreateClient();
+        JsonNode? response;
+
+        var url = $"https://comicvine.gamespot.com/api/search?api_key={comicvineApiKey}&query={Uri.EscapeDataString(queryString)}&format=json&limit=10";
+
+        if (!await RateLimit("search")) return Result<List<ComicVineSearchModel>>.Failure("Comic Vine Hourly Rate Limit Reached", ErrorType.BadRequest);
+
+        try
+        {
+            response = await client.GetFromJsonAsync<JsonNode>(url);
+        }
+        catch (HttpRequestException error)
+        {
+            return Result<List<ComicVineSearchModel>>.Failure($"Comic Vine Request Failed {error.StatusCode} - {error.Message}", ErrorType.BadRequest);
+        }
+
+        var results = response?["results"];
+        var list = new List<ComicVineSearchModel>();
+        foreach (var line in results?.AsArray() ?? [])
+        {
+            var title = line?["name"]?.GetValue<string>();
+            var description = line?["description"]?.GetValue<string>();
+            if (!string.IsNullOrEmpty(description))
+            {
+                description = Regex.Replace(description, "<.*?>", string.Empty);
+                description = System.Net.WebUtility.HtmlDecode(description);
+                description = Regex.Replace(description, @"\s+", " ").Trim();
+            }
+
+            var comicVineId = line?["id"]?.GetValue<int>();
+            var apiDetailUrl = line?["api_detail_url"]?.GetValue<string>();
+            var siteDetailUrl = line?["site_detail_url"]?.GetValue<string>();
+            var coverDate = line?["cover_date"]?.GetValue<string>();
+            var lastUpdated = line?["date_last_updated"]?.GetValue<string>();
+            var volume = line?["volume"];
+            var seriesName = volume?["name"]?.GetValue<string>();
+            var issueNumberString = line?["issue_number"]?.GetValue<string>();
+            var volumeApiUrl = volume?["api_detail_url"]?.GetValue<string>();
+            var coverImageUrl = line?["image"]?["thumb_url"]?.GetValue<string>();
+            var volumeSiteUrl = volume?["site_detail_url"]?.GetValue<string>();
+            var volumeId = volume?["id"]?.GetValue<int>();
+
+            list.Add(new ComicVineSearchModel
+            {
+                BookId = existing.Id,
+                NumResults = results?.AsArray().Count ?? 0,
+                Title = title,
+                Description = description,
+                SeriesName = seriesName,
+                SeriesOrder = issueNumberString,
+                PublishDate = coverDate,
+                ComicVineId = comicVineId,
+                ComicVineVolumeId = volumeId,
+                ComicVineSiteDetailUrl = siteDetailUrl,
+                ComicVineApiDetailUrl = apiDetailUrl,
+                ComicVineSiteVolumeUrl = volumeSiteUrl,
+                ComicVineApiVolumeUrl = volumeApiUrl,
+                ComicVineCoverThumbUrl = coverImageUrl
+            });
+        }
+
+        return Result<List<ComicVineSearchModel>>.Success(list);
     }
 }

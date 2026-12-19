@@ -26,12 +26,23 @@ public class ComicVineController : ControllerBase
         if (userId is null)
             return Unauthorized();
 
-        Console.WriteLine("***************** Query Comic Vine*******************");
-        Console.WriteLine($"bookId {bookId} query - {query}");
-
         var result = await _iComicVineService.QueryComicVine(userId, bookId, query);
         if (result is null || !result.IsSuccess) return BadRequest(new { error = result?.Error });
 
         return Ok();
+    }
+
+    [HttpGet("searchComicVine")]
+    [Authorize]
+    public async Task<IActionResult> SearchComicVine(int bookId, string? query)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
+        var result = await _iComicVineService.SearchComicVine(userId, bookId, query);
+        if (result is null || !result.IsSuccess) return BadRequest(new { error = result?.Error });
+
+        return Ok(result);
     }
 }

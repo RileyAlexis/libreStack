@@ -40,6 +40,8 @@ public class ApiBook
     public string? ComicVineApiVolumeUrl { get; set; }
     public string? ComicVineSiteVolumeUrl { get; set; }
     public string? ComicVineResourceType { get; set; }
+    public DateTime? ComicVineResourceLastUpdated { get; set; }
+    public string? ComicVineCoverUrl { get; set; }
 
 
     [JsonIgnore]

@@ -210,6 +210,15 @@ public class BookService : IBookService
         existing.WikiAuthorURL = book.WikiAuthorURL;
         existing.WikidataId = book.WikidataId;
         existing.Description = book.Description;
+        existing.ComicVineLastUpdated = DateTime.UtcNow;
+        existing.ComicVineId = book.ComicVineId;
+        existing.ComicVineVolumeId = book.ComicVineVolumeId;
+        existing.ComicVineSiteDetailUrl = book.ComicVineSiteDetailUrl;
+        existing.ComicVineApiDetailUrl = book.ComicVineApiDetailUrl;
+        existing.ComicVineSiteVolumeUrl = book.ComicVineSiteVolumeUrl;
+        existing.ComicVineApiVolumeUrl = book.ComicVineApiVolumeUrl;
+        existing.ComicVineResourceType = book.ComicVineResourceType;
+        existing.ComicVineCoverUrl = book.ComicVineCoverUrl;
 
         if (book.Series is not null && !string.IsNullOrWhiteSpace(book.Series.SeriesTitle))
         {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, Fragment } from "react";
+import { useRef, Fragment } from "react";
 import { createPortal } from "react-dom";
 import type { LibreRootState } from "@/types/LibreRootState";
 import { useSelector, useDispatch } from "react-redux";

@@ -53,6 +53,7 @@ import { useStandaloneMode } from "./utils/IsStandAlone";
 import { UserManager } from "./components/UserManager/UserManager";
 import { LibreStackInitialSetup } from "./components/Setup/LibreStackInitialSetup";
 import { fetchLibraryData } from "./redux/reducers/LibraryReducer";
+import { FixMisMatchComicVineDialog } from "./components/Library/FixMismatchComicVineDialog";
 
 function useAuthBootstrap(): AuthStatus {
   const dispatch = useDispatch<AppDispatch>();
@@ -380,6 +381,21 @@ function App() {
             sx={{ marginTop: "calc(env(safe-area-inset-top))" }}
           >
             <FixMismatchDialog bookId={libreDialogs.dialogBookId!} />
+          </Dialog>
+        </div>
+      )}
+
+      {libreDialogs.isComicVineFixMismatchDialogOpen && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Dialog
+            open={libreDialogs.isComicVineFixMismatchDialogOpen}
+            onClose={handleDialogClosing}
+            maxWidth="lg"
+            fullWidth={true}
+            fullScreen={fullScreen}
+            sx={{ marginTop: "calc(env(safe-area-inset-top))" }}
+          >
+            <FixMisMatchComicVineDialog bookId={libreDialogs.dialogBookId!} />
           </Dialog>
         </div>
       )}

@@ -11,6 +11,7 @@ import {
 } from "@/redux/reducers/DownloadReducer";
 import {
   setIsBookDialogOpen,
+  setIsComicVineFixMismatchDialogOpen,
   setIsDescDialogOpen,
   setIsFixMismatchDialogOpen,
 } from "@/redux/reducers/LibreDialogReducer";
@@ -262,12 +263,21 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
             {!book.isShared && (
               <MenuItem
                 onClick={() => {
-                  dispatch(
-                    setIsFixMismatchDialogOpen({
-                      dialog: true,
-                      bookId: book.id,
-                    }),
-                  );
+                  if (book.format === "Epub") {
+                    dispatch(
+                      setIsFixMismatchDialogOpen({
+                        dialog: true,
+                        bookId: book.id,
+                      }),
+                    );
+                  } else {
+                    dispatch(
+                      setIsComicVineFixMismatchDialogOpen({
+                        dialog: true,
+                        bookId: book.id,
+                      }),
+                    );
+                  }
                   handleMenuClose();
                 }}
                 aria-label="Fix Mismatch"
