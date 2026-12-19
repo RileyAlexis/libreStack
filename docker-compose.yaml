@@ -35,6 +35,7 @@ services:
       JWT_ISSUER: ${JWT_ISSUER}
       JWT_AUDIENCE: ${JWT_AUDIENCE}
       JWT_EXPIRY_MINUTES: 60
+      COMIC_VINE_KEY: ${COMIC_VINE_KEY}
 
 volumes:
   postgres_data:
