@@ -60,7 +60,7 @@ public class ComicService : IComicService
         {
             UserId = userId,
             EpubPath = filePath,
-            Title = comic.Metadata.Title ?? Path.GetFileName(filePath),
+            Title = comic.Metadata.Title ?? Path.GetFileNameWithoutExtension(filePath),
             Author = string.Join(", ", writers),
             CoverImage = coverImage,
             CoverContentType = coverContentType,

@@ -46,14 +46,18 @@ public class Book
     public BookFormat Format { get; set; }
     public DateTime? OpenLibraryMetadataLastUpdated { get; set; }
     public DateTime? WikidataMetaLastUpdated { get; set; }
+    public DateTime? ComicVineLastUpdated { get; set; }
     public DateTime? AddedDate { get; set; }
     public int? CharacterCount { get; set; }
     public bool IsImageBased { get; set; }
-    public int ComicVineId { get; set; }
-    public int ComicVineVolumeId { get; set; }
-    public string ComicVineSiteDetailUrl { get; set; } = "";
-    public string ComicVineApiDetailUrl { get; set; } = "";
-    public string ComicVineResourceType { get; set; } = "";
+    public int? ComicVineId { get; set; }
+    public int? ComicVineVolumeId { get; set; }
+    public string? ComicVineSiteDetailUrl { get; set; }
+    public string? ComicVineApiDetailUrl { get; set; }
+    public string? ComicVineApiVolumeUrl { get; set; }
+    public string? ComicVineSiteVolumeUrl { get; set; }
+    public string? ComicVineResourceType { get; set; }
+    public DateTime? ComicVineResourceLastUpdated { get; set; }
 
 
 

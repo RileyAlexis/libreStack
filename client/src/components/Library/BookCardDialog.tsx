@@ -59,6 +59,18 @@ const FIELD_ORDER: FieldConfig[] = [
   { kind: "text", id: "wikidataAuthorId", label: "Wikidata Author Id" },
   { kind: "text", id: "wikiAuthorURL", label: "Wikidata Author URL" },
   { kind: "text", id: "oclcWorldCat", label: "OCLC WorldCat" },
+  { kind: "text", id: "comicVineId", label: "Comic Vine Id" },
+  {
+    kind: "text",
+    id: "comicVineSiteDetailUrl",
+    label: "Comic Vine Detail URL",
+  },
+  {
+    kind: "text",
+    id: "comicVineSiteVolumeUrl",
+    label: "Comic Vine Volume URL",
+  },
+  { kind: "text", id: "comicVineVolumeId", label: "Comic Vine Volume Id" },
 ];
 
 interface BookCardDialogProps {

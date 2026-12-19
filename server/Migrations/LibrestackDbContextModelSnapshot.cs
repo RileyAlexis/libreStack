@@ -148,6 +148,42 @@ namespace libreStack.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("character_count");
 
+                    b.Property<string>("ComicVineApiDetailUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_api_detail_url");
+
+                    b.Property<string>("ComicVineApiVolumeUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_api_volume_url");
+
+                    b.Property<int?>("ComicVineId")
+                        .HasColumnType("integer")
+                        .HasColumnName("comic_vine_id");
+
+                    b.Property<DateTime?>("ComicVineLastUpdated")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("comic_vine_last_updated");
+
+                    b.Property<DateTime?>("ComicVineResourceLastUpdated")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("comic_vine_resource_last_updated");
+
+                    b.Property<string>("ComicVineResourceType")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_resource_type");
+
+                    b.Property<string>("ComicVineSiteDetailUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_site_detail_url");
+
+                    b.Property<string>("ComicVineSiteVolumeUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("comic_vine_site_volume_url");
+
+                    b.Property<int?>("ComicVineVolumeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("comic_vine_volume_id");
+
                     b.Property<string>("CoverContentType")
                         .HasColumnType("text")
                         .HasColumnName("cover_content_type");

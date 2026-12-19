@@ -72,4 +72,11 @@ export interface BookType {
   format: BookFormat;
   characterCount: number;
   isImageBased: boolean;
+  comicVineId: number;
+  comicVineVolumeId: number;
+  comicVineSiteDetailUrl: string;
+  comicVineApiDetailUrl: string;
+  comicVineApiVolumeUrl: string;
+  comicVineSiteVolumeUrl: string;
+  comicVineResourceType: string;
 }
