@@ -22,6 +22,7 @@ export const DescriptionDialog: React.FC<DescriptionProps> = ({ bookId }) => {
       <DialogTitle>
         <div className="descriptionDialogHeaderInfo">
           <Typography variant="h5">{book!.title}</Typography>
+          <Typography variant="h6">Format: {book!.format}</Typography>
           <Typography variant="h6">
             {book?.wikiAuthorURL && (
               <Link target="_blank" href={book.wikiAuthorURL}>
