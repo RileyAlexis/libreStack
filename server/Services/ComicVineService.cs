@@ -81,6 +81,9 @@ public class ComicVineService(
             queryString = existing.Title.Trim();
         }
 
+        _logger.LogCritical("******************************************");
+        _logger.LogCritical($"Searching Comic Vine for {queryString}");
+
         var client = await CreateClient();
         JsonNode? response;
 

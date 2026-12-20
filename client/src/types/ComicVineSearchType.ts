@@ -1,7 +1,7 @@
 export interface ComicVineSearchType {
   bookId?: number;
   numResults: number;
-  title?: string;
+  title: string;
   description?: string;
   seriesName?: string;
   seriesOrder?: string;

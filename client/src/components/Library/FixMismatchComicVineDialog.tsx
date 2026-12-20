@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
 import { api } from "@/utils/api";
@@ -56,6 +56,7 @@ export const FixMisMatchComicVineDialog: React.FC<
   const [searchResults, setSearchResults] = useState<
     ComicVineSearchType[] | null
   >(null);
+  const requestId = useRef(0);
 
   const truncate = (text: string | null | undefined, maxLength = 20) => {
     if (!text) return "";
@@ -63,38 +64,40 @@ export const FixMisMatchComicVineDialog: React.FC<
   };
 
   useEffect(() => {
-    const handleSearch = () => {
-      setIsLoading(true);
-      setError(null);
-      api
-        .get(`comicVine/searchComicVine?bookId=${book!.id}`)
-        .then((response) => {
-          setSearchResults(response.data.value);
-        })
-        .catch((error) => {
-          console.error(error);
-        })
-        .finally(() => {
-          setIsLoading(false);
-        });
+    let cancelled = false;
+    setIsLoading(true);
+    setError(null);
+    api
+      .get(`comicVine/searchComicVine?bookId=${book!.id}`)
+      .then((response) => {
+        if (cancelled) return;
+        setSearchResults(response.data.value);
+        console.log(response.data.value);
+      })
+      .catch((error) => console.error(error))
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    handleSearch();
   }, []);
 
   const handleNewSearch = () => {
-    if (!searchTerm || searchTerm === "") return;
+    if (!searchTerm) return;
+    const id = ++requestId.current;
     dispatch(setIsSyncing(true));
     api
-      .get(`comicVine/searchComicVine?bookId=${book!.id}&query=${searchTerm}`)
+      .get(
+        `comicVine/searchComicVine?bookId=${book!.id}&query=${encodeURIComponent(searchTerm)}`,
+      )
       .then((response) => {
+        if (id !== requestId.current) return;
         setSearchResults(response.data.value);
+        console.log(response.data.value);
       })
-      .catch((error) => {
-        console.error(error);
-      })
-      .finally(() => {
-        dispatch(setIsSyncing(false));
-      });
+      .catch(console.error)
+      .finally(() => dispatch(setIsSyncing(false)));
   };
 
   const handleSelectResult = async (item: ComicVineSearchType) => {
@@ -104,7 +107,7 @@ export const FixMisMatchComicVineDialog: React.FC<
     try {
       await api.patch("book/updateBookEntry", {
         id: item.bookId,
-        title: item.title,
+        title: item.title ?? item.seriesName,
         publishDate: item.publishDate,
         seriesOrder: item.seriesOrder,
         description: item.description,
@@ -199,7 +202,7 @@ export const FixMisMatchComicVineDialog: React.FC<
               }}
             >
               <CircularProgress />
-              <Typography variant="body2">Searching Open Library</Typography>
+              <Typography variant="body2">Searching Comic Vine</Typography>
             </Box>
           )}
 
@@ -216,9 +219,9 @@ export const FixMisMatchComicVineDialog: React.FC<
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {searchResults?.map((item, index) => (
+                  {searchResults?.map((item) => (
                     <TableRow
-                      key={index}
+                      key={item.comicVineId}
                       hover
                       sx={{ cursor: "pointer" }}
                       onClick={() => {
@@ -227,7 +230,7 @@ export const FixMisMatchComicVineDialog: React.FC<
                       }}
                     >
                       <TableCell title={item.title ?? ""}>
-                        {truncate(item.title)}
+                        {item.title}
                       </TableCell>
                       <TableCell className="truncate-cell">
                         {item.seriesName}
