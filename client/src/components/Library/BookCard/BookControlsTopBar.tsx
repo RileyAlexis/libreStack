@@ -9,6 +9,8 @@ import {
   deleteDownload,
   selectDownloadStatus,
 } from "@/redux/reducers/DownloadReducer";
+import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
+import { runSnack } from "@/redux/reducers/SnackReducer";
 import {
   setIsBookDialogOpen,
   setIsComicVineFixMismatchDialogOpen,
@@ -16,6 +18,7 @@ import {
   setIsFixMismatchDialogOpen,
 } from "@/redux/reducers/LibreDialogReducer";
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+
 import type { LibreRootState } from "@/types/LibreRootState";
 import type { BookType } from "@/types/BookType";
 
@@ -125,6 +128,34 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
       .finally(() => {
         dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
       });
+  };
+
+  const handleConvertToCbz = async () => {
+    dispatch(setIsSyncing(true));
+
+    api
+      .post(`book/convertToCbZ?bookId=${book.id}`)
+      .then(() => {
+        dispatch(
+          runSnack({
+            isOpen: true,
+            severity: "success",
+            description: `${book.title} converted to Cbz format`,
+          }),
+        );
+      })
+      .catch((error) => {
+        dispatch(
+          runSnack({
+            isOpen: true,
+            severity: "warning",
+            description: `${error.data} conversion request for ${book.title} failed`,
+          }),
+        );
+      });
+
+    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+    dispatch(setIsSyncing(false));
   };
 
   const iconSize = {
@@ -302,6 +333,14 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
                 disabled={authStatus !== "authenticated"}
               >
                 Remove From Series
+              </MenuItem>
+            )}
+            {book.isImageBased && book.format !== "Cbz" && (
+              <MenuItem
+                onClick={handleConvertToCbz}
+                disabled={authStatus !== "authenticated"}
+              >
+                Convert to Cbz
               </MenuItem>
             )}
           </Menu>

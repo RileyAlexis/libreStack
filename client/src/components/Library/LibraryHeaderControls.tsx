@@ -260,21 +260,22 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
     dispatch(setIsSyncing(false));
   };
 
-  const handleQueryComicVine = async () => {
-    dispatch(setIsSyncing(true));
-    const results = await Promise.allSettled(
-      selections.selectedBooks.map((bookId) =>
-        api.get(`comicVine/queryComicVine?bookId=${bookId}`),
-      ),
-    );
+  // ! Searching Comic Vine is unreliable
+  // const handleQueryComicVine = async () => {
+  //   dispatch(setIsSyncing(true));
+  //   const results = await Promise.allSettled(
+  //     selections.selectedBooks.map((bookId) =>
+  //       api.get(`comicVine/queryComicVine?bookId=${bookId}`),
+  //     ),
+  //   );
 
-    const failures = results.filter((r) => r.status === "rejected");
-    if (failures.length > 0) {
-      console.error(`${failures.length} Comic Vine requests failed`, failures);
-    }
-    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-    dispatch(setIsSyncing(false));
-  };
+  //   const failures = results.filter((r) => r.status === "rejected");
+  //   if (failures.length > 0) {
+  //     console.error(`${failures.length} Comic Vine requests failed`, failures);
+  //   }
+  //   dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+  //   dispatch(setIsSyncing(false));
+  // };
 
   const handleQueryWikidata = async () => {
     dispatch(setIsSyncing(true));
@@ -471,7 +472,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                       "Query Wikidata"
                     )}
                   </MenuItem>
-                  <MenuItem onClick={handleQueryComicVine}>
+                  {/* <MenuItem onClick={handleQueryComicVine}>
                     {isSyncing ? (
                       <>
                         <CircularProgress size={14} sx={{ mr: 1 }} />
@@ -479,7 +480,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                     ) : (
                       "Query Comic Vine"
                     )}
-                  </MenuItem>
+                  </MenuItem> */}
                   <MenuItem onClick={() => setIsConversionOpen(true)}>
                     {isSyncing ? (
                       <>

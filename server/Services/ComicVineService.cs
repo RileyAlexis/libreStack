@@ -68,7 +68,7 @@ public class ComicVineService(
     }
 
 
-    public async Task<Result> QueryComicVine(string userId, int bookId, string? queryString)
+    public async Task<Result> QueryComicVine(string userId, int bookId, string? query)
     {
         var comicvineApiKey = configuration["COMIC_VINE_KEY"];
         if (string.IsNullOrEmpty(comicvineApiKey)) return Result.Failure("Comic Vine Api Key not configured", ErrorType.BadRequest);
@@ -76,18 +76,20 @@ public class ComicVineService(
         var existing = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && b.UserId == userId);
         if (existing is null) return Result.Failure("Book Not Found", ErrorType.NotFound);
 
-        if (string.IsNullOrEmpty(queryString))
+        if (string.IsNullOrEmpty(query))
         {
-            queryString = existing.Title.Trim();
+            query = existing.Title.Trim();
         }
 
         _logger.LogCritical("******************************************");
-        _logger.LogCritical($"Searching Comic Vine for {queryString}");
+        _logger.LogCritical($"Searching Comic Vine for {query}");
 
         var client = await CreateClient();
         JsonNode? response;
 
-        var url = $"https://comicvine.gamespot.com/api/search?api_key={comicvineApiKey}&query={Uri.EscapeDataString(queryString)}&format=json&limit=1";
+        var url = $"https://comicvine.gamespot.com/api/search?api_key={comicvineApiKey}&query={Uri.EscapeDataString(query)}&format=json&limit=1&resource_type=issue";
+
+        _logger.LogCritical($"Query url {url}");
 
         if (!await RateLimit("search")) return Result.Failure("Comic Vine Hourly Rate Limit Reached", ErrorType.BadRequest);
 
@@ -195,8 +197,16 @@ public class ComicVineService(
         throw new NotImplementedException();
     }
 
-    public Task<Result> GetIssueData(string userId, int bookId)
+    public async Task<Result> GetIssueData(string userId, int bookId)
     {
+        var comicvineApiKey = configuration["COMIC_VINE_KEY"];
+        if (string.IsNullOrEmpty(comicvineApiKey)) return Result.Failure("Comic Vine Api Key not configured", ErrorType.BadRequest);
+
+        var existing = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && b.UserId == userId);
+        if (existing is null) return Result.Failure("Book Not Found", ErrorType.NotFound);
+
+        var issueUrl = $"{existing.ComicVineApiDetailUrl}?api_key={comicvineApiKey}";
+
         throw new NotImplementedException();
     }
 
@@ -254,21 +264,6 @@ public class ComicVineService(
             var coverImageUrl = line?["image"]?["thumb_url"]?.GetValue<string>();
             var volumeSiteUrl = volume?["site_detail_url"]?.GetValue<string>();
             var volumeId = volume?["id"]?.GetValue<int>();
-
-            _logger.LogCritical(comicVineId.ToString());
-            _logger.LogCritical(apiDetailUrl);
-            _logger.LogCritical(siteDetailUrl);
-            _logger.LogCritical(coverDate);
-            _logger.LogCritical(lastUpdated);
-            _logger.LogCritical(volume?.ToString());
-            _logger.LogCritical(seriesName);
-            _logger.LogCritical(issueNumberString);
-            _logger.LogCritical(volumeApiUrl);
-            _logger.LogCritical(coverImageUrl);
-            _logger.LogCritical(volumeSiteUrl);
-            _logger.LogCritical(volumeId.ToString());
-
-
 
             list.Add(new ComicVineSearchModel
             {
