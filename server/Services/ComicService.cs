@@ -33,6 +33,12 @@ public class ComicService : IComicService
         await _db.SaveChangesAsync();
         File.Delete(oldPath);
         return Result.Success();
+    }
+
+    public async Task<int> GetPageCount(Book book)
+    {
+        var comic = await ComicBook.OpenAsync(book.EpubPath);
+        return comic.Pages.Count;
 
     }
 
@@ -87,6 +93,7 @@ public class ComicService : IComicService
             AddedDate = DateTime.UtcNow,
             Format = format,
             IsImageBased = true,
+            CharacterCount = comic.Pages.Count
         };
 
     }

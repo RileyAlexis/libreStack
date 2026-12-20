@@ -85,9 +85,7 @@ export const FixMisMatchComicVineDialog: React.FC<
     if (!searchTerm || searchTerm === "") return;
     dispatch(setIsSyncing(true));
     api
-      .get(
-        `comicVine/searchComicVine?bookId=${book!.id}&searchTerm=${searchTerm}`,
-      )
+      .get(`comicVine/searchComicVine?bookId=${book!.id}&query=${searchTerm}`)
       .then((response) => {
         setSearchResults(response.data.value);
       })

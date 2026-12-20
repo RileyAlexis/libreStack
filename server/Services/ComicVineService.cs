@@ -252,6 +252,21 @@ public class ComicVineService(
             var volumeSiteUrl = volume?["site_detail_url"]?.GetValue<string>();
             var volumeId = volume?["id"]?.GetValue<int>();
 
+            _logger.LogCritical(comicVineId.ToString());
+            _logger.LogCritical(apiDetailUrl);
+            _logger.LogCritical(siteDetailUrl);
+            _logger.LogCritical(coverDate);
+            _logger.LogCritical(lastUpdated);
+            _logger.LogCritical(volume?.ToString());
+            _logger.LogCritical(seriesName);
+            _logger.LogCritical(issueNumberString);
+            _logger.LogCritical(volumeApiUrl);
+            _logger.LogCritical(coverImageUrl);
+            _logger.LogCritical(volumeSiteUrl);
+            _logger.LogCritical(volumeId.ToString());
+
+
+
             list.Add(new ComicVineSearchModel
             {
                 BookId = existing.Id,

@@ -5,7 +5,7 @@ import type { AppDispatch } from "@/redux/store";
 // State
 import { useDispatch, useSelector } from "react-redux";
 import { selectBook, unSelectBook } from "@/redux/reducers/SelectedReducer";
-import type { BookType } from "@/types/BookType";
+import type { BookFormat, BookType } from "@/types/BookType";
 import type { LibreRootState } from "@/types/LibreRootState";
 import {
   getOfflineEpub,
@@ -33,12 +33,18 @@ interface BookCardProps {
   fontScale: number;
   iconSize: number;
 }
-const MAX_COUNT = 2_500_000;
+const MAX_COUNT_EPUB = 2_500_000;
+const MAX_COUNT_COMIC = 350;
 const MAX_THICKNESS = 18;
 
-const getBookThickness = (count: number) => {
-  const ratio = Math.min(Math.max(count, 0) / MAX_COUNT, 1);
-  return MAX_THICKNESS * Math.pow(ratio, 0.6);
+const getBookThickness = (count: number, format: BookFormat): number => {
+  if (format === "Epub") {
+    const ratio = Math.min(Math.max(count, 0) / MAX_COUNT_EPUB, 1);
+    return MAX_THICKNESS * Math.pow(ratio, 0.6);
+  } else {
+    const ratio = Math.min(Math.max(count, 0) / MAX_COUNT_COMIC, 1);
+    return MAX_THICKNESS * Math.pow(ratio, 0.6);
+  }
 };
 
 export const BookCard: React.FC<BookCardProps> = ({
@@ -59,7 +65,7 @@ export const BookCard: React.FC<BookCardProps> = ({
   );
   const [isHovering, setIsHovering] = useState(false);
 
-  const thickness = getBookThickness(book.characterCount);
+  const thickness = getBookThickness(book.characterCount, book.format);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didLongPress = useRef(false);

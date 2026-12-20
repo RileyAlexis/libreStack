@@ -86,15 +86,30 @@ public class LibraryScanService : IlibraryScanService
         // Fills in character Count for books that were added to db before update
         var booksToBackfill = library.Books
             .Where(b => b.CharacterCount is null
-                // && b.Format == BookFormat.Epub
+                && b.Format == BookFormat.Epub
                 && File.Exists(b.EpubPath))
             .ToList();
+
+        var comicsToBackFill = library.Books.Where(b => b.CharacterCount is null && b.IsImageBased && File.Exists(b.EpubPath)).ToList();
+
+        foreach (var comic in comicsToBackFill)
+        {
+            try
+            {
+                comic.CharacterCount = await _comicService.GetPageCount(comic);
+            }
+            catch
+            {
+                continue;
+            }
+        }
 
         foreach (var book in booksToBackfill)
         {
             try
             {
                 (book.CharacterCount, book.IsImageBased) = await _epubParser.GetCharacterCount(book.EpubPath);
+
                 _logger.LogInformation($"Backfilling {book.Title} - Count: {book.CharacterCount}");
             }
             catch

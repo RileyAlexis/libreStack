@@ -252,7 +252,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         runSnack({
           isOpen: true,
           severity: "success",
-          description: `${selections.selectedBooks.length} Books converted to Cbr format`,
+          description: `${selections.selectedBooks.length} Books converted to Cbz format`,
         }),
       );
     }
