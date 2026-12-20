@@ -67,7 +67,7 @@ public class ComicVineService(
         return client;
     }
 
-
+    // ! Searching automatically has unreliable results from Comic Vine and should not be used
     public async Task<Result> QueryComicVine(string userId, int bookId, string? query)
     {
         var comicvineApiKey = configuration["COMIC_VINE_KEY"];

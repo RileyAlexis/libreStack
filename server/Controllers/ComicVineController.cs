@@ -18,19 +18,20 @@ public class ComicVineController : ControllerBase
         _iComicVineService = comicVineService;
     }
 
-    [HttpGet("queryComicVine")]
-    [Authorize]
-    public async Task<IActionResult> QueryComicVine(int bookId, string? query)
-    {
-        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (userId is null)
-            return Unauthorized();
+    // ! Removed due to unreliable search results
+    // [HttpGet("queryComicVine")]
+    // [Authorize]
+    // public async Task<IActionResult> QueryComicVine(int bookId, string? query)
+    // {
+    //     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    //     if (userId is null)
+    //         return Unauthorized();
 
-        var result = await _iComicVineService.QueryComicVine(userId, bookId, query);
-        if (result is null || !result.IsSuccess) return BadRequest(new { error = result?.Error });
+    //     var result = await _iComicVineService.QueryComicVine(userId, bookId, query);
+    //     if (result is null || !result.IsSuccess) return BadRequest(new { error = result?.Error });
 
-        return Ok();
-    }
+    //     return Ok();
+    // }
 
     [HttpGet("searchComicVine")]
     [Authorize]
