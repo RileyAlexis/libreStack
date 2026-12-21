@@ -228,14 +228,7 @@ function App() {
             </div>
           }
         />
-        <Route
-          path="/reader/:id"
-          element={
-            // <div>
-            <Reader />
-            // </div>
-          }
-        />
+        <Route path="/reader/:id" element={<Reader />} />
         <Route path="/proseReader/:id" element={<ProseReader />} />
         <Route
           path="/library"

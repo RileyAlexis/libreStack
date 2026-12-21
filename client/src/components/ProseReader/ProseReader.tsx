@@ -106,6 +106,7 @@ export const ProseReader: React.FC = () => {
   const [activityKey, setActivityKey] = useState(0);
   const [suppressPageCalc, setSuppressPageCalc] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const supressReadingProgress = useRef(true);
 
   // UseRefs
   const readerRef = useRef<ReturnType<typeof createAppReader> | null>(null);
@@ -204,6 +205,7 @@ export const ProseReader: React.FC = () => {
       }); // ? End Hook manager
 
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
+        if (supressReadingProgress.current) return;
         setActivityKey((k) => k + 1);
         setProgress(readingPosition.cfi);
         dispatch(closeTocDrawer());
@@ -234,7 +236,7 @@ export const ProseReader: React.FC = () => {
         }
       });
 
-      reader.spineItemsObserver.itemStateChange$.subscribe(() => {});
+      // reader.spineItemsObserver.itemStateChange$.subscribe(() => {});
 
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
@@ -267,6 +269,9 @@ export const ProseReader: React.FC = () => {
           setIsMenuShowing((prev) => !prev);
           dispatch(closeTocDrawer());
           dispatch(closeBookmarkDrawer());
+        }
+        if (event.type === "swipe" || (event.type === "tap" && !isCenter)) {
+          supressReadingProgress.current = false;
         }
       });
 
