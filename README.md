@@ -1,16 +1,21 @@
 # <img src="client/public/libreStackLogoTitle.svg" height="100">
 
-Self-hosted server for DRM free epubs with an offline capable Progressive Web App front end. Librestack hosts your ebooks on your hardware with no tracking, ads or stores. Think JellyFin but for books. LibreStack includes the Open Dyslexic font for accessibility.
+Self-hosted server for DRM free epubs with an offline capable Progressive Web App front end that runs on any platform with no app stores required. Librestack hosts your ebooks on your hardware with no tracking, ads or stores. Think JellyFin but for books. LibreStack handles epub and cbz formats and can convert any epub or comic format to cbz. LibreStack includes the Open Dyslexic font for accessibility.
+
+Librestack works on Windows, MacOs, iOS, Android and Linux. It is offline capable for reading away from an internet connection and will update reading progress when the connection is restored. It will sync reading progress and bookmarks across devices, tracks actual page numbers based on device layout and visually depicts the thickness of all library books. Librestack links with Open Library, WikiData and Comic Vine (account required) for getting book metadata. It scans and organizes unordered folders containing books, sorts them into series and collections and downloads meta data and book covers.
 
 <div style="display: flex; flex-wrap: wrap; gap: 12px;">
 <img src="docsSite/static/img/screen_ipad_01.png" alt="ipad image showing book covers" width="350" />
 <img src="docsSite/static/img/screen_ipad_book01.png" alt="ipad view of an intro page of Pride and Prejudice in the Open Dyslexic font" width="350" />
 <img src="docsSite/static/img/screen_ipad_reader_controls.png" alt="ipad view of reading controls" width="350" />
+<img src="docsSite/static/img/screen_ipad_fontSize.png" alt="ipad view of font size controls with other controls hidden" width="350">
 <img src="docsSite/static/img/screen_ipad_toc.png" alt="ipad view of table of contents controls" width="350" />
 <img src="docsSite/static/img/screen_ipad_medium_dark_theme.png" alt="ipad view of medium dark reading theme" width="350" />
 <img src="docsSite/static/img/screen_ipad_metadata.png" alt="ipad view of book meta data" width="350" />
-<img src="docsSite/static/img/screen_ipad_collections.png" alt="ipad view of book meta data" width="350" />
+<img src="docsSite/static/img/screen_ipad_serverSettings.png" alt="ipad view of book meta data" width="350" />
+
 </div>
+
 ## Getting Started
 
 Prerequisites:
@@ -49,6 +54,7 @@ JWT_KEY=<open ssl generated key>
 JWT_ISSUER=librestack
 JWT_AUDIENCE=librestack-users
 JWT_EXPIRY_MINUTES=60
+COMIC_VINE_KEY=<comic vine api key>
 ```
 
 Note: If running in development these must be added to server/appSettings.Development.json along with the default connection string
@@ -133,15 +139,15 @@ may agressively limit the space available for use. Recommend only storing a smal
 
 ## Book Metadata
 
-LibreStack connects to both Open Library and Wikidata in order to download metadata for each book. Availablilty of data for a given book is spotty. Librestack will attempt to place books into a series and order if data is available. This can also be set manually on the Edit Metadata screen. Mismatches can be fixed using the Fix Mismatch dialog for each book.
+LibreStack connects to both Open Library and Wikidata with no additional setup needed in order to download metadata for each book. Availablilty of data for a given book is spotty. Librestack will attempt to place books into a series and order if data is available. This can also be set manually on the Edit Metadata screen. Mismatches can be fixed using the Fix Mismatch dialog for each book.
+
+For graphic novels and comic issues LibreStack can optionally connect to Comic Vine. In order to obtain an api key from comic vine connect to https://comicvine.gamespot.com/api/ and sign up for an account. Once verified Comic Vine provides an api key which must be included in the docker-compose.yaml file. This will enable accessing Comic Vine data through the Fix Mismatch dialog. Comic Vine data is not automated in the way Open Library and Wikidata are due to the search results being unpredictable due to frequently missing metadata in comic issue files.
 
 ## Tech
 
 Librestack uses Dotnet 10 on the back end with a Postgres 17 database and a React 19 front end. Simple API documentation is available via Swagger at http://localhost:[server_port]/swagger/.
 
 ## Limitations
-
-<strong>Update</strong>
 
 Librestack now uses Prose Reader[https://prose-reader.com] as the default e-reader library (epub-ts is still available but will be removed in a following update). Prose is a more up to date, maintained library with better documentation than epub-ts and allows for more robust and stable components. Prose also allows rendering of comic files and Librestack now supports these formats and will scan for and add them to the database. CBZ is supported. CBR, CB7 are not currently supported but can be opened in an external application. In case of parsing errors Librestack will attempt minimal repair of the offending file but its capabilities are limited. For more extensive repair or conversion of ebooks Calibre[https://calibre-ebook.com/download] or Sigil[https://sigil-ebook.com/sigil/download/] is recommended.
 
