@@ -162,7 +162,7 @@ public class LibraryScanService : IlibraryScanService
 
             var ext = Path.GetExtension(filePath).ToLowerInvariant();
 
-            Book parsed;
+            Book? parsed;
             try
             {
                 if (ext == ".epub")

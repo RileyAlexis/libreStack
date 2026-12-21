@@ -267,7 +267,7 @@ public class OpenLibraryService : IOpenLibraryService
     {
         var searchTitle = _bookParsing.CleanTitle(book.Title);
 
-        string url = $"https://openlibrary.org/search.json?title={Uri.EscapeDataString(searchTitle)}&author={Uri.EscapeDataString(book.Author)}&limit=1";
+        string url = $"https://openlibrary.org/search.json?title={Uri.EscapeDataString(searchTitle)}&author={Uri.EscapeDataString(book.Author!)}&limit=1";
         var client = await CreateClient();
 
         _logger.LogInformation($"Searching Open Library by Title and Author {book.Id} - {book.Title} - Cleaned Title {searchTitle} - {url}");
@@ -487,7 +487,7 @@ public class OpenLibraryService : IOpenLibraryService
         if (string.IsNullOrEmpty(searchTerm))
         {
             searchTitle = _bookParsing.CleanTitle(book.Title);
-            url = $"https://openlibrary.org/search.json?title={Uri.EscapeDataString(searchTitle)}&author={Uri.EscapeDataString(book.Author)}";
+            url = $"https://openlibrary.org/search.json?title={Uri.EscapeDataString(searchTitle)}&author={Uri.EscapeDataString(book.Author!)}";
         }
         else
         {

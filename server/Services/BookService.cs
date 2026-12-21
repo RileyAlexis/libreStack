@@ -308,7 +308,7 @@ public class BookService : IBookService
         if (library is null)
             return Result.Failure("Library not found", ErrorType.NotFound);
 
-        Book entry;
+        Book? entry;
         var comicExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".cbz", ".cbr", ".cb7", ".cbt" };
         var ext = Path.GetExtension(filePath).ToLowerInvariant();
 
@@ -331,12 +331,20 @@ public class BookService : IBookService
         {
             return Result.Failure($"Failed to parse epub: {ex.Message}", ErrorType.BadRequest);
         }
-        var resizedCover = ResizeBookCover(entry?.CoverImage);
-        entry?.CoverImage = resizedCover;
 
-        _db.Books.Add(entry);
-        library.Books.Add(entry);
-        await _db.SaveChangesAsync();
+        if (entry != null)
+        {
+            var resizedCover = ResizeBookCover(entry.CoverImage);
+            entry.CoverImage = resizedCover;
+
+            _db.Books.Add(entry);
+            library.Books.Add(entry);
+            await _db.SaveChangesAsync();
+        }
+        else
+        {
+            return Result.Failure("Unsupported file format.", ErrorType.BadRequest);
+        }
 
         return Result.Success();
     }

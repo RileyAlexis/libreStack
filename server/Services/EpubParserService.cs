@@ -121,7 +121,7 @@ public class EpubParserService : IEpubParseService
         string? tempRepairedPath = null;
         try
         {
-            EpubBook book;
+            EpubBook? book;
             try
             {
                 book = await EpubReader.ReadBookAsync(filePath, options);
@@ -131,8 +131,9 @@ public class EpubParserService : IEpubParseService
                 tempRepairedPath = await RepairEpubZipAsync(filePath);
                 book = await EpubReader.ReadBookAsync(tempRepairedPath, options);
             }
-            var count = CountTextCharacters(book);
-            return (count, IsImageBased(book, count));
+
+            var count = CountTextCharacters(book!);
+            return (count, IsImageBased(book!, count));
         }
         finally
         {

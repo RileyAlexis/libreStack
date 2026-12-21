@@ -50,7 +50,7 @@ public class WikidataService : IWikidataService
         return client;
     }
 
-    private static string ExtractWikidataId(string url)
+    private static string? ExtractWikidataId(string url)
     {
         if (string.IsNullOrWhiteSpace(url))
         {

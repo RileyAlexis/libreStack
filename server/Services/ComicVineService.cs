@@ -81,15 +81,11 @@ public class ComicVineService(
             query = existing.Title.Trim();
         }
 
-        _logger.LogCritical("******************************************");
-        _logger.LogCritical($"Searching Comic Vine for {query}");
-
         var client = await CreateClient();
         JsonNode? response;
 
         var url = $"https://comicvine.gamespot.com/api/search?api_key={comicvineApiKey}&query={Uri.EscapeDataString(query)}&format=json&limit=1&resource_type=issue";
 
-        _logger.LogCritical($"Query url {url}");
 
         if (!await RateLimit("search")) return Result.Failure("Comic Vine Hourly Rate Limit Reached", ErrorType.BadRequest);
 
@@ -140,7 +136,6 @@ public class ComicVineService(
         if (seriesName != null)
         {
             double issueNumber = !string.IsNullOrEmpty(issueNumberString) && double.TryParse(issueNumberString, out var parsedValue) ? parsedValue : 0;
-            _logger.LogCritical(issueNumber.ToString());
             var seriesObject = await _seriesService.ResolveOrCreateSeriesAsync(seriesName, userId);
             existing.Series = seriesObject;
             existing.SeriesOrder = issueNumber;
@@ -153,14 +148,11 @@ public class ComicVineService(
             try
             {
                 var volumeUrl = $"{volumeApiUrl}?api_key={comicvineApiKey}&format=json";
-                _logger.LogCritical($"Calling detail Url {volumeUrl}");
 
                 volumeResponse = await client.GetFromJsonAsync<JsonNode>(volumeUrl);
                 var volumeData = volumeResponse?["results"];
                 var publisher = volumeData?["publisher"]?["name"]?.GetValue<string>();
                 var totalIssues = volumeData?["count_of_issues"]?.GetValue<int>();
-
-                _logger.LogCritical($"Total Issues {totalIssues}");
 
                 existing.Publisher = publisher ?? existing.Publisher;
                 existing?.Series?.SeriesTotal = totalIssues ?? 0;
