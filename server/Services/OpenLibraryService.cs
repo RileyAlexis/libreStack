@@ -562,6 +562,7 @@ public class OpenLibraryService : IOpenLibraryService
                 string searchBy;
                 searchBy = "id";
                 var coverUrl = $"https://covers.openlibrary.org/b/{searchBy}/{coverId}-M.jpg?default=false";
+                await RateLimit();
                 var coverResponse = await client.GetAsync(coverUrl);
                 if (coverResponse.IsSuccessStatusCode)
                 {
