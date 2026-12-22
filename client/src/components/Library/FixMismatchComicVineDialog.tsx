@@ -86,7 +86,7 @@ export const FixMisMatchComicVineDialog: React.FC<
   const handleNewSearch = () => {
     if (!searchTerm) return;
     const id = ++requestId.current;
-    dispatch(setIsSyncing(true));
+    setIsLoading(true);
     api
       .get(
         `comicVine/searchComicVine?bookId=${book!.id}&query=${encodeURIComponent(searchTerm)}`,
@@ -97,7 +97,7 @@ export const FixMisMatchComicVineDialog: React.FC<
         console.log(response.data.value);
       })
       .catch(console.error)
-      .finally(() => dispatch(setIsSyncing(false)));
+      .finally(() => setIsLoading(false));
   };
 
   const handleSelectResult = async (item: ComicVineSearchType) => {

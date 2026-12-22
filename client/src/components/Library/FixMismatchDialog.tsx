@@ -74,7 +74,7 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
 
   const handleNewSearch = () => {
     if (!searchTerm || searchTerm === "") return;
-    dispatch(setIsSyncing(true));
+    setIsLoading(true);
     api
       .get(
         `metadata/searchOpenLibrary?bookId=${book!.id}&searchTerm=${searchTerm}`,
@@ -86,7 +86,7 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
         console.error(error);
       })
       .finally(() => {
-        dispatch(setIsSyncing(false));
+        setIsLoading(false);
       });
   };
 
