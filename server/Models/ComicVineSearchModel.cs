@@ -16,4 +16,5 @@ public class ComicVineSearchModel
     public string? ComicVineApiVolumeUrl { get; set; }
     public string? ComicVineSiteVolumeUrl { get; set; }
     public string? ComicVineCoverThumbUrl { get; set; }
+    public byte[]? CoverImage { get; set; }
 }

@@ -32,6 +32,8 @@
   margin: 1em;
   border: 1px solid var(--border);
   border-radius: 15px;
+  cursor: pointer;
+  width: 100%;
 }
 
 .resultsData {

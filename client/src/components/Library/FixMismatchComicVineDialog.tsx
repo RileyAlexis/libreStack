@@ -18,11 +18,6 @@ import {
 import {
   DialogContent,
   DialogTitle,
-  Table,
-  TableHead,
-  TableRow,
-  TableBody,
-  TableCell,
   Dialog,
   DialogActions,
   Alert,
@@ -144,6 +139,11 @@ export const FixMisMatchComicVineDialog: React.FC<
     dispatch(setIsFixMismatchDialogOpen({ dialog: true, bookId: bookId }));
   };
 
+  const handleStartSelection = (item: ComicVineSearchType) => {
+    setSelectedResult(item);
+    setIsAlertSelectOpen(true);
+  };
+
   return (
     <>
       <DialogTitle
@@ -225,48 +225,44 @@ export const FixMisMatchComicVineDialog: React.FC<
 
           {!isLoading && (
             <>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Title</TableCell>
-                    <TableCell>Series</TableCell>
-                    <TableCell>Series Position</TableCell>
-                    <TableCell>Publish Date</TableCell>
-                    <TableCell>Detail URL</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {searchResults?.map((item) => (
-                    <TableRow
-                      key={item.comicVineId}
-                      hover
-                      sx={{ cursor: "pointer" }}
-                      onClick={() => {
-                        setSelectedResult(item);
-                        setIsAlertSelectOpen(true);
-                      }}
-                    >
-                      <TableCell title={item.title ?? ""}>
+              {searchResults?.map((item) => (
+                <div
+                  key={item.comicVineId}
+                  className="resultsCard"
+                  onClick={() => handleStartSelection(item)}
+                >
+                  <div className="resultsData">
+                    <div className="resultsDataTitle">
+                      <Typography sx={{ fontWeight: "bold" }}>
                         {item.title}
-                      </TableCell>
-                      <TableCell className="truncate-cell">
-                        {item.seriesName}
-                      </TableCell>
-                      <TableCell>{item.seriesOrder}</TableCell>
-                      <TableCell>{item.publishDate}</TableCell>
-                      <TableCell>
-                        <Link
-                          href={item.comicVineSiteDetailUrl}
-                          target="_blank"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {truncate(item.comicVineSiteDetailUrl)}
-                        </Link>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                      </Typography>
+                    </div>
+                    <div className="resultsDataContainer">
+                      <Typography>Series: {item.seriesName}</Typography>
+                      <Typography>Series Order: {item.seriesOrder}</Typography>
+                      <Typography>Publish Date: {item.publishDate}</Typography>
+                      <Link
+                        href={item.comicVineSiteDetailUrl}
+                        target="_blank"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {truncate(item.comicVineSiteDetailUrl)}
+                      </Link>
+                    </div>
+                    <div className="resultsCoverImageContainer">
+                      {item.coverImage && (
+                        <img
+                          src={`data:image/jpeg;base64,${item.coverImage}`}
+                          width="100px"
+                        />
+                      )}
+                      {!item.coverImage && (
+                        <Typography>No Cover Image</Typography>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
 
               <Dialog
                 open={isAlertSelectOpen}

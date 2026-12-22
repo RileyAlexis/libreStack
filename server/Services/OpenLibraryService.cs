@@ -565,7 +565,6 @@ public class OpenLibraryService : IOpenLibraryService
                 var coverResponse = await client.GetAsync(coverUrl);
                 if (coverResponse.IsSuccessStatusCode)
                 {
-                    _logger.LogCritical(response.Content.ToString());
                     coverImage = await coverResponse.Content.ReadAsByteArrayAsync();
 
                 }

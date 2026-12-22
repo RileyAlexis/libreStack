@@ -13,4 +13,5 @@ export interface ComicVineSearchType {
   comicVineApiVolumeUrl?: string;
   comicVineSiteVolumeUrl?: string;
   comicVineCoverThumbUrl?: string;
+  coverImage?: string;
 }

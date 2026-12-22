@@ -253,9 +253,18 @@ public class ComicVineService(
             var seriesName = volume?["name"]?.GetValue<string>();
             var issueNumberString = line?["issue_number"]?.GetValue<string>();
             var volumeApiUrl = volume?["api_detail_url"]?.GetValue<string>();
-            var coverImageUrl = line?["image"]?["thumb_url"]?.GetValue<string>();
             var volumeSiteUrl = volume?["site_detail_url"]?.GetValue<string>();
             var volumeId = volume?["id"]?.GetValue<int>();
+            var images = line?["image"];
+            var coverImageUrl = images?["small_url"]?.GetValue<string>();
+            byte[]? coverImage = null;
+
+            if (coverImageUrl is not null)
+            {
+                var coverResponse = await client.GetAsync(coverImageUrl);
+                coverImage = await coverResponse.Content.ReadAsByteArrayAsync();
+
+            }
 
             list.Add(new ComicVineSearchModel
             {
@@ -266,6 +275,7 @@ public class ComicVineService(
                 SeriesName = seriesName,
                 SeriesOrder = issueNumberString,
                 PublishDate = coverDate,
+                CoverImage = coverImage,
                 ComicVineId = comicVineId,
                 ComicVineVolumeId = volumeId,
                 ComicVineSiteDetailUrl = siteDetailUrl,
