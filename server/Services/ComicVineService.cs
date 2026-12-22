@@ -261,6 +261,7 @@ public class ComicVineService(
 
             if (coverImageUrl is not null)
             {
+                await RateLimit("coverImage");
                 var coverResponse = await client.GetAsync(coverImageUrl);
                 coverImage = await coverResponse.Content.ReadAsByteArrayAsync();
 
