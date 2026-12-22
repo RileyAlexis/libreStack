@@ -25,3 +25,37 @@
 #searchTermBox {
   max-width: 35%;
 }
+
+.resultsCard {
+  display: flex;
+  flex-direction: column;
+  margin: 1em;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.resultsData {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  margin: 1em;
+}
+
+.resultsDataTitle {
+  grid-column: 1 / span 4;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  max-width: 35%;
+}
+
+.resultsDataContainer {
+  grid-column: 5 / span 4;
+  display: flex;
+  flex-direction: column;
+}
+
+.resultsCoverImageContainer {
+  grid-column: 10 / span 2;
+  border: 1px solid (var(--border));
+}

@@ -553,7 +553,23 @@ public class OpenLibraryService : IOpenLibraryService
                     : desc.TryGetProperty("value", out var val) ? val.GetString() : null
                 : null;
 
-            var coverId = item.TryGetProperty("cover_i", out var coverid) ? coverid.GetInt32().ToString() : null;
+            byte[]? coverImage = null;
+
+            var coverId = item.TryGetProperty("cover_i", out var ci) ? ci.GetInt32().ToString() : null;
+
+            if (coverId is not null)
+            {
+                string searchBy;
+                searchBy = "id";
+                var coverUrl = $"https://covers.openlibrary.org/b/{searchBy}/{coverId}-M.jpg?default=false";
+                var coverResponse = await client.GetAsync(coverUrl);
+                if (coverResponse.IsSuccessStatusCode)
+                {
+                    _logger.LogCritical(response.Content.ToString());
+                    coverImage = await coverResponse.Content.ReadAsByteArrayAsync();
+
+                }
+            }
 
             var workKey = item.TryGetProperty("key", out var k) ? k.GetString()?.Replace("/works/", "") : null;
 
@@ -568,6 +584,9 @@ public class OpenLibraryService : IOpenLibraryService
                 SeriesOrder = int.TryParse(seriesOrder, out var so) ? so : 0,
                 Language = language,
                 CoverId = coverId,
+                CoverImage = coverImage ?? null,
+                Description = description,
+
                 OpenLibraryWorkId = workKey
             });
 

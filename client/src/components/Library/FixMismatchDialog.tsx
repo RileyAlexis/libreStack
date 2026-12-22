@@ -14,11 +14,6 @@ import { closeLibreDialogs } from "@/redux/reducers/LibreDialogReducer";
 import {
   DialogContent,
   DialogTitle,
-  Table,
-  TableHead,
-  TableRow,
-  TableBody,
-  TableCell,
   Dialog,
   DialogActions,
   Alert,
@@ -57,11 +52,6 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
     null,
   );
 
-  const truncate = (text: string | null | undefined, maxLength = 40) => {
-    if (!text) return "";
-    return text.length > maxLength ? text.slice(0, maxLength) + "…" : text;
-  };
-
   useEffect(() => {
     const handleSearch = () => {
       setIsLoading(true);
@@ -69,6 +59,7 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
       api
         .get(`metadata/searchOpenLibrary?bookId=${book!.id}`)
         .then((response) => {
+          console.log(response);
           setSearchResults(response.data.value);
         })
         .catch((error) => {
@@ -129,6 +120,11 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
       dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
       dispatch(setIsSyncing(false));
     }
+  };
+
+  const handleStartSelection = (item: BookSearchType) => {
+    setSelectedResult(item);
+    setIsAlertSelectOpen(true);
   };
 
   return (
@@ -207,44 +203,41 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
 
           {!isLoading && (
             <>
-              <Table>
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Title</TableCell>
-                    <TableCell>Author</TableCell>
-                    <TableCell>Publisher</TableCell>
-                    <TableCell>Publish Date</TableCell>
-                    <TableCell>Series Title</TableCell>
-                    <TableCell>Series Position</TableCell>
-                    <TableCell>Language</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {searchResults?.map((item, index) => (
-                    <TableRow
-                      key={index}
-                      hover
-                      sx={{ cursor: "pointer" }}
-                      onClick={() => {
-                        setSelectedResult(item);
-                        setIsAlertSelectOpen(true);
-                      }}
-                    >
-                      <TableCell title={item.title ?? ""}>
-                        {truncate(item.title)}
-                      </TableCell>
-                      <TableCell className="truncate-cell">
-                        {item.author}
-                      </TableCell>
-                      <TableCell>{item.publisher}</TableCell>
-                      <TableCell>{item.publishDate}</TableCell>
-                      <TableCell>{item.seriesName}</TableCell>
-                      <TableCell>{item.seriesOrder}</TableCell>
-                      <TableCell>{item.language}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              {searchResults?.map((item, index) => (
+                <div
+                  key={index}
+                  className="resultsCard"
+                  onClick={() => handleStartSelection(item)}
+                >
+                  <div className="resultsData">
+                    <div className="resultsDataTitle">
+                      <Typography sx={{ fontWeight: "bold" }}>
+                        {item.title}
+                      </Typography>
+                    </div>
+                    <div className="resultsDataContainer">
+                      <Typography>Author: {item.author}</Typography>
+                      <Typography>Publish Date: {item.publishDate}</Typography>
+                      <Typography>Series: {item.seriesName}</Typography>
+                      <Typography>Series Order: {item.seriesOrder}</Typography>
+                      <Typography>
+                        ISBN: {item.isbn === null ? "N/A" : item.isbn}
+                      </Typography>
+                    </div>
+                    <div className="resultsCoverImageContainer">
+                      {item.coverImage && (
+                        <img
+                          src={`data:image/jpeg;base64,${item.coverImage}`}
+                          width="100px"
+                        />
+                      )}
+                      {!item.coverImage && (
+                        <Typography>No Cover Image</Typography>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
 
               <Dialog
                 open={isAlertSelectOpen}

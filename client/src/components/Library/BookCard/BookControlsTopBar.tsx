@@ -12,7 +12,6 @@ import {
 import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
 import { runSnack } from "@/redux/reducers/SnackReducer";
 import {
-  closeLibreDialogs,
   setIsBookDialogOpen,
   setIsComicVineFixMismatchDialogOpen,
   setIsDescDialogOpen,
@@ -160,13 +159,6 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
 
     dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
     dispatch(setIsSyncing(false));
-  };
-
-  const handleSwitchFromComicVineToOpenLibrary = () => {
-    dispatch(
-      setIsComicVineFixMismatchDialogOpen({ dialog: false, bookId: book.id }),
-    );
-    dispatch(setIsFixMismatchDialogOpen({ dialog: true, bookId: book.id }));
   };
 
   const iconSize = {
