@@ -3,11 +3,16 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch } from "@/redux/store";
 import { api } from "@/utils/api";
 import type { LibreRootState } from "@/types/LibreRootState";
+import type { ComicVineSearchType } from "@/types/ComicVineSearchType";
 
 // Actions
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
-import { closeLibreDialogs } from "@/redux/reducers/LibreDialogReducer";
+import {
+  closeLibreDialogs,
+  setIsComicVineFixMismatchDialogOpen,
+  setIsFixMismatchDialogOpen,
+} from "@/redux/reducers/LibreDialogReducer";
 
 // UI
 import {
@@ -33,7 +38,7 @@ import {
 import { CircleXIcon } from "lucide-react";
 
 import "./FixMisMatchDialog.css";
-import type { ComicVineSearchType } from "@/types/ComicVineSearchType";
+import "./FixMismatchComicVineDialog.css";
 
 interface FixMisMatchComicVineDialogProps {
   bookId: number;
@@ -132,6 +137,13 @@ export const FixMisMatchComicVineDialog: React.FC<
     }
   };
 
+  const handleSwitchFromComicVineToOpenLibrary = () => {
+    dispatch(
+      setIsComicVineFixMismatchDialogOpen({ dialog: false, bookId: bookId }),
+    );
+    dispatch(setIsFixMismatchDialogOpen({ dialog: true, bookId: bookId }));
+  };
+
   return (
     <>
       <DialogTitle
@@ -139,21 +151,26 @@ export const FixMisMatchComicVineDialog: React.FC<
           maxWidth: "90vw",
         }}
       >
-        Fix Mismatch
-        <Typography variant="body2" color="text.secondary">
-          {book!.title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {book!.author}
-        </Typography>
-        {error && (
-          <Box sx={{ mt: 2 }}>
-            <Alert severity="error">
-              <AlertTitle>Error</AlertTitle>
-              {error}
-            </Alert>
-          </Box>
-        )}
+        <div className="comicVineTitleContainer">
+          Fix Mismatch
+          <Typography variant="body2" color="text.secondary">
+            {book!.title}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {book!.author}
+          </Typography>
+          <Button onClick={handleSwitchFromComicVineToOpenLibrary}>
+            Switch to Open Library
+          </Button>
+          {error && (
+            <Box sx={{ mt: 2 }}>
+              <Alert severity="error">
+                <AlertTitle>Error</AlertTitle>
+                {error}
+              </Alert>
+            </Box>
+          )}
+        </div>
       </DialogTitle>
       <IconButton
         aria-label="Close"

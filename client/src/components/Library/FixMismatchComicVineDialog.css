@@ -1,0 +1,4 @@
+.comicVineTitleContainer {
+  display: flex;
+  flex-direction: column;
+}
