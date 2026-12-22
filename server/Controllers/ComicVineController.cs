@@ -46,4 +46,12 @@ public class ComicVineController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpGet("isComicVineAvailable")]
+    [Authorize]
+    public async Task<IActionResult> IsComicVineAvailable()
+    {
+        var result = await _iComicVineService.IsComicVineAvailable();
+        return Ok(result.Value);
+    }
 }

@@ -9,4 +9,5 @@ public interface IComicVineService
     Task<Result<List<ComicVineSearchModel>>> SearchComicVine(string userId, int bookId, string? queryString);
     Task<Result> FetchCover(string userId, int bookId);
     Task<Result> GetIssueData(string userId, int bookId);
+    Task<Result<Boolean>> IsComicVineAvailable();
 }

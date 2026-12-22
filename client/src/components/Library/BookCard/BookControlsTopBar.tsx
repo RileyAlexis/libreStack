@@ -71,6 +71,9 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
   const localSettings = useSelector(
     (state: LibreRootState) => state.localSettings,
   );
+  const isComicVineAvailable = useSelector(
+    (state: LibreRootState) => state.readerUiDrawers.isComicVineAvailable,
+  );
   const authStatus = useSelector(
     (state: LibreRootState) => state.auth.authStatus,
   );
@@ -291,7 +294,7 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
             >
               Reset Reading Progress
             </MenuItem>
-            {!book.isShared && (
+            {authStatus === "authenticated" && (
               <MenuItem
                 onClick={() => {
                   if (book.format === "Epub") {
@@ -301,9 +304,16 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
                         bookId: book.id,
                       }),
                     );
-                  } else {
+                  } else if (isComicVineAvailable) {
                     dispatch(
                       setIsComicVineFixMismatchDialogOpen({
+                        dialog: true,
+                        bookId: book.id,
+                      }),
+                    );
+                  } else {
+                    dispatch(
+                      setIsFixMismatchDialogOpen({
                         dialog: true,
                         bookId: book.id,
                       }),

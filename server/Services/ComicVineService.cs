@@ -278,4 +278,12 @@ public class ComicVineService(
 
         return Result<List<ComicVineSearchModel>>.Success(list);
     }
+
+    public async Task<Result<bool>> IsComicVineAvailable()
+    {
+        var comicvineApiKey = configuration["COMIC_VINE_KEY"];
+        if (string.IsNullOrEmpty(comicvineApiKey)) return Result<Boolean>.Success(false);
+        else
+            return Result<Boolean>.Success(true);
+    }
 }

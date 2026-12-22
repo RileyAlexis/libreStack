@@ -190,8 +190,6 @@ export const BookCard: React.FC<BookCardProps> = ({
     }
   };
 
-  // console.log(bottomControlsPosition);
-  // console.log(fontScale);
   return (
     <div
       className={`bookCardContainer ${isSelected ? "selected" : ""} ${book.isShared ? "shared" : ""}`}

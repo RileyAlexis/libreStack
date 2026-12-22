@@ -1,12 +1,26 @@
 import type { ReaderUiDrawersType } from "@/types/ReaderUIDrawers";
+import { api } from "@/utils/api";
 
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 const initialState: ReaderUiDrawersType = {
   isTocOpen: false,
   isBookmarksOpen: false,
   isReaderLayoutOpen: false,
+  isComicVineAvailable: false,
 };
+
+export const checkComicVineAvailbility = createAsyncThunk(
+  "readerUiDrawer/checkComicVine",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get("ComicVine/isComicVineAvailable");
+      return response.data;
+    } catch (error) {
+      return rejectWithValue((error as Error).message);
+    }
+  },
+);
 
 const ReaderUiDrawers = createSlice({
   name: "readerUiDrawers",
@@ -30,6 +44,11 @@ const ReaderUiDrawers = createSlice({
     closeReaderLayoutDrawer(state) {
       state.isReaderLayoutOpen = false;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(checkComicVineAvailbility.fulfilled, (state, action) => {
+      state.isComicVineAvailable = action.payload;
+    });
   },
 });
 

@@ -30,6 +30,7 @@ import { CollectionCard } from "./CollectionCard/CollectionCard";
 import { CircularProgress } from "@mui/material";
 
 import "./Library.css";
+import { checkComicVineAvailbility } from "@/redux/reducers/ReaderUiDrawers";
 
 export const Library: React.FC = () => {
   const location = useLocation();
@@ -73,6 +74,7 @@ export const Library: React.FC = () => {
     if (saved && scrollRef.current) {
       scrollRef.current.scrollTop = parseInt(saved, 10);
     }
+    dispatch(checkComicVineAvailbility());
   }, []);
 
   useEffect(() => {
