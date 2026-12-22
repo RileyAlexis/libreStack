@@ -61,3 +61,24 @@
   grid-column: 10 / span 2;
   border: 1px solid (var(--border));
 }
+
+/* iPad */
+@media only screen and (min-width: 552px) and (orientation: portrait) {
+}
+
+/* iPhone */
+@media only screen and (max-width: 551px) and (orientation: portrait) {
+  .resultsData {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+  }
+  .resultsDataTitle {
+    max-width: 100%;
+  }
+  .resultsDataContainer {
+    width: 100%;
+  }
+}
