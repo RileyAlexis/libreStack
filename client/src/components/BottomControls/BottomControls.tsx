@@ -95,11 +95,6 @@ export const BottomControls: React.FC = () => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null);
 
-  // ! Debug
-  useEffect(() => {
-    console.log("is Library Screen", isLibraryScreen);
-  }, [isLibraryScreen]);
-
   useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault();

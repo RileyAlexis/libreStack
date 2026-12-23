@@ -185,13 +185,6 @@ function App() {
     }
   }, [authStatus]);
 
-  // ! Debug
-  // useEffect(() => {
-  //   console.log("Sync Data*******************");
-  //   console.log(syncData);
-  // }, [syncData]);
-  // ! Debug
-
   useEffect(() => {
     if (authStatus === "authenticated" || authStatus === "offline")
       dispatch(hydrateDownloads());
