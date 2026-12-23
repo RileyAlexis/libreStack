@@ -52,13 +52,36 @@ export const CollectionBooks: React.FC = () => {
     ),
   );
 
+  const showOnlyDownloaded = useSelector(
+    (state: LibreRootState) =>
+      state.appSettings.libraryLayout.showOnlyDownloaded,
+  );
+  const showCompleted = useSelector(
+    (state: LibreRootState) => state.appSettings.libraryLayout.showCompleted,
+  );
+  const downloadsByBookId = useSelector(
+    (state: LibreRootState) => state.downloads.byBookId,
+  );
+
   const sortedCollectionBooks = useMemo(() => {
-    return selectCollectionOrder(collectionBooks, sortBy);
-  }, [collectionBooks, sortBy]);
+    const visible = collectionBooks.filter(
+      (book) =>
+        (!showOnlyDownloaded ||
+          downloadsByBookId[String(book.id)]?.status === "downloaded") &&
+        (showCompleted || !book.readingProgress?.isComplete),
+    );
+    return selectCollectionOrder(visible, sortBy);
+  }, [
+    collectionBooks,
+    sortBy,
+    showOnlyDownloaded,
+    showCompleted,
+    downloadsByBookId,
+  ]);
 
   return (
     <div className="libraryContainer">
-      <LibraryHeaderControls collectionBooks={collectionBooks} />
+      <LibraryHeaderControls collectionBooks={sortedCollectionBooks} />
       <div
         className="booksContainer"
         style={{

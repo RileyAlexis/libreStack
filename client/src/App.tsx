@@ -272,6 +272,7 @@ function App() {
             <div className="pageContent">
               <HeaderBanner />
               <SeriesBooks />
+              <BottomControls />
             </div>
           }
         />
@@ -281,6 +282,7 @@ function App() {
             <div className="pageContent">
               <HeaderBanner />
               <CollectionBooks />
+              <BottomControls />
             </div>
           }
         />

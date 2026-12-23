@@ -51,15 +51,37 @@ export const SeriesBooks: React.FC = () => {
     state.library.books.filter((b) => b.seriesId === Number(seriesId)),
   );
 
+  const showOnlyDownloaded = useSelector(
+    (state: LibreRootState) =>
+      state.appSettings.libraryLayout.showOnlyDownloaded,
+  );
+  const showCompleted = useSelector(
+    (state: LibreRootState) => state.appSettings.libraryLayout.showCompleted,
+  );
+  const downloadsByBookId = useSelector(
+    (state: LibreRootState) => state.downloads.byBookId,
+  );
+
   const sortedSeriesBooks = useMemo(() => {
-    const copy = [...seriesBooks];
+    const copy = seriesBooks.filter(
+      (book) =>
+        (!showOnlyDownloaded ||
+          downloadsByBookId[String(book.id)]?.status === "downloaded") &&
+        (showCompleted || !book.readingProgress?.isComplete),
+    );
     sortSeriesBooks(copy, sortBy);
     return copy;
-  }, [seriesBooks, sortBy]);
+  }, [
+    seriesBooks,
+    sortBy,
+    showOnlyDownloaded,
+    showCompleted,
+    downloadsByBookId,
+  ]);
 
   return (
     <div className="libraryContainer">
-      <LibraryHeaderControls seriesBooks={seriesBooks} />
+      <LibraryHeaderControls seriesBooks={sortedSeriesBooks} />
       <div
         className="booksContainer"
         style={{

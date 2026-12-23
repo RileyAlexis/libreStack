@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { useNavigate } from "react-router";
+import { useNavigate, useMatch } from "react-router";
 import { api } from "@/utils/api";
 import type { LibreRootState } from "@/types/LibreRootState";
 import type { AppDispatch } from "@/redux/store";
@@ -54,6 +54,7 @@ import {
   SearchIcon,
   SquareLibrary,
   UploadIcon,
+  StepBackIcon,
 } from "lucide-react";
 
 // Components
@@ -83,6 +84,9 @@ export const BottomControls: React.FC = () => {
   const hasSearchTerm = useSelector(
     (state: LibreRootState) => state.selections.librarySearchTerm.length > 0,
   );
+
+  const libraryMatch = useMatch("/library");
+  const isLibraryScreen = Boolean(libraryMatch);
   const [isSearching, setIsSearching] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
@@ -90,6 +94,11 @@ export const BottomControls: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [activeMenu, setActiveMenu] = useState<ActiveMenu>(null);
+
+  // ! Debug
+  useEffect(() => {
+    console.log("is Library Screen", isLibraryScreen);
+  }, [isLibraryScreen]);
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event: Event) => {
@@ -356,16 +365,29 @@ export const BottomControls: React.FC = () => {
       />
 
       <Box className="bottomMenuBar" sx={{ display: "flex" }}>
-        <Button
-          sx={menubarButtonSx}
-          startIcon={<LandmarkIcon />}
-          onClick={(e) => {
-            navigate("/library");
-            openMenu("library", e);
-          }}
-        >
-          <Typography variant="caption">Library</Typography>
-        </Button>
+        {isLibraryScreen && (
+          <Button
+            sx={menubarButtonSx}
+            startIcon={<LandmarkIcon />}
+            onClick={(e) => {
+              openMenu("library", e);
+              navigate("/library");
+            }}
+          >
+            <Typography variant="caption">Library</Typography>
+          </Button>
+        )}
+        {!isLibraryScreen && (
+          <Button
+            sx={menubarButtonSx}
+            startIcon={<StepBackIcon />}
+            onClick={() => {
+              navigate("/library");
+            }}
+          >
+            <Typography variant="caption">Back</Typography>
+          </Button>
+        )}
         <Button
           sx={menubarButtonSx}
           startIcon={<LibraryBig />}
