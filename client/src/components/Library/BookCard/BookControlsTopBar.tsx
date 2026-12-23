@@ -397,7 +397,7 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
           open={isRemoveFromSeriesDialogOpen}
           onClose={() => setIsRemoveFromSeriesDialogOpen(false)}
         >
-          <DialogTitle>Reset Reading Progress?</DialogTitle>
+          <DialogTitle>Remove From Series?</DialogTitle>
           <DialogContent>
             <Typography>
               This will remove {book.title} from its assigned series. Are you
