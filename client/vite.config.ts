@@ -21,7 +21,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["libreStack.svg", "apple-touch-icon.png"],
       workbox: {
-        globPatterns: ["**/*.{js,css,html,woff2}"],
+        globPatterns: ["**/*.{js,css,html,woff2,svg}"],
         navigateFallback: "index.html",
         navigateFallbackDenylist: [/^\/swagger/, /^\/api/],
         cleanupOutdatedCaches: true,
