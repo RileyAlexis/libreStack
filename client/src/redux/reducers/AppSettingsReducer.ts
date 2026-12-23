@@ -12,6 +12,7 @@ import type {
   SpreadType,
 } from "../../types/AppSettings";
 import { api } from "@/utils/api";
+import { fetchLibraryData } from "./LibraryReducer";
 
 const initialState: AppSettings = {
   showLibraryAsHome: true,
@@ -117,6 +118,15 @@ const AppSettingsSlice = createSlice({
       })
       .addCase(saveUserSettings.rejected, (state) => {
         state.isSyncing = false;
+      })
+      .addCase(fetchLibraryData.pending, (state) => {
+        state.isLibraryLoading = true;
+      })
+      .addCase(fetchLibraryData.fulfilled, (state) => {
+        state.isLibraryLoading = false;
+      })
+      .addCase(fetchLibraryData.rejected, (state) => {
+        state.isLibraryLoading = false;
       });
   },
 });

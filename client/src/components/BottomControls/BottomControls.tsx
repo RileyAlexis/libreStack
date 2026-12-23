@@ -15,7 +15,6 @@ import {
 
 // Actions
 import {
-  setIsLibraryLoading,
   setIsSyncing,
   setLastSelectedLibrary,
   setLayout,
@@ -137,10 +136,8 @@ export const BottomControls: React.FC = () => {
   };
 
   const handleSelectLibrary = (libraryId: number) => {
-    dispatch(setIsLibraryLoading(true));
-    dispatch(setLastSelectedLibrary(libraryId));
-    dispatch(setIsLibraryLoading(false));
     closeMenu();
+    dispatch(setLastSelectedLibrary(libraryId));
   };
 
   const handleScanLibrary = () => {

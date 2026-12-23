@@ -18,7 +18,6 @@ import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import { fetchLibraryList } from "@/redux/reducers/LibraryListReducer";
 import { selectFilteredLibraryState } from "@/redux/Selectors/LibrarySelector";
 import { BookCard } from "./BookCard/BookCard";
-import { setIsLibraryLoading } from "@/redux/reducers/AppSettingsReducer";
 
 // Components
 import { BottomControls } from "../BottomControls/BottomControls";
@@ -78,11 +77,9 @@ export const Library: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    dispatch(setIsLibraryLoading(true));
     dispatch(fetchLibraryList())
       .unwrap()
-      .catch((err) => console.error(err))
-      .finally(() => dispatch(setIsLibraryLoading(false)));
+      .catch((err) => console.error(err));
   }, [location.pathname]);
 
   useEffect(() => {
@@ -126,46 +123,47 @@ export const Library: React.FC = () => {
           <CircularProgress size={48} sx={{ mr: 1, zIndex: 50 }} />
         </div>
       )}
-
-      <div
-        className="booksContainer"
-        ref={scrollRef}
-        onScroll={handleScroll}
-        style={{
-          columnGap: `${columnGap}em`,
-          rowGap: `${rowGap}em`,
-        }}
-      >
-        {libraryEntries.length === 0 && (
-          <div className="libraryNoBooksContainer">
-            {appSettings.libraryLayout.showOnlyDownloaded && (
-              <Typography variant="h5">No Downloaded Books</Typography>
-            )}
-            {!appSettings.libraryLayout.showOnlyDownloaded && (
-              <Typography variant="h5">No Books to Display</Typography>
-            )}
-          </div>
-        )}
-        {libraryEntries.length > 0 &&
-          libraryEntries.map((item) =>
-            item.entryKind === "collection" ? (
-              <CollectionCard
-                key={`collection-${item.collectionId}`}
-                collection={item}
-              />
-            ) : item.entryKind === "series" ? (
-              <SeriesCard key={`series-${item.seriesId}`} series={item} />
-            ) : (
-              <BookCard
-                key={item.book!.id}
-                book={item.book!}
-                bottomControlsPosition={bottomControlsPosition}
-                fontScale={fontScale}
-                iconSize={iconSize}
-              />
-            ),
+      {!appSettings.isLibraryLoading && (
+        <div
+          className="booksContainer"
+          ref={scrollRef}
+          onScroll={handleScroll}
+          style={{
+            columnGap: `${columnGap}em`,
+            rowGap: `${rowGap}em`,
+          }}
+        >
+          {libraryEntries.length === 0 && (
+            <div className="libraryNoBooksContainer">
+              {appSettings.libraryLayout.showOnlyDownloaded && (
+                <Typography variant="h5">No Downloaded Books</Typography>
+              )}
+              {!appSettings.libraryLayout.showOnlyDownloaded && (
+                <Typography variant="h5">No Books to Display</Typography>
+              )}
+            </div>
           )}
-      </div>
+          {libraryEntries.length > 0 &&
+            libraryEntries.map((item) =>
+              item.entryKind === "collection" ? (
+                <CollectionCard
+                  key={`collection-${item.collectionId}`}
+                  collection={item}
+                />
+              ) : item.entryKind === "series" ? (
+                <SeriesCard key={`series-${item.seriesId}`} series={item} />
+              ) : (
+                <BookCard
+                  key={item.book!.id}
+                  book={item.book!}
+                  bottomControlsPosition={bottomControlsPosition}
+                  fontScale={fontScale}
+                  iconSize={iconSize}
+                />
+              ),
+            )}
+        </div>
+      )}
       <BottomControls />
     </div>
   );
