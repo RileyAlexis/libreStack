@@ -11,6 +11,7 @@ public class Collections
     public string CollectionTitle { get; set; } = null!;
     public byte[]? CollectionCover { get; set; } = null;
 
+
     [JsonIgnore]
     public ICollection<Book> Books { get; set; } = new List<Book>();
 

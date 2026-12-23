@@ -162,6 +162,12 @@ export const FixMisMatchComicVineDialog: React.FC<
           <Button onClick={handleSwitchFromComicVineToOpenLibrary}>
             Switch to Open Library
           </Button>
+          {book?.coverImage && (
+            <img
+              src={`data:image/jpeg;base64,${book.coverImage}`}
+              width="100px"
+            />
+          )}
           {error && (
             <Box sx={{ mt: 2 }}>
               <Alert severity="error">
