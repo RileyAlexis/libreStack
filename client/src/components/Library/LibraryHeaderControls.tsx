@@ -543,21 +543,28 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             </div>
           </div>
         )}
-        {appSettings.libraryLayout.showOnlyDownloaded &&
-          !isSeriesView &&
-          selections.selectedBooks.length === 0 && (
-            <div className="headerInfoContainer">
-              <Typography variant="h6">Downloaded Books</Typography>
-            </div>
-          )}
         {(isSeriesView || isCollectionView) &&
           selections.selectedBooks.length === 0 && (
             <div className="headerInfoContainer">
               <Typography variant="h6" noWrap>
                 {viewTitle}
+                {appSettings.libraryLayout.showOnlyDownloaded && (
+                  <span> - Downloaded Books</span>
+                )}
               </Typography>
             </div>
           )}
+        {!isSeriesView &&
+          !isCollectionView &&
+          appSettings.libraryLayout.showOnlyDownloaded &&
+          selections.selectedBooks.length === 0 && (
+            <div className="headerInfoContainer">
+              <Typography variant="h6" noWrap>
+                <span>Downloaded Books</span>
+              </Typography>
+            </div>
+          )}
+
         <div className="sortingContainer">
           {!isTouchDevice && (
             <div className="sortingBox">
