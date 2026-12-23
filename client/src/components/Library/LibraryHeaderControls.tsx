@@ -59,6 +59,11 @@ import { AssignToSeriesDialog } from "./AssignToSeriesDialog";
 import { AddToCollectionDialog } from "./AddToCollectionDialog";
 
 import "./LibraryHeaderControls.css";
+import {
+  deleteDownload,
+  selectBookDownloadedSize,
+} from "@/redux/reducers/DownloadReducer";
+import { formatBytes } from "./BookCard/formatBytes";
 
 interface LibraryHeaderControlsProps {
   libraryEntries?: LibraryListEntry[];
@@ -81,12 +86,20 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
   const [isAddToCollectionOpen, setIsAddToCollectionOpen] = useState(false);
   const [isRemoveFromCollectionOpen, setIsRemoveFromCollectionOpen] =
     useState(false);
+  const [isRemoveDownloadsDialogOpen, setIsRemoveDownloadsDialogOpen] =
+    useState(false);
   const [viewTitle, setViewTitle] = useState("");
   const [isConversionOpen, setIsConversionOpen] = useState(false);
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const selections = useSelector((state: LibreRootState) => state.selections);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null);
+  const totalSelectedDownloadSize = useSelector((state: LibreRootState) =>
+    selections.selectedBooks.reduce(
+      (total, bookId) => total + selectBookDownloadedSize(bookId)(state),
+      0,
+    ),
+  );
   const sortMenuOpen = Boolean(sortAnchorEl);
   const menuOpen = Boolean(anchorEl);
   const isTouchDevice = /iPad|iPhone|iPod|Android/.test(navigator.userAgent);
@@ -258,6 +271,14 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
     }
     dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
     dispatch(setIsSyncing(false));
+  };
+
+  const handleRemoveDownloads = () => {
+    setIsRemoveDownloadsDialogOpen(false);
+    selections.selectedBooks.forEach((item) => {
+      dispatch(deleteDownload(String(item)));
+    });
+    dispatch(clearSelectedBooks());
   };
 
   // ! Searching Comic Vine is unreliable
@@ -472,15 +493,6 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                       "Query Wikidata"
                     )}
                   </MenuItem>
-                  {/* <MenuItem onClick={handleQueryComicVine}>
-                    {isSyncing ? (
-                      <>
-                        <CircularProgress size={14} sx={{ mr: 1 }} />
-                      </>
-                    ) : (
-                      "Query Comic Vine"
-                    )}
-                  </MenuItem> */}
                   <MenuItem onClick={() => setIsConversionOpen(true)}>
                     {isSyncing ? (
                       <>
@@ -490,6 +502,16 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
                       "Convert to Cbz"
                     )}
                   </MenuItem>
+                  {appSettings.libraryLayout.showOnlyDownloaded && (
+                    <MenuItem
+                      onClick={() => {
+                        setIsRemoveDownloadsDialogOpen(true);
+                        handleClose();
+                      }}
+                    >
+                      Remove Download - {formatBytes(totalSelectedDownloadSize)}
+                    </MenuItem>
+                  )}
                 </Menu>
               </div>
 
@@ -676,6 +698,38 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
             variant="contained"
             color="error"
             onClick={handleConvertToCbz}
+          >
+            Confirm
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={isRemoveDownloadsDialogOpen}
+        onClose={() => setIsRemoveDownloadsDialogOpen(false)}
+      >
+        <DialogTitle>
+          Remove {selections.selectedBooks.length} books from downloaded local
+          storage?
+        </DialogTitle>
+        <DialogContent>
+          <Typography>
+            These books will no longer be available in offline mode.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button
+            variant="outlined"
+            onClick={() => {
+              setIsRemoveDownloadsDialogOpen(false);
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleRemoveDownloads}
           >
             Confirm
           </Button>
