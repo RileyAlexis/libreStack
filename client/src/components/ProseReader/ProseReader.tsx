@@ -257,8 +257,42 @@ export const ProseReader: React.FC = () => {
         });
       });
 
+      // Zoom state and finger position as of the previous pinch event
+      let pinchAnchor = { scale: 1, x: 0, y: 0, centerX: 0, centerY: 0 };
+
       // Tap and Gesture controls for page turns
       reader.gestures.gestures$.subscribe((event) => {
+        if (event.type === "pinch") {
+          const { type, center } = event.gestureEvent;
+          const rect = renderAreaRef.current!.getBoundingClientRect();
+          const centerX = center.x - rect.left;
+          const centerY = center.y - rect.top;
+          const { isZooming, currentScale } = reader!.zoom.state;
+
+          if (type === "pinchMove" && isZooming) {
+            const ratio = currentScale / pinchAnchor.scale;
+            reader!.zoom.move(
+              {
+                x: centerX - (pinchAnchor.centerX - pinchAnchor.x) * ratio,
+                y: centerY - (pinchAnchor.centerY - pinchAnchor.y) * ratio,
+              },
+              { constrain: "within-viewport" },
+            );
+          }
+
+          const { x, y } = isZooming
+            ? reader!.zoom.state.currentPosition
+            : { x: 0, y: 0 };
+          pinchAnchor = {
+            scale: isZooming ? currentScale : 1,
+            x,
+            y,
+            centerX,
+            centerY,
+          };
+          return;
+        }
+
         const width = renderAreaRef.current!.getBoundingClientRect().width;
         const tapX = event.gestureEvent.center.x;
         const ratio = tapX / width;
@@ -462,10 +496,7 @@ export const ProseReader: React.FC = () => {
   // End Page calculation useEffects
 
   return (
-    <div
-      className={`readerOuterWrapper readerTheme-${appSettings.readingTheme}`}
-      ref={readerRootRef}
-    >
+    <div className="readerOuterWrapper" ref={readerRootRef}>
       {loadError && (
         <div
           style={{
@@ -492,6 +523,7 @@ export const ProseReader: React.FC = () => {
         style={{
           width: "100%",
           height: "100%",
+          background: themeRef.current.background,
         }}
       />
 
