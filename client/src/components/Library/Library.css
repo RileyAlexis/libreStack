@@ -29,3 +29,10 @@
   padding-bottom: 12em;
   padding-top: 3.5em;
 }
+
+.libraryNoBooksContainer {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

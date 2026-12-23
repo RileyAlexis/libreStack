@@ -27,7 +27,7 @@ import { SeriesCard } from "./SeriesCard/SeriesCard";
 import { CollectionCard } from "./CollectionCard/CollectionCard";
 
 // UI
-import { CircularProgress } from "@mui/material";
+import { CircularProgress, Typography } from "@mui/material";
 
 import "./Library.css";
 import { checkComicVineAvailbility } from "@/redux/reducers/ReaderUiDrawers";
@@ -123,7 +123,7 @@ export const Library: React.FC = () => {
       <LibraryHeaderControls libraryEntries={libraryEntries} />
       {appSettings.isLibraryLoading && (
         <div className="libraryLoader">
-          <CircularProgress size={48} sx={{ mr: 1 }} />
+          <CircularProgress size={48} sx={{ mr: 1, zIndex: 50 }} />
         </div>
       )}
 
@@ -136,24 +136,35 @@ export const Library: React.FC = () => {
           rowGap: `${rowGap}em`,
         }}
       >
-        {libraryEntries.map((item) =>
-          item.entryKind === "collection" ? (
-            <CollectionCard
-              key={`collection-${item.collectionId}`}
-              collection={item}
-            />
-          ) : item.entryKind === "series" ? (
-            <SeriesCard key={`series-${item.seriesId}`} series={item} />
-          ) : (
-            <BookCard
-              key={item.book!.id}
-              book={item.book!}
-              bottomControlsPosition={bottomControlsPosition}
-              fontScale={fontScale}
-              iconSize={iconSize}
-            />
-          ),
+        {libraryEntries.length === 0 && (
+          <div className="libraryNoBooksContainer">
+            {appSettings.libraryLayout.showOnlyDownloaded && (
+              <Typography variant="h5">No Downloaded Books</Typography>
+            )}
+            {!appSettings.libraryLayout.showOnlyDownloaded && (
+              <Typography variant="h5">No Books to Display</Typography>
+            )}
+          </div>
         )}
+        {libraryEntries.length > 0 &&
+          libraryEntries.map((item) =>
+            item.entryKind === "collection" ? (
+              <CollectionCard
+                key={`collection-${item.collectionId}`}
+                collection={item}
+              />
+            ) : item.entryKind === "series" ? (
+              <SeriesCard key={`series-${item.seriesId}`} series={item} />
+            ) : (
+              <BookCard
+                key={item.book!.id}
+                book={item.book!}
+                bottomControlsPosition={bottomControlsPosition}
+                fontScale={fontScale}
+                iconSize={iconSize}
+              />
+            ),
+          )}
       </div>
       <BottomControls />
     </div>
