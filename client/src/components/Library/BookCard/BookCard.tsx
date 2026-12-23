@@ -64,7 +64,6 @@ export const BookCard: React.FC<BookCardProps> = ({
     (state: LibreRootState) => state.auth.authStatus,
   );
   const [isHovering, setIsHovering] = useState(false);
-
   const thickness = getBookThickness(book.characterCount, book.format);
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

@@ -80,6 +80,8 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
   const isSelected = selections.selectedBooks.includes(book.id);
   const [isResetProgressDialogOpen, setIsResetProgressDialogOpen] =
     useState(false);
+  const [isRemoveFromSeriesDialogOpen, setIsRemoveFromSeriesDialogOpen] =
+    useState(false);
   const downloadStatus = useSelector(selectDownloadStatus(String(book.id)));
 
   const handleMarkComplete = (bookId: number) => {
@@ -339,7 +341,7 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
             )}
             {book.seriesId !== null && !book.isShared && (
               <MenuItem
-                onClick={handleRemoveSeries}
+                onClick={() => setIsRemoveFromSeriesDialogOpen(true)}
                 disabled={authStatus !== "authenticated"}
               >
                 Remove From Series
@@ -390,6 +392,37 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
           </Dialog>
         </div>
       )}
+      <div onClick={(e) => e.stopPropagation()}>
+        <Dialog
+          open={isRemoveFromSeriesDialogOpen}
+          onClose={() => setIsRemoveFromSeriesDialogOpen(false)}
+        >
+          <DialogTitle>Reset Reading Progress?</DialogTitle>
+          <DialogContent>
+            <Typography>
+              This will remove {book.title} from its assigned series. Are you
+              sure?
+            </Typography>
+          </DialogContent>
+          <DialogActions>
+            <Button
+              variant="outlined"
+              onClick={() => {
+                setIsRemoveFromSeriesDialogOpen(false);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              onClick={handleRemoveSeries}
+            >
+              Confirm
+            </Button>
+          </DialogActions>
+        </Dialog>
+      </div>
     </div>
   );
 };
