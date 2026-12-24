@@ -5,8 +5,10 @@ import {
 } from "@reduxjs/toolkit";
 import type { LibraryType } from "../../types/LibraryType";
 import { api } from "@/utils/api";
-import type { BookmarkType } from "@/types/BookType";
+import type { BookmarkType, BookType } from "@/types/BookType";
 import type { LibreRootState } from "@/types/LibreRootState";
+import type { ComicVineSearchType } from "@/types/ComicVineSearchType";
+import type { BookSearchType } from "@/types/BookSearchType";
 
 export const fetchLibraryData = createAsyncThunk(
   "library/fetchLibraryData",
@@ -130,6 +132,63 @@ export const updateReadingProgress = createAsyncThunk(
   },
 );
 
+type UpdateBookEntryArg =
+  | { comicVineBook: ComicVineSearchType; bookSearch?: never }
+  | { bookSearch: BookSearchType; comicVineBook?: never };
+
+export const fixMisMatch = createAsyncThunk(
+  "library/updateBookEntry",
+  async (arg: UpdateBookEntryArg, { rejectWithValue }) => {
+    try {
+      if (arg.comicVineBook) {
+        await api.patch("book/updateBookEntry", {
+          id: arg.comicVineBook.bookId,
+          title: arg.comicVineBook.title ?? arg.comicVineBook.seriesName,
+          publishDate: arg.comicVineBook.publishDate,
+          seriesOrder: arg.comicVineBook.seriesOrder,
+          description: arg.comicVineBook.description,
+          comicVineId: arg.comicVineBook.comicVineId,
+          comicVineVolumeId: arg.comicVineBook.comicVineVolumeId,
+          comicVineSiteDetailUrl: arg.comicVineBook.comicVineSiteDetailUrl,
+          comicVineApiDetailUrl: arg.comicVineBook.comicVineApiDetailUrl,
+          comicVineApiVolumeUrl: arg.comicVineBook.comicVineApiVolumeUrl,
+          comicVineSiteVolumeUrl: arg.comicVineBook.comicVineSiteVolumeUrl,
+          series: arg.comicVineBook.seriesName
+            ? { seriesTitle: arg.comicVineBook.seriesName, seriesTotal: 0 }
+            : null,
+        });
+      } else {
+        await api.patch("book/updateBookEntry", {
+          id: arg.bookSearch.bookId,
+          title: arg.bookSearch.title,
+          author: arg.bookSearch.author,
+          publisher: arg.bookSearch.publisher,
+          publishDate: arg.bookSearch.publishDate,
+          seriesOrder: arg.bookSearch.seriesOrder,
+          openLibraryWorkId: arg.bookSearch.openLibraryWorkId,
+          language: arg.bookSearch.language,
+          series: arg.bookSearch.seriesName
+            ? { seriesTitle: arg.bookSearch.seriesName, seriesTotal: 0 }
+            : null,
+        });
+
+        await api.get(
+          `metadata/queryOpenLibraryData?bookId=${arg.bookSearch.bookId}`,
+        );
+      }
+
+      const id = arg.comicVineBook
+        ? arg.comicVineBook.bookId
+        : arg.bookSearch.bookId;
+      const response = await api.get(`book/getBookEntry?id=${id}`);
+      return response.data.value as BookType;
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue((error as Error).message);
+    }
+  },
+);
+
 const initialState: LibraryType = {
   id: 1,
   userId: "",
@@ -186,6 +245,13 @@ const LibrarySlice = createSlice({
             cfiLocation,
             percentComplete,
           };
+        }
+      })
+      .addCase(fixMisMatch.fulfilled, (state, action) => {
+        const updated = action.payload;
+        const index = state.books.findIndex((b) => b.id === updated.id);
+        if (index !== -1) {
+          state.books[index] = updated;
         }
       });
   },

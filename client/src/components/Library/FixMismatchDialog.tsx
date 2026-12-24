@@ -6,8 +6,7 @@ import type { BookSearchType } from "@/types/BookSearchType";
 import type { LibreRootState } from "@/types/LibreRootState";
 
 // Actions
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
-import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
+import { fixMisMatch } from "@/redux/reducers/LibraryReducer";
 import { closeLibreDialogs } from "@/redux/reducers/LibreDialogReducer";
 
 // UI
@@ -37,7 +36,6 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
   bookId,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const book = useSelector((state: LibreRootState) =>
     state.library.books.find((b) => b.id === bookId),
   );
@@ -59,7 +57,6 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
       api
         .get(`metadata/searchOpenLibrary?bookId=${book!.id}`)
         .then((response) => {
-          console.log(response);
           setSearchResults(response.data.value);
         })
         .catch((error) => {
@@ -92,34 +89,8 @@ export const FixMismatchDialog: React.FC<FixMismatchDialogProps> = ({
 
   const handleSelectResult = async (item: BookSearchType) => {
     setError(null);
-    dispatch(setIsSyncing(true));
     dispatch(closeLibreDialogs());
-    try {
-      await api.patch("book/updateBookEntry", {
-        id: item.bookId,
-        title: item.title,
-        author: item.author,
-        publisher: item.publisher,
-        publishDate: item.publishDate,
-        seriesOrder: item.seriesOrder,
-        openLibraryWorkId: item.openLibraryWorkId,
-        language: item.language,
-        series: item.seriesName
-          ? { seriesTitle: item.seriesName, seriesTotal: 0 }
-          : null,
-      });
-
-      await api.get(`metadata/queryOpenLibraryData?bookId=${item.bookId}`);
-      await api.get(`metadata/fetchOpenLibraryCover?bookId=${item.bookId}`);
-    } catch (error: any) {
-      setError(
-        error.response?.data?.error || "Failed to update book metadata.",
-      );
-      console.error(error);
-    } finally {
-      dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-      dispatch(setIsSyncing(false));
-    }
+    dispatch(fixMisMatch({ bookSearch: item }));
   };
 
   const handleStartSelection = (item: BookSearchType) => {

@@ -6,8 +6,7 @@ import type { LibreRootState } from "@/types/LibreRootState";
 import type { ComicVineSearchType } from "@/types/ComicVineSearchType";
 
 // Actions
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
-import { setIsSyncing } from "@/redux/reducers/AppSettingsReducer";
+import { fixMisMatch } from "@/redux/reducers/LibraryReducer";
 import {
   closeLibreDialogs,
   setIsComicVineFixMismatchDialogOpen,
@@ -43,7 +42,6 @@ export const FixMisMatchComicVineDialog: React.FC<
   FixMisMatchComicVineDialogProps
 > = ({ bookId }) => {
   const dispatch = useDispatch<AppDispatch>();
-  const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const book = useSelector((state: LibreRootState) =>
     state.library.books.find((b) => b.id === bookId),
   );
@@ -102,34 +100,8 @@ export const FixMisMatchComicVineDialog: React.FC<
 
   const handleSelectResult = async (item: ComicVineSearchType) => {
     setError(null);
-    dispatch(setIsSyncing(true));
     dispatch(closeLibreDialogs());
-    try {
-      await api.patch("book/updateBookEntry", {
-        id: item.bookId,
-        title: item.title ?? item.seriesName,
-        publishDate: item.publishDate,
-        seriesOrder: item.seriesOrder,
-        description: item.description,
-        comicVineId: item.comicVineId,
-        comicVineVolumeId: item.comicVineVolumeId,
-        comicVineSiteDetailUrl: item.comicVineSiteDetailUrl,
-        comicVineApiDetailUrl: item.comicVineApiDetailUrl,
-        comicVineApiVolumeUrl: item.comicVineApiVolumeUrl,
-        comicVineSiteVolumeUrl: item.comicVineSiteVolumeUrl,
-        series: item.seriesName
-          ? { seriesTitle: item.seriesName, seriesTotal: 0 }
-          : null,
-      });
-    } catch (error: any) {
-      setError(
-        error.response?.data?.error || "Failed to update book metadata.",
-      );
-      console.error(error);
-    } finally {
-      dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-      dispatch(setIsSyncing(false));
-    }
+    dispatch(fixMisMatch({ comicVineBook: item }));
   };
 
   const handleSwitchFromComicVineToOpenLibrary = () => {
