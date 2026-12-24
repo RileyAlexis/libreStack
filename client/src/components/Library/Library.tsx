@@ -35,6 +35,9 @@ export const Library: React.FC = () => {
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
 
+  const loadedLibraryId = useSelector(
+    (state: LibreRootState) => state.library.id,
+  );
   const appSettings = useSelector((state: LibreRootState) => state.appSettings);
   const librarySearchTerm = useSelector(
     (state: LibreRootState) => state.selections.librarySearchTerm,
@@ -42,6 +45,7 @@ export const Library: React.FC = () => {
   const localSettings = useSelector(
     (state: LibreRootState) => state.localSettings,
   );
+
   const selectFiltered = useMemo(
     () => selectFilteredLibraryState(librarySearchTerm),
     [librarySearchTerm],
@@ -83,12 +87,9 @@ export const Library: React.FC = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (
-      appSettings.lastSelectedLibrary !== 0 ||
-      appSettings.lastSelectedLibrary !== undefined
-    ) {
-      dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-    }
+    const requestId = appSettings.lastSelectedLibrary || 1;
+    if (libraryEntries.length > 0 && loadedLibraryId === requestId) return;
+    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
   }, [appSettings.lastSelectedLibrary]);
 
   const handleScroll = () => {

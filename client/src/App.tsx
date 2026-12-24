@@ -52,8 +52,8 @@ import { CollectionManager } from "./components/CollectionManager/CollectionMana
 import { useStandaloneMode } from "./utils/IsStandAlone";
 import { UserManager } from "./components/UserManager/UserManager";
 import { LibreStackInitialSetup } from "./components/Setup/LibreStackInitialSetup";
-import { fetchLibraryData } from "./redux/reducers/LibraryReducer";
 import { FixMisMatchComicVineDialog } from "./components/Library/FixMismatchComicVineDialog";
+import { fetchLibraryData } from "./redux/reducers/LibraryReducer";
 
 function useAuthBootstrap(): AuthStatus {
   const dispatch = useDispatch<AppDispatch>();
@@ -147,6 +147,9 @@ function App() {
     (state: LibreRootState) => state.libreDialogs,
   );
   const syncData = useSelector((state: LibreRootState) => state.sync);
+  const libraryLength = useSelector(
+    (state: LibreRootState) => state.library.books.length,
+  );
   const theme = useTheme();
   const fullScreen = useMediaQuery(theme.breakpoints.down("md"));
   const [isLoginOpen, setIsLoginOpen] = useState(false);
@@ -181,7 +184,8 @@ function App() {
     if (authStatus === "authenticated") {
       if (syncData?.readingProgress.length > 0) dispatch(SyncReadingProgress());
       if (syncData?.bookmarks.length > 0) dispatch(SyncBookmarks());
-      // dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+      if (libraryLength === 0 || !libraryLength)
+        dispatch(fetchLibraryData(appSettings.lastSelectedLibrary || 1));
     }
   }, [authStatus]);
 
