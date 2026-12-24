@@ -226,6 +226,7 @@ public class BookService : IBookService
                 book.Series.SeriesTitle.Trim(), userId);
             existing.SeriesId = resolvedSeries.Id;
             existing.Series = resolvedSeries;
+            existing.Series.SeriesTotal = book.Series.SeriesTotal;
         }
         else
         {
