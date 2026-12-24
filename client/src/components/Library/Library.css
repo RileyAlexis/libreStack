@@ -16,6 +16,7 @@
   height: 100%;
   inset: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
@@ -35,4 +36,19 @@
   top: 20%;
   left: 50%;
   transform: translate(-50%, -50%);
+}
+
+.pullIndicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.5em;
+  margin-top: 2em;
+}
+
+.scrollTopButton.MuiFab-root {
+  position: fixed;
+  left: 1rem;
+  bottom: 5rem;
 }

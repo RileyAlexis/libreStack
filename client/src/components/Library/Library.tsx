@@ -26,10 +26,12 @@ import { SeriesCard } from "./SeriesCard/SeriesCard";
 import { CollectionCard } from "./CollectionCard/CollectionCard";
 
 // UI
-import { CircularProgress, Typography } from "@mui/material";
+import { CircularProgress, Fab, Typography, Fade } from "@mui/material";
+import { ArrowUpIcon, RefreshCwIcon } from "lucide-react";
 
 import "./Library.css";
 import { checkComicVineAvailbility } from "@/redux/reducers/ReaderUiDrawers";
+import { usePullToRefresh } from "./usePullToRefresh";
 
 export const Library: React.FC = () => {
   const location = useLocation();
@@ -44,6 +46,9 @@ export const Library: React.FC = () => {
   );
   const localSettings = useSelector(
     (state: LibreRootState) => state.localSettings,
+  );
+  const isOffline = useSelector(
+    (state: LibreRootState) => state.auth.authStatus !== "authenticated",
   );
 
   const selectFiltered = useMemo(
@@ -71,6 +76,12 @@ export const Library: React.FC = () => {
   const [rowGap, setRowGap] = useState(
     getRowGap(localSettings.libraryCoverSize.selected),
   );
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  const { pullHandlers, progress } = usePullToRefresh(
+    () => dispatch(fetchLibraryData(appSettings.lastSelectedLibrary)),
+    !isOffline && !appSettings.isLibraryLoading,
+  );
 
   useEffect(() => {
     const saved = sessionStorage.getItem(`libraryScroll:${location.key}`);
@@ -79,6 +90,10 @@ export const Library: React.FC = () => {
     }
     dispatch(checkComicVineAvailbility());
   }, []);
+
+  useEffect(() => {
+    if (appSettings.isLibraryLoading) setShowScrollTop(false);
+  }, [appSettings.isLibraryLoading]);
 
   useEffect(() => {
     dispatch(fetchLibraryList())
@@ -98,6 +113,7 @@ export const Library: React.FC = () => {
         `libraryScroll:${location.key}`,
         String(scrollRef.current.scrollTop),
       );
+      setShowScrollTop(scrollRef.current.scrollTop > 1200);
     }
   };
 
@@ -125,46 +141,74 @@ export const Library: React.FC = () => {
         </div>
       )}
       {!appSettings.isLibraryLoading && (
-        <div
-          className="booksContainer"
-          ref={scrollRef}
-          onScroll={handleScroll}
-          style={{
-            columnGap: `${columnGap}em`,
-            rowGap: `${rowGap}em`,
-          }}
-        >
-          {libraryEntries.length === 0 && (
-            <div className="libraryNoBooksContainer">
-              {appSettings.libraryLayout.showOnlyDownloaded && (
-                <Typography variant="h5">No Downloaded Books</Typography>
-              )}
-              {!appSettings.libraryLayout.showOnlyDownloaded && (
-                <Typography variant="h5">No Books to Display</Typography>
-              )}
-            </div>
-          )}
-          {libraryEntries.length > 0 &&
-            libraryEntries.map((item) =>
-              item.entryKind === "collection" ? (
-                <CollectionCard
-                  key={`collection-${item.collectionId}`}
-                  collection={item}
-                />
-              ) : item.entryKind === "series" ? (
-                <SeriesCard key={`series-${item.seriesId}`} series={item} />
-              ) : (
-                <BookCard
-                  key={item.book!.id}
-                  book={item.book!}
-                  bottomControlsPosition={bottomControlsPosition}
-                  fontScale={fontScale}
-                  iconSize={iconSize}
-                />
-              ),
+        <>
+          <div className="pullIndicator" style={{ opacity: progress }}>
+            <RefreshCwIcon
+              size={20}
+              style={{ transform: `rotate(${progress * 360}deg)` }}
+            />
+            <Typography variant="body1">
+              {progress < 1 ? "Pull To Refresh" : "Release To Refresh"}
+            </Typography>
+          </div>
+          <div
+            className="booksContainer"
+            ref={scrollRef}
+            onScroll={handleScroll}
+            {...pullHandlers}
+            style={{
+              columnGap: `${columnGap}em`,
+              rowGap: `${rowGap}em`,
+            }}
+          >
+            {libraryEntries.length === 0 && (
+              <div className="libraryNoBooksContainer">
+                {appSettings.libraryLayout.showOnlyDownloaded && (
+                  <Typography variant="h5">No Downloaded Books</Typography>
+                )}
+                {!appSettings.libraryLayout.showOnlyDownloaded && (
+                  <Typography variant="h5">No Books to Display</Typography>
+                )}
+              </div>
             )}
-        </div>
+            {libraryEntries.length > 0 &&
+              libraryEntries.map((item) =>
+                item.entryKind === "collection" ? (
+                  <CollectionCard
+                    key={`collection-${item.collectionId}`}
+                    collection={item}
+                  />
+                ) : item.entryKind === "series" ? (
+                  <SeriesCard key={`series-${item.seriesId}`} series={item} />
+                ) : (
+                  <BookCard
+                    key={item.book!.id}
+                    book={item.book!}
+                    bottomControlsPosition={bottomControlsPosition}
+                    fontScale={fontScale}
+                    iconSize={iconSize}
+                  />
+                ),
+              )}
+          </div>
+        </>
       )}
+      <Fade
+        in={showScrollTop && !appSettings.isLibraryLoading}
+        timeout={400}
+        unmountOnExit
+      >
+        <Fab
+          className="scrollTopButton"
+          size="small"
+          aria-label="Scroll to top"
+          onClick={() =>
+            scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+          }
+        >
+          <ArrowUpIcon size={20} />
+        </Fab>
+      </Fade>
       <BottomControls />
     </div>
   );
