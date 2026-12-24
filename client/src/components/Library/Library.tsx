@@ -36,6 +36,7 @@ import { usePullToRefresh } from "./usePullToRefresh";
 export const Library: React.FC = () => {
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
+  const isSmall = window.innerWidth < 600;
 
   const loadedLibraryId = useSelector(
     (state: LibreRootState) => state.library.id,
@@ -209,22 +210,24 @@ export const Library: React.FC = () => {
           <ArrowUpIcon size={20} />
         </Fab>
       </Fade>
-      <Fade
-        in={showScrollTop && !appSettings.isLibraryLoading}
-        timeout={400}
-        unmountOnExit
-      >
-        <Fab
-          className="scrollTopButtonRight"
-          size="small"
-          aria-label="Scroll to top"
-          onClick={() =>
-            scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
-          }
+      {!isSmall && (
+        <Fade
+          in={showScrollTop && !appSettings.isLibraryLoading}
+          timeout={400}
+          unmountOnExit
         >
-          <ArrowUpIcon size={20} />
-        </Fab>
-      </Fade>
+          <Fab
+            className="scrollTopButtonRight"
+            size="small"
+            aria-label="Scroll to top"
+            onClick={() =>
+              scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" })
+            }
+          >
+            <ArrowUpIcon size={20} />
+          </Fab>
+        </Fade>
+      )}
       <BottomControls />
     </div>
   );
