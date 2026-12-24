@@ -132,13 +132,13 @@ export const updateReadingProgress = createAsyncThunk(
   },
 );
 
-type UpdateBookEntryArg =
+type FixMisMatch =
   | { comicVineBook: ComicVineSearchType; bookSearch?: never }
   | { bookSearch: BookSearchType; comicVineBook?: never };
 
 export const fixMisMatch = createAsyncThunk(
-  "library/updateBookEntry",
-  async (arg: UpdateBookEntryArg, { rejectWithValue }) => {
+  "library/fixMisMatch",
+  async (arg: FixMisMatch, { rejectWithValue }) => {
     try {
       if (arg.comicVineBook) {
         await api.patch("book/updateBookEntry", {
