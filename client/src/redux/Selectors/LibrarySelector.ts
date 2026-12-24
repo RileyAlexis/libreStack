@@ -97,7 +97,7 @@ const scoreEntry = (entry: LibraryListEntry, query: string): MatchScore => {
 export const selectFilteredLibraryState = (searchTerm: string) =>
   createSelector([selectUnifiedLibraryState], (entries): LibraryListEntry[] => {
     const query = searchTerm.trim().toLowerCase();
-    if (!query) return entries;
+    if (!query) return [...entries];
 
     return entries
       .map((entry) => ({ entry, score: scoreEntry(entry, query) }))

@@ -173,7 +173,7 @@ function App() {
           navigate("/library");
         }
       });
-  }, [location.pathname]);
+  }, []);
 
   // ******* Calls Reading Progress and bookmark syncing after coming back from offline mode
   useEffect(() => {
