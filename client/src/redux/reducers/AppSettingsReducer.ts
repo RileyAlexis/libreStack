@@ -12,7 +12,7 @@ import type {
   SpreadType,
 } from "../../types/AppSettings";
 import { api } from "@/utils/api";
-import { fetchLibraryData, fixMisMatch } from "./LibraryReducer";
+import { fetchLibraryData, fixMisMatch, saveBookEntry } from "./LibraryReducer";
 
 const initialState: AppSettings = {
   showLibraryAsHome: true,
@@ -132,6 +132,12 @@ const AppSettingsSlice = createSlice({
         state.isSyncing = true;
       })
       .addCase(fixMisMatch.fulfilled, (state) => {
+        state.isSyncing = false;
+      })
+      .addCase(saveBookEntry.pending, (state) => {
+        state.isSyncing = true;
+      })
+      .addCase(saveBookEntry.fulfilled, (state) => {
         state.isSyncing = false;
       });
   },

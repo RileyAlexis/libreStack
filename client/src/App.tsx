@@ -40,7 +40,7 @@ import { Library } from "./components/Library/Library";
 import { BottomControls } from "./components/BottomControls/BottomControls";
 import { LoginScreen } from "./components/LoginScreen/LoginScreen";
 import { SeriesBooks } from "./components/Library/SeriesCard/SeriesBooks";
-import { BookCardDialog } from "./components/Library/BookCardDialog";
+import { BookCardMetaDataDialog } from "./components/Library/BookCardMetaDataDialog/BookCardMetaDataDialog";
 import { DescriptionDialog } from "./components/Library/DescriptionDialog";
 import { FixMismatchDialog } from "./components/Library/FixMismatchDialog";
 import { SeriesManager } from "./components/SeriesManager/SeriesManager";
@@ -341,7 +341,7 @@ function App() {
               paddingTop: "calc(env(safe-area-inset-top))",
             }}
           >
-            <BookCardDialog
+            <BookCardMetaDataDialog
               bookId={libreDialogs.dialogBookId!}
               close={handleDialogClosing}
             />

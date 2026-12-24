@@ -132,6 +132,35 @@ export const updateReadingProgress = createAsyncThunk(
   },
 );
 
+export const refreshBookEntry = createAsyncThunk(
+  "library/refreshBookEntry",
+  async (bookId: number, { rejectWithValue }) => {
+    try {
+      const response = await api.get(`Book/getBookEntry?id=${bookId}`);
+      return response.data.value as BookType;
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue((error as Error).message);
+    }
+  },
+);
+
+export const saveBookEntry = createAsyncThunk(
+  "library/saveBookEntry",
+  async (book: BookType, { dispatch, rejectWithValue }) => {
+    const { readingProgress: _readingProgress, ...body } = book;
+    try {
+      await api.patch("book/updateBookEntry", body);
+      return await dispatch(refreshBookEntry(book.id)).unwrap();
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue(
+        typeof error === "string" ? error : (error as Error).message,
+      );
+    }
+  },
+);
+
 type FixMisMatch =
   | { comicVineBook: ComicVineSearchType; bookSearch?: never }
   | { bookSearch: BookSearchType; comicVineBook?: never };
@@ -253,6 +282,10 @@ const LibrarySlice = createSlice({
         if (index !== -1) {
           state.books[index] = updated;
         }
+      })
+      .addCase(refreshBookEntry.fulfilled, (state, action) => {
+        const index = state.books.findIndex((b) => b.id === action.payload.id);
+        if (index !== -1) state.books[index] = action.payload;
       });
   },
 });
