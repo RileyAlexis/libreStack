@@ -11,7 +11,7 @@ import type { LibreRootState } from "@/types/LibreRootState";
 export const fetchLibraryData = createAsyncThunk(
   "library/fetchLibraryData",
   async (libraryId: number, { rejectWithValue }) => {
-    console.log("Fetching Library Data");
+    console.trace("Fetching Library Data", libraryId);
     try {
       const response = await api.get(
         `/Library/getLibrary?libraryId=${libraryId}`,

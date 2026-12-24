@@ -181,7 +181,7 @@ function App() {
     if (authStatus === "authenticated") {
       if (syncData?.readingProgress.length > 0) dispatch(SyncReadingProgress());
       if (syncData?.bookmarks.length > 0) dispatch(SyncBookmarks());
-      dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
+      // dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
     }
   }, [authStatus]);
 

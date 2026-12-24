@@ -44,6 +44,13 @@ export const BOTTOM_CONTROLS_POSITION: Record<
   desktop: { xs: -8, s: -8, m: -4, lg: 0, xl: 0 },
 };
 
+export const getDevice = (): Device => {
+  const w = window.innerWidth;
+  if (w < 600) return "phone";
+  if (w < 1200) return "tablet";
+  return "desktop";
+};
+
 export const getFontScale = (scale: CoverSizes) => {
   return FONT_SCALES[getDevice()][scale];
 };
@@ -58,11 +65,4 @@ export const getColumnGap = (scale: CoverSizes) => {
 
 export const getRowGap = (scale: CoverSizes) => {
   return ROW_GAP[getDevice()][scale];
-};
-
-export const getDevice = (): Device => {
-  const w = window.innerWidth;
-  if (w < 600) return "phone";
-  if (w < 1200) return "tablet";
-  return "desktop";
 };

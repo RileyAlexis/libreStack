@@ -1,4 +1,4 @@
-import { useSelector } from "react-redux";
+import { shallowEqual, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router";
 import { useMemo, useEffect } from "react";
 
@@ -46,10 +46,12 @@ export const CollectionBooks: React.FC = () => {
     (state: LibreRootState) => state.appSettings.libraryLayout.sortBy,
   );
 
-  const collectionBooks = useSelector((state: LibreRootState) =>
-    state.library.books.filter((b) =>
-      b.collections.some((c) => c.id === Number(collectionId)),
-    ),
+  const collectionBooks = useSelector(
+    (state: LibreRootState) =>
+      state.library.books.filter((b) =>
+        b.collections.some((c) => c.id === Number(collectionId)),
+      ),
+    shallowEqual,
   );
 
   const showOnlyDownloaded = useSelector(
