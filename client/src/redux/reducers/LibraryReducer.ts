@@ -13,7 +13,6 @@ import type { BookSearchType } from "@/types/BookSearchType";
 export const fetchLibraryData = createAsyncThunk(
   "library/fetchLibraryData",
   async (libraryId: number, { rejectWithValue }) => {
-    console.trace("Fetching Library Data", libraryId);
     if (libraryId === 0) libraryId = 1;
     try {
       const response = await api.get(

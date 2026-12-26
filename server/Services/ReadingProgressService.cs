@@ -20,15 +20,45 @@ public class ReadingProgressService : IReadingProgressService
 
     private async Task AddToCurrentlyReading(int bookId, string userId)
     {
-        var alreadyAdded = await _db.Books.AnyAsync(b => b.Id == bookId && b.Collections.Any(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading));
+        var alreadyAdded = await _db.Books.AnyAsync(b => b.Id == bookId &&
+            b.Collections.Any(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading));
         if (alreadyAdded) return;
 
-        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && (b.UserId == userId || b.Shared.Any(s => s.UserIdTo == userId)));
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId &&
+            (b.UserId == userId || b.Shared.Any(s => s.UserIdTo == userId)));
         if (book is null) return;
 
-        var collection = await _db.Collections.FirstOrDefaultAsync(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading)
-        ?? new Collections { UserId = userId, CollectionTitle = CurrentlyReading };
+        var collection = await _db.Collections.FirstOrDefaultAsync(
+                c => c.UserId == userId && c.CollectionTitle == CurrentlyReading)
+            ?? new Collections { UserId = userId, CollectionTitle = CurrentlyReading };
+
         book.Collections.Add(collection);
+        await RemoveFromToReadOnStart(bookId, userId);
+    }
+
+    private async Task RemoveFromToReadOnStart(int bookId, string userId)
+    {
+        var toRead = await _db.Collections.FirstOrDefaultAsync(
+            c => c.UserId == userId && c.CollectionTitle == "To Read");
+        if (toRead is null) return;
+
+        var join = _db.Set<Dictionary<string, object>>("applied_collections");
+        var rows = await join
+            .Where(r => EF.Property<int>(r, "collection_id") == toRead.Id)
+            .ToListAsync();
+
+        var row = rows.FirstOrDefault(r => (int)r["book_id"] == bookId);
+        if (row is null) return;
+
+        join.Remove(row);
+
+        // Close the gap in the ranking
+        var removedRank = (int?)row["rank"];
+        foreach (var other in rows)
+        {
+            if ((int?)other["rank"] > removedRank)
+                other["rank"] = (int?)other["rank"] - 1;
+        }
     }
 
     private async Task RemoveFromCurrentlyReading(int bookId, string userId)

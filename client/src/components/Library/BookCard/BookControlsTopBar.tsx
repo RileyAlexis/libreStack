@@ -41,6 +41,7 @@ import {
 } from "@mui/material";
 
 import "./BookCardControlsTopBar.css";
+import { useMatch } from "react-router";
 
 interface BookControlsTopBarProps {
   isHovering: boolean;
@@ -56,6 +57,17 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
   book,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
+  const collectionMatch = useMatch("/collection/:collectionId");
+  const isCurrentlyReading = useSelector((state: LibreRootState) => {
+    if (!collectionMatch) return false;
+    const collectionId = Number(collectionMatch.params.collectionId);
+    return state.library.books.some((b) =>
+      b.collections.some(
+        (c) =>
+          c.id === collectionId && c.collectionTitle === "Currently Reading",
+      ),
+    );
+  });
   const [menuAnchorEl, setMenuAnchorEl] = useState<null | HTMLElement>(null);
   const isTouchDevice = /iPad|iPhone|iPod|Android/.test(navigator.userAgent);
   const totalSize = useSelector(selectBookDownloadedSize(book.id));
@@ -264,15 +276,17 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
               </MenuItem>
             )}
 
-            {!book.collections.some((c) => c.collectionTitle === "To Read") && (
-              <MenuItem onClick={handleAddToToRead}>Add To To Read</MenuItem>
-            )}
+            {!book.collections.some((c) => c.collectionTitle === "To Read") &&
+              !isCurrentlyReading && (
+                <MenuItem onClick={handleAddToToRead}>Add To To Read</MenuItem>
+              )}
 
-            {book.collections.some((c) => c.collectionTitle === "To Read") && (
-              <MenuItem onClick={handleRemoveFromToRead}>
-                Remove From To Read
-              </MenuItem>
-            )}
+            {book.collections.some((c) => c.collectionTitle === "To Read") &&
+              !isCurrentlyReading && (
+                <MenuItem onClick={handleRemoveFromToRead}>
+                  Remove From To Read
+                </MenuItem>
+              )}
 
             {book.readingProgress?.isComplete ? (
               <MenuItem
