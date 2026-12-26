@@ -118,7 +118,7 @@ public class CollectionsController : ControllerBase
 
     [HttpPost("addToToRead")]
     [Authorize]
-    public async Task<IActionResult> AddToToRead(int bookId)
+    public async Task<ActionResult<Collections>> AddToToRead(int bookId)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
@@ -128,12 +128,12 @@ public class CollectionsController : ControllerBase
         if (result is null)
             return BadRequest(new { error = result?.Error });
 
-        return Ok();
+        return Ok(result.Value);
     }
 
     [HttpPost("removeFromToRead")]
     [Authorize]
-    public async Task<IActionResult> RemoveFromToRead(int bookId)
+    public async Task<ActionResult<Collections>> RemoveFromToRead(int bookId)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (userId is null)
@@ -143,7 +143,7 @@ public class CollectionsController : ControllerBase
         if (result is null)
             return BadRequest(new { error = result?.Error });
 
-        return Ok();
+        return Ok(result.Value);
     }
 
     [HttpPost("reorderToReadList")]

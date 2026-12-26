@@ -270,7 +270,7 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
 
             {book.collections.some((c) => c.collectionTitle === "To Read") && (
               <MenuItem onClick={handleRemoveFromToRead}>
-                Add Remove From To Read
+                Remove From To Read
               </MenuItem>
             )}
 

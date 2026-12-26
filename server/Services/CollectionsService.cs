@@ -157,15 +157,15 @@ public class CollectionsService : ICollectionsService
         return Result.Success();
     }
 
-    public async Task<Result> AddToToRead(string userId, int bookId)
+    public async Task<Result<Collections>> AddToToRead(string userId, int bookId)
     {
         if (string.IsNullOrWhiteSpace(userId))
-            return Result.Failure("User Id is required", ErrorType.BadRequest);
+            return Result<Collections>.Failure("User Id is required", ErrorType.BadRequest);
 
         var canAccess = await _db.Books.AnyAsync(b => b.Id == bookId &&
             (b.UserId == userId || b.Shared.Any(s => s.UserIdTo == userId)));
         if (!canAccess)
-            return Result.Failure("Book not found", ErrorType.NotFound);
+            return Result<Collections>.Failure("Book not found", ErrorType.NotFound);
 
         var collection = await _db.Collections.FirstOrDefaultAsync(
             c => c.UserId == userId && c.CollectionTitle == "To Read");
@@ -180,7 +180,7 @@ public class CollectionsService : ICollectionsService
         var rows = join.Where(r => EF.Property<int>(r, "collection_id") == collection.Id);
 
         if (await rows.AnyAsync(r => EF.Property<int>(r, "book_id") == bookId))
-            return Result.Success();
+            return Result<Collections>.Success(collection);
 
         var maxRank = await rows.MaxAsync(r => EF.Property<int?>(r, "rank")) ?? 0;
 
@@ -192,18 +192,18 @@ public class CollectionsService : ICollectionsService
         });
 
         await _db.SaveChangesAsync();
-        return Result.Success();
+        return Result<Collections>.Success(collection);
     }
 
-    public async Task<Result> RemoveFromToRead(string userId, int bookId)
+    public async Task<Result<Collections>> RemoveFromToRead(string userId, int bookId)
     {
         if (string.IsNullOrWhiteSpace(userId))
-            return Result.Failure("User Id is required", ErrorType.BadRequest);
+            return Result<Collections>.Failure("User Id is required", ErrorType.BadRequest);
 
         var collection = await _db.Collections.FirstOrDefaultAsync(
             c => c.UserId == userId && c.CollectionTitle == "To Read");
         if (collection is null)
-            return Result.Failure("Collection not found", ErrorType.NotFound);
+            return Result<Collections>.Failure("Collection not found", ErrorType.NotFound);
 
         var join = _db.Set<Dictionary<string, object>>("applied_collections");
         var rows = await join
@@ -212,7 +212,7 @@ public class CollectionsService : ICollectionsService
 
         var row = rows.FirstOrDefault(r => (int)r["book_id"] == bookId);
         if (row is null)
-            return Result.Success();
+            return Result<Collections>.Success(collection);
 
         join.Remove(row);
 
@@ -227,6 +227,6 @@ public class CollectionsService : ICollectionsService
         }
 
         await _db.SaveChangesAsync();
-        return Result.Success();
+        return Result<Collections>.Success(collection);
     }
 }

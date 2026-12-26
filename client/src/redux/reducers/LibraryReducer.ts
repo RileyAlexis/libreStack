@@ -225,8 +225,7 @@ export const addToToReadList = createAsyncThunk(
       const response = await api.post(
         `collections/AddToToRead?bookId=${bookId}`,
       );
-      console.log("Add to to read", response);
-      refreshBookEntry(bookId);
+      return { bookId, collection: response.data };
     } catch (error) {
       console.error(error);
       return rejectWithValue((error as Error).message);
@@ -238,11 +237,8 @@ export const removeFromToReadList = createAsyncThunk(
   "library/removeFromToReadList",
   async (bookId: number, { rejectWithValue }) => {
     try {
-      const response = await api.post(
-        `Collections/removeFromToRead?bookId=${bookId}`,
-      );
-      console.log(response);
-      refreshBookEntry(bookId);
+      await api.post(`Collections/removeFromToRead?bookId=${bookId}`);
+      return { bookId };
     } catch (error) {
       console.error(error);
       return rejectWithValue((error as Error).message);
@@ -315,9 +311,20 @@ const LibrarySlice = createSlice({
           state.books[index] = updated;
         }
       })
-      .addCase(refreshBookEntry.fulfilled, (state, action) => {
-        const index = state.books.findIndex((b) => b.id === action.payload.id);
-        if (index !== -1) state.books[index] = action.payload;
+      .addCase(addToToReadList.fulfilled, (state, action) => {
+        const { bookId, collection } = action.payload;
+        const book = state.books.find((b) => b.id === bookId);
+        if (book && !book.collections.some((c) => c.id === collection.id)) {
+          book.collections.push(collection);
+        }
+      })
+      .addCase(removeFromToReadList.fulfilled, (state, action) => {
+        const book = state.books.find((b) => b.id === action.payload.bookId);
+        if (book) {
+          book.collections = book.collections.filter(
+            (c) => c.collectionTitle !== "To Read",
+          );
+        }
       });
   },
 });

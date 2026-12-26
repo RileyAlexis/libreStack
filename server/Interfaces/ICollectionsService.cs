@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Librestack.Models;
 
 namespace Librestack.Interfaces;
@@ -12,6 +13,6 @@ public interface ICollectionsService
     Task<Result> AddBookToCollection(string userId, int bookId, int collectionId);
     Task<Result> RemoveBookFromCollection(string userId, int bookId, int collectionId);
     Task<Result> ReorderToRead(string userId, List<int> bookIds);
-    Task<Result> AddToToRead(string userId, int bookId);
-    Task<Result> RemoveFromToRead(string userId, int bookId);
+    Task<Result<Collections>> AddToToRead(string userId, int bookId);
+    Task<Result<Collections>> RemoveFromToRead(string userId, int bookId);
 }
