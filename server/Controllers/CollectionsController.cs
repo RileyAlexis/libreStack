@@ -116,6 +116,51 @@ public class CollectionsController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPost("addToToRead")]
+    [Authorize]
+    public async Task<IActionResult> AddToToRead(int bookId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
+        var result = await _collectionsService.AddToToRead(userId, bookId);
+        if (result is null)
+            return BadRequest(new { error = result?.Error });
+
+        return Ok();
+    }
+
+    [HttpPost("removeFromToRead")]
+    [Authorize]
+    public async Task<IActionResult> RemoveFromToRead(int bookId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
+        var result = await _collectionsService.RemoveFromToRead(userId, bookId);
+        if (result is null)
+            return BadRequest(new { error = result?.Error });
+
+        return Ok();
+    }
+
+    [HttpPost("reorderToReadList")]
+    [Authorize]
+    public async Task<IActionResult> ReorderToReadList([FromBody] List<int> bookIds)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null)
+            return Unauthorized();
+
+        var result = await _collectionsService.ReorderToRead(userId, bookIds);
+        if (result is null)
+            return BadRequest(new { error = result?.Error });
+
+        return Ok();
+    }
+
 
     [HttpDelete]
     [Authorize]

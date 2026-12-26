@@ -54,11 +54,12 @@ public class LibrestackDbContext : IdentityDbContext<ApplicationUserModel>
             .HasMany(lib => lib.Collections)
             .WithMany(collection => collection.Books)
             .UsingEntity<Dictionary<string, object>>(
+                "applied_collections", // this is what Set<>() looks up
                 j => j
                     .HasOne<Collections>()
                     .WithMany()
                     .HasForeignKey("collection_id"),
-                    j => j
+                j => j
                     .HasOne<Book>()
                     .WithMany()
                     .HasForeignKey("book_id"),
@@ -66,6 +67,7 @@ public class LibrestackDbContext : IdentityDbContext<ApplicationUserModel>
                 {
                     j.ToTable("applied_collections");
                     j.HasKey("book_id", "collection_id");
+                    j.IndexerProperty<int?>("rank");
                 }
             );
 

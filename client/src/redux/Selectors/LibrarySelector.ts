@@ -6,6 +6,7 @@ import type { SortedCollectionStateType } from "@/types/SortedCollectionStateTyp
 import type { BookType } from "@/types/BookType";
 
 const CURRENTLY_READING = "Currently Reading";
+const TO_READ = "To Read";
 
 const selectBooks = (state: LibreRootState) => state.library.books;
 const selectGroupBySeries = (state: LibreRootState) =>
@@ -26,6 +27,8 @@ const selectShowSharedBooks = (state: LibreRootState) =>
   state.appSettings.libraryLayout.showSharedBooks;
 const selectShowCurrentlyReading = (state: LibreRootState) =>
   state.appSettings.libraryLayout.showCurrentlyReading;
+const selectShowToRead = (state: LibreRootState) =>
+  state.appSettings.libraryLayout.showToRead;
 
 const getLastName = (author: string): string => {
   if (author.includes(",")) {
@@ -408,6 +411,7 @@ export const selectUnifiedLibraryState = createSelector(
     selectShowCompleted,
     selectShowSharedBooks,
     selectShowCurrentlyReading,
+    selectShowToRead,
   ],
   (
     books,
@@ -420,6 +424,7 @@ export const selectUnifiedLibraryState = createSelector(
     showCompleted,
     showSharedBooks,
     showCurrentlyReading,
+    showToRead,
   ): LibraryListEntry[] => {
     const visibleBooks = books.filter((book) => {
       if (
@@ -456,6 +461,10 @@ export const selectUnifiedLibraryState = createSelector(
           const isCurrentlyReading =
             collection.collectionTitle === CURRENTLY_READING;
           if (isCurrentlyReading ? !showCurrentlyReading : !groupByCollection) {
+            return;
+          }
+          const isToRead = collection.collectionTitle === TO_READ;
+          if (isToRead ? !showToRead : !groupByCollection) {
             return;
           }
           collectionBookIds.add(book.id);
@@ -602,13 +611,17 @@ export const selectUnifiedLibraryState = createSelector(
       ...bookEntries,
     ];
 
-    console.log(collectionEntries);
-
     const sorted = applySort(combined, sortBy, sortAscending);
     const isPinned = (entry: LibraryListEntry) =>
       entry.entryKind === "collection" &&
       entry.collectionTitle === CURRENTLY_READING;
+    const isToReadPinned = (entry: LibraryListEntry) =>
+      entry.entryKind === "collection" && entry.collectionTitle === TO_READ;
 
-    return [...sorted.filter(isPinned), ...sorted.filter((e) => !isPinned(e))];
+    return [
+      ...sorted.filter(isPinned),
+      ...sorted.filter(isToReadPinned),
+      ...sorted.filter((e) => !isPinned(e) && !isToReadPinned(e)),
+    ];
   },
 );

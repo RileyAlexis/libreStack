@@ -11,4 +11,7 @@ public interface ICollectionsService
     Task<Result> DeleteCollection(string userId, int collectionId);
     Task<Result> AddBookToCollection(string userId, int bookId, int collectionId);
     Task<Result> RemoveBookFromCollection(string userId, int bookId, int collectionId);
+    Task<Result> ReorderToRead(string userId, List<int> bookIds);
+    Task<Result> AddToToRead(string userId, int bookId);
+    Task<Result> RemoveFromToRead(string userId, int bookId);
 }

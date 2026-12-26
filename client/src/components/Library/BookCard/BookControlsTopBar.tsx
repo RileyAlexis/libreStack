@@ -17,7 +17,11 @@ import {
   setIsDescDialogOpen,
   setIsFixMismatchDialogOpen,
 } from "@/redux/reducers/LibreDialogReducer";
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+import {
+  addToToReadList,
+  fetchLibraryData,
+  removeFromToReadList,
+} from "@/redux/reducers/LibraryReducer";
 
 import type { LibreRootState } from "@/types/LibreRootState";
 import type { BookType } from "@/types/BookType";
@@ -152,6 +156,14 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
     dispatch(setIsSyncing(false));
   };
 
+  const handleAddToToRead = () => {
+    dispatch(addToToReadList(book.id));
+  };
+
+  const handleRemoveFromToRead = () => {
+    dispatch(removeFromToReadList(book.id));
+  };
+
   const iconSize = {
     width: localSettings.libraryCoverSize.width * 0.14,
     height: localSettings.libraryCoverSize.height * 0.14,
@@ -249,6 +261,16 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
                 disabled={authStatus !== "authenticated"}
               >
                 Edit Metadata
+              </MenuItem>
+            )}
+
+            {!book.collections.some((c) => c.collectionTitle === "To Read") && (
+              <MenuItem onClick={handleAddToToRead}>Add To To Read</MenuItem>
+            )}
+
+            {book.collections.some((c) => c.collectionTitle === "To Read") && (
+              <MenuItem onClick={handleRemoveFromToRead}>
+                Add Remove From To Read
               </MenuItem>
             )}
 

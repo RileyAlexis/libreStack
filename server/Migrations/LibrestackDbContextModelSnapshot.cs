@@ -22,25 +22,6 @@ namespace libreStack.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("BookCollections", b =>
-                {
-                    b.Property<int>("book_id")
-                        .HasColumnType("integer")
-                        .HasColumnName("book_id");
-
-                    b.Property<int>("collection_id")
-                        .HasColumnType("integer")
-                        .HasColumnName("collection_id");
-
-                    b.HasKey("book_id", "collection_id")
-                        .HasName("pk_applied_collections");
-
-                    b.HasIndex("collection_id")
-                        .HasDatabaseName("ix_applied_collections_collection_id");
-
-                    b.ToTable("applied_collections", (string)null);
-                });
-
             modelBuilder.Entity("Librestack.Models.ApplicationUserModel", b =>
                 {
                     b.Property<string>("Id")
@@ -1010,6 +991,29 @@ namespace libreStack.Migrations
                     b.ToTable("applied_book_tags", (string)null);
                 });
 
+            modelBuilder.Entity("applied_collections", b =>
+                {
+                    b.Property<int>("book_id")
+                        .HasColumnType("integer")
+                        .HasColumnName("book_id");
+
+                    b.Property<int>("collection_id")
+                        .HasColumnType("integer")
+                        .HasColumnName("collection_id");
+
+                    b.Property<int?>("rank")
+                        .HasColumnType("integer")
+                        .HasColumnName("rank");
+
+                    b.HasKey("book_id", "collection_id")
+                        .HasName("pk_applied_collections");
+
+                    b.HasIndex("collection_id")
+                        .HasDatabaseName("ix_applied_collections_collection_id");
+
+                    b.ToTable("applied_collections", (string)null);
+                });
+
             modelBuilder.Entity("library_books", b =>
                 {
                     b.Property<int>("book_id")
@@ -1027,23 +1031,6 @@ namespace libreStack.Migrations
                         .HasDatabaseName("ix_library_books_library_id");
 
                     b.ToTable("library_books", (string)null);
-                });
-
-            modelBuilder.Entity("BookCollections", b =>
-                {
-                    b.HasOne("Librestack.Models.Book", null)
-                        .WithMany()
-                        .HasForeignKey("book_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_applied_collections_books_book_id");
-
-                    b.HasOne("Librestack.Models.Collections", null)
-                        .WithMany()
-                        .HasForeignKey("collection_id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_applied_collections_collections_collection_id");
                 });
 
             modelBuilder.Entity("Librestack.Models.Book", b =>
@@ -1211,6 +1198,23 @@ namespace libreStack.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_applied_book_tags_book_tags_tag_id");
+                });
+
+            modelBuilder.Entity("applied_collections", b =>
+                {
+                    b.HasOne("Librestack.Models.Book", null)
+                        .WithMany()
+                        .HasForeignKey("book_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_applied_collections_books_book_id");
+
+                    b.HasOne("Librestack.Models.Collections", null)
+                        .WithMany()
+                        .HasForeignKey("collection_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_applied_collections_collections_collection_id");
                 });
 
             modelBuilder.Entity("library_books", b =>

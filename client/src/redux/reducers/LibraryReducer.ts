@@ -218,6 +218,38 @@ export const fixMisMatch = createAsyncThunk(
   },
 );
 
+export const addToToReadList = createAsyncThunk(
+  "library/addToToReadList",
+  async (bookId: number, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        `collections/AddToToRead?bookId=${bookId}`,
+      );
+      console.log("Add to to read", response);
+      refreshBookEntry(bookId);
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue((error as Error).message);
+    }
+  },
+);
+
+export const removeFromToReadList = createAsyncThunk(
+  "library/removeFromToReadList",
+  async (bookId: number, { rejectWithValue }) => {
+    try {
+      const response = await api.post(
+        `Collections/removeFromToRead?bookId=${bookId}`,
+      );
+      console.log(response);
+      refreshBookEntry(bookId);
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue((error as Error).message);
+    }
+  },
+);
+
 const initialState: LibraryType = {
   id: 1,
   userId: "",
