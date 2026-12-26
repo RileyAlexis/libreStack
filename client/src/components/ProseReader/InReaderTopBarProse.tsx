@@ -121,7 +121,7 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
     dispatch(closeTocDrawer());
     dispatch(closeBookmarkDrawer());
     dispatch(clearLocationStack());
-    navigate("/library");
+    navigate(-1);
   };
 
   useEffect(() => {
