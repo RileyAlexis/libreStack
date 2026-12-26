@@ -69,6 +69,8 @@ public class UserSettingsService : IUserSettingsService
             existing.GroupBySeries = settings.GroupBySeries;
             existing.GroupByCollections = settings.GroupByCollections;
             existing.ShowSharedBooks = settings.ShowSharedBooks;
+            existing.ShowCurrentlyReading = settings.ShowCurrentlyReading;
+            existing.ShowToRead = settings.ShowToRead;
         }
 
         await _db.SaveChangesAsync();

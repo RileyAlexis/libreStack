@@ -24,6 +24,8 @@ public class LibraryLayoutDto
     public bool GroupBySeries { get; set; }
     public bool GroupByCollections { get; set; }
     public bool ShowSharedBooks { get; set; }
+    public bool ShowCurrentlyReading { get; set; }
+    public bool ShowToRead { get; set; }
 }
 
 public class ReadingFontDto

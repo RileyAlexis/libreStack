@@ -39,6 +39,8 @@ const initialState: AppSettings = {
     groupByCollections: false,
     groupBySeries: false,
     showSharedBooks: true,
+    showCurrentlyReading: true,
+    showToRead: true,
   },
 };
 
@@ -106,6 +108,12 @@ const AppSettingsSlice = createSlice({
     setShowSharedBooks(state, action: PayloadAction<boolean>) {
       state.libraryLayout.showSharedBooks = action.payload;
     },
+    setShowCurrentlyReading(state, action: PayloadAction<boolean>) {
+      state.libraryLayout.showCurrentlyReading = action.payload;
+    },
+    setShowToRead(state, action: PayloadAction<boolean>) {
+      state.libraryLayout.showToRead = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -156,5 +164,7 @@ export const {
   setIsSyncing,
   setIsLibraryLoading,
   setShowSharedBooks,
+  setShowCurrentlyReading,
+  setShowToRead,
 } = AppSettingsSlice.actions;
 export default AppSettingsSlice.reducer;

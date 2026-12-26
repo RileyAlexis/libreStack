@@ -18,6 +18,7 @@ import {
   setIsSyncing,
   setLastSelectedLibrary,
   setLayout,
+  setShowCurrentlyReading,
 } from "@/redux/reducers/AppSettingsReducer";
 import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
 import { runSnack } from "@/redux/reducers/SnackReducer";
@@ -290,6 +291,12 @@ export const BottomControls: React.FC = () => {
     );
   };
 
+  const handleChangeShowCurrentlyReading = () => {
+    dispatch(
+      setShowCurrentlyReading(!appSettings.libraryLayout.showCurrentlyReading),
+    );
+  };
+
   // const handleSetShowSharedBooks = () => {
   //   dispatch(
   //     setLayout({
@@ -559,6 +566,17 @@ export const BottomControls: React.FC = () => {
               />
             }
             label="Group By Collection"
+          />
+        </MenuItem>
+        <MenuItem className="menubarSwitch" disableRipple>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={appSettings.libraryLayout.showCurrentlyReading}
+                onChange={handleChangeShowCurrentlyReading}
+              />
+            }
+            label="Show Currrently Reading"
           />
         </MenuItem>
         <MenuItem className="menubarSwitch" disableRipple>

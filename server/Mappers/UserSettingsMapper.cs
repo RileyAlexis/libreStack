@@ -26,6 +26,8 @@ public static class UserSettingsMapper
         SortAscending = dto.LibraryLayout.SortAscending,
         LastSelectedLibrary = dto.LastSelectedLibrary,
         ShowSharedBooks = dto.LibraryLayout.ShowSharedBooks,
+        ShowCurrentlyReading = dto.LibraryLayout.ShowCurrentlyReading,
+        ShowToRead = dto.LibraryLayout.ShowToRead,
     };
 
     public static ApiUserSettings ToDto(UserSettings s) => new()
@@ -49,6 +51,8 @@ public static class UserSettingsMapper
             GroupByCollections = s.GroupByCollections,
             GroupBySeries = s.GroupBySeries,
             ShowSharedBooks = s.ShowSharedBooks,
+            ShowCurrentlyReading = s.ShowCurrentlyReading,
+            ShowToRead = s.ShowToRead,
         },
     };
 }

@@ -25,6 +25,8 @@ export interface LibraryLayout {
   groupBySeries: boolean;
   groupByCollections: boolean;
   showSharedBooks: boolean;
+  showCurrentlyReading: boolean;
+  showToRead: boolean;
 }
 
 export type ReadingThemeType =

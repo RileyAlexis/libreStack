@@ -11,6 +11,8 @@ import {
   setAscending,
   setLastSelectedLibrary,
   saveUserSettings,
+  setShowCurrentlyReading,
+  setShowToRead,
 } from "./reducers/AppSettingsReducer";
 
 export const listenerMiddleware = createListenerMiddleware();
@@ -23,6 +25,8 @@ listenerMiddleware.startListening({
     setSpread,
     setReadingTheme,
     setLayout,
+    setShowCurrentlyReading,
+    setShowToRead,
     setSortBy,
     setAscending,
     setLastSelectedLibrary,

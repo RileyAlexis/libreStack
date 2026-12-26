@@ -771,6 +771,10 @@ namespace libreStack.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("show_completed");
 
+                    b.Property<bool>("ShowCurrentlyReading")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_currently_reading");
+
                     b.Property<bool>("ShowDescriptionOnHover")
                         .HasColumnType("boolean")
                         .HasColumnName("show_description_on_hover");
@@ -790,6 +794,10 @@ namespace libreStack.Migrations
                     b.Property<bool>("ShowTitles")
                         .HasColumnType("boolean")
                         .HasColumnName("show_titles");
+
+                    b.Property<bool>("ShowToRead")
+                        .HasColumnType("boolean")
+                        .HasColumnName("show_to_read");
 
                     b.Property<bool>("SortAscending")
                         .HasColumnType("boolean")

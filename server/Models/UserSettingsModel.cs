@@ -29,4 +29,6 @@ public class UserSettings
     public bool GroupBySeries { get; set; }
     public bool GroupByCollections { get; set; }
     public bool ShowSharedBooks { get; set; } = true;
+    public bool ShowCurrentlyReading { get; set; } = true;
+    public bool ShowToRead { get; set; } = true;
 }

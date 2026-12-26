@@ -112,7 +112,7 @@ public class CollectionsService : ICollectionsService
 
         var collections = library.Books
             .SelectMany(b => b.Collections)
-            .DistinctBy(c => c.Id)
+            .Where(c => c.UserId == userId)
             .ToList();
 
         return Result<List<Collections>>.Success(collections);

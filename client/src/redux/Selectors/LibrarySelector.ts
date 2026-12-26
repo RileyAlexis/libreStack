@@ -5,6 +5,8 @@ import type { SortedBookStateType } from "@/types/SortedStateBookType";
 import type { SortedCollectionStateType } from "@/types/SortedCollectionStateType";
 import type { BookType } from "@/types/BookType";
 
+const CURRENTLY_READING = "Currently Reading";
+
 const selectBooks = (state: LibreRootState) => state.library.books;
 const selectGroupBySeries = (state: LibreRootState) =>
   state.appSettings.libraryLayout.groupBySeries;
@@ -22,6 +24,8 @@ const selectShowCompleted = (state: LibreRootState) =>
   state.appSettings.libraryLayout.showCompleted;
 const selectShowSharedBooks = (state: LibreRootState) =>
   state.appSettings.libraryLayout.showSharedBooks;
+const selectShowCurrentlyReading = (state: LibreRootState) =>
+  state.appSettings.libraryLayout.showCurrentlyReading;
 
 const getLastName = (author: string): string => {
   if (author.includes(",")) {
@@ -403,6 +407,7 @@ export const selectUnifiedLibraryState = createSelector(
     selectDownloadsByBookId,
     selectShowCompleted,
     selectShowSharedBooks,
+    selectShowCurrentlyReading,
   ],
   (
     books,
@@ -414,6 +419,7 @@ export const selectUnifiedLibraryState = createSelector(
     downloadsByBookId,
     showCompleted,
     showSharedBooks,
+    showCurrentlyReading,
   ): LibraryListEntry[] => {
     const visibleBooks = books.filter((book) => {
       if (
@@ -447,6 +453,11 @@ export const selectUnifiedLibraryState = createSelector(
     if (groupByCollection) {
       visibleBooks.forEach((book) => {
         book.collections.forEach((collection) => {
+          const isCurrentlyReading =
+            collection.collectionTitle === CURRENTLY_READING;
+          if (isCurrentlyReading ? !showCurrentlyReading : !groupByCollection) {
+            return;
+          }
           collectionBookIds.add(book.id);
           if (!collectionsMap[collection.id]) {
             collectionsMap[collection.id] = {
@@ -591,6 +602,13 @@ export const selectUnifiedLibraryState = createSelector(
       ...bookEntries,
     ];
 
-    return applySort(combined, sortBy, sortAscending);
+    console.log(collectionEntries);
+
+    const sorted = applySort(combined, sortBy, sortAscending);
+    const isPinned = (entry: LibraryListEntry) =>
+      entry.entryKind === "collection" &&
+      entry.collectionTitle === CURRENTLY_READING;
+
+    return [...sorted.filter(isPinned), ...sorted.filter((e) => !isPinned(e))];
   },
 );

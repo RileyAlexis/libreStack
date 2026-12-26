@@ -16,6 +16,32 @@ public class ReadingProgressService : IReadingProgressService
         _db = db;
     }
 
+    private const string CurrentlyReading = "Currently Reading";
+
+    private async Task AddToCurrentlyReading(int bookId, string userId)
+    {
+        var alreadyAdded = await _db.Books.AnyAsync(b => b.Id == bookId && b.Collections.Any(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading));
+        if (alreadyAdded) return;
+
+        var book = await _db.Books.FirstOrDefaultAsync(b => b.Id == bookId && (b.UserId == userId || b.Shared.Any(s => s.UserIdTo == userId)));
+        if (book is null) return;
+
+        var collection = await _db.Collections.FirstOrDefaultAsync(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading)
+        ?? new Collections { UserId = userId, CollectionTitle = CurrentlyReading };
+        book.Collections.Add(collection);
+    }
+
+    private async Task RemoveFromCurrentlyReading(int bookId, string userId)
+    {
+        var book = await _db.Books.Include(b => b.Collections.Where(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading)).FirstOrDefaultAsync(b => b.Id == bookId);
+        var collection = book?.Collections.FirstOrDefault(c => c.UserId == userId && c.CollectionTitle == CurrentlyReading);
+
+        if (collection is not null)
+        {
+            book!.Collections.Remove(collection);
+        }
+    }
+
     public async Task<Result<ReadingProgress>> GetReadingProgress(int bookId, string userId)
     {
         var progress = await _db.ReadingProgress.FirstOrDefaultAsync(l => l.BookId == bookId && l.UserId == userId);
@@ -43,7 +69,7 @@ public class ReadingProgressService : IReadingProgressService
         {
             entry.IsComplete = true;
         }
-
+        await RemoveFromCurrentlyReading(bookId, userId);
         await _db.SaveChangesAsync();
         return Result.Success();
     }
@@ -58,7 +84,7 @@ public class ReadingProgressService : IReadingProgressService
             {
                 BookId = bookId,
                 UserId = userId,
-                IsComplete = true,
+                IsComplete = false,
             };
             _db.ReadingProgress.Add(entry);
         }
@@ -76,7 +102,7 @@ public class ReadingProgressService : IReadingProgressService
         var entry = await _db.ReadingProgress.FirstOrDefaultAsync(l => l.BookId == bookId && l.UserId == userId);
         if (entry is null)
             return Result.Failure("Book not found", ErrorType.NotFound);
-
+        await RemoveFromCurrentlyReading(bookId, userId);
         _db.ReadingProgress.Remove(entry);
         await _db.SaveChangesAsync();
         return Result.Success();
@@ -102,6 +128,7 @@ public class ReadingProgressService : IReadingProgressService
                 LastRead = DateTime.UtcNow,
                 PercentComplete = readingProgress.PercentComplete
             };
+            await AddToCurrentlyReading(readingProgress.BookId, userId);
             await _db.ReadingProgress.AddAsync(newProgress);
             await _db.SaveChangesAsync();
             return Result.Success();
@@ -112,6 +139,7 @@ public class ReadingProgressService : IReadingProgressService
             existing.LastRead = DateTime.UtcNow;
             existing.PercentComplete = readingProgress.PercentComplete;
             _db.Update(existing);
+            if (!existing.IsComplete) await AddToCurrentlyReading(readingProgress.BookId, userId);
             await _db.SaveChangesAsync();
             return Result.Success();
         }
