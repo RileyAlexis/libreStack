@@ -10,6 +10,7 @@ import { clearLocationStack } from "@/redux/reducers/LocationStackReducer";
 import { addBookmarkSyncStack } from "@/redux/reducers/SyncReducer";
 import {
   closeBookmarkDrawer,
+  closeReaderLayoutDrawer,
   closeTocDrawer,
   toggleReaderLayoutDrawer,
 } from "@/redux/reducers/ReaderUiDrawers";
@@ -116,6 +117,7 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   };
 
   const handleCloseBook = () => {
+    dispatch(closeReaderLayoutDrawer());
     dispatch(closeTocDrawer());
     dispatch(closeBookmarkDrawer());
     dispatch(clearLocationStack());
