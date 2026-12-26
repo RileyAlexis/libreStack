@@ -47,6 +47,7 @@
   align-items: center;
   padding: 2em;
   transition: opacity 0.3s ease-in-out;
+  will-change: opacity;
 }
 
 .isPreviewing .inReaderSettingsCard:not(.isActive) {

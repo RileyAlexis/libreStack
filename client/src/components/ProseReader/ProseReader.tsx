@@ -204,6 +204,7 @@ export const ProseReader: React.FC = () => {
         upsertStyle(iframe, "custom-theme", themeCss(themeRef.current));
       }); // ? End Hook manager
 
+      // Updating reading Progress
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
         if (supressReadingProgress.current) return;
         setActivityKey((k) => k + 1);

@@ -30,7 +30,7 @@ listenerMiddleware.startListening({
   effect: async (_action, listenerApi) => {
     // debounce: cancel any pending save if another change comes in quickly
     listenerApi.cancelActiveListeners();
-    await listenerApi.delay(800); // adjust debounce delay to taste
+    await listenerApi.delay(800);
 
     const state = listenerApi.getState() as LibreRootState;
     await listenerApi.dispatch(saveUserSettings(state.appSettings));
