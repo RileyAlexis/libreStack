@@ -7,20 +7,18 @@ import type { UserManagerLibraryType, UserManagerType } from "@/types/UserType";
 import type { AppDispatch } from "@/redux/store";
 import {
   IconButton,
-  TableBody,
-  TableCell,
-  TableRow,
   TextField,
   Tooltip,
-  Stack,
+  Typography,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogActions,
+  Button,
 } from "@mui/material";
-import {
-  FolderPen,
-  SaveIcon,
-  TrashIcon,
-  XIcon,
-  PencilLine,
-} from "lucide-react";
+import { TrashIcon, XIcon, PencilLine } from "lucide-react";
+
+import "./LibraryManager.css";
 
 interface LibraryManagerProps {
   library: UserManagerLibraryType;
@@ -42,25 +40,7 @@ export const LibraryManager: React.FC<LibraryManagerProps> = ({
   const dispatch = useDispatch<AppDispatch>();
   const [newPath, setNewPath] = useState<string>(library.libraryPath);
   const [newName, setNewName] = useState<string>(library.name);
-  const [isEditingPath, setIsEditingPath] = useState(false);
-  const [isEditingName, setIsEditingName] = useState(false);
-
-  const handlePathEditing = () => {
-    setNewPath(library.libraryPath);
-    setIsEditingPath(true);
-  };
-
-  const handleNameEditing = () => {
-    setNewName(library.name);
-    setIsEditingName(true);
-  };
-
-  const handleCancelEditing = () => {
-    setNewPath(library.libraryPath);
-    setNewName(library.name);
-    setIsEditingName(false);
-    setIsEditingPath(false);
-  };
+  const [isEditingLibrary, setIsEditingLibrary] = useState(false);
 
   const handleOpenDelete = () => {
     setLibraryToDelete(library);
@@ -68,6 +48,7 @@ export const LibraryManager: React.FC<LibraryManagerProps> = ({
   };
 
   const handleSaveLibrary = () => {
+    setIsEditingLibrary(false);
     api
       .post("Library/UpdateLibrary", {
         userId: user.id,
@@ -97,8 +78,6 @@ export const LibraryManager: React.FC<LibraryManagerProps> = ({
               : item,
           ),
         );
-        setIsEditingName(false);
-        setIsEditingPath(false);
       })
       .catch((error) => {
         console.error(error.response.data.error);
@@ -113,72 +92,93 @@ export const LibraryManager: React.FC<LibraryManagerProps> = ({
   };
 
   return (
-    <TableBody>
-      <TableRow>
-        <TableCell>
-          {!isEditingName && <>{library.name}</>}
-          {isEditingName && (
-            <Stack spacing={2} direction="row">
-              <TextField
-                size="small"
-                fullWidth
-                label="New Name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-              />
-              <IconButton onClick={handleSaveLibrary}>
-                <SaveIcon size={18} />
-              </IconButton>
-              <Tooltip title="Cancel">
-                <IconButton onClick={handleCancelEditing}>
-                  <XIcon size={18} />
-                </IconButton>
-              </Tooltip>
-            </Stack>
-          )}
-        </TableCell>
-        <TableCell>{library.bookCount}</TableCell>
-        <TableCell>
-          {!isEditingPath && <>{library.libraryPath}</>}
-          {isEditingPath && (
-            <Stack spacing={2} direction="row">
-              <TextField
-                size="small"
-                fullWidth
-                label="New Path"
-                value={newPath}
-                onChange={(e) => setNewPath(e.target.value)}
-              />
-              <IconButton onClick={handleSaveLibrary}>
-                <SaveIcon size={18} />
-              </IconButton>
-              <Tooltip title="Cancel">
-                <IconButton onClick={handleCancelEditing}>
-                  <XIcon size={18} />
-                </IconButton>
-              </Tooltip>
-            </Stack>
-          )}
-        </TableCell>
-        <TableCell>{formatStorageSize(library.storageSizeKb)}</TableCell>
-        <TableCell>
-          <Tooltip title="Rename Library">
-            <IconButton onClick={handleNameEditing}>
-              <PencilLine size={18} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Modify Library Path">
-            <IconButton onClick={handlePathEditing}>
-              <FolderPen size={18} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete Library">
-            <IconButton onClick={handleOpenDelete}>
-              <TrashIcon color="red" size={18} />
-            </IconButton>
-          </Tooltip>
-        </TableCell>
-      </TableRow>
-    </TableBody>
+    <div className="libraryManagerContainer">
+      <Typography variant="h6" style={{ gridColumn: "1 / span 3" }}>
+        Title: {library.name}
+      </Typography>
+      <Typography variant="h6" style={{ gridColumn: "4 / span 3" }}>
+        Book Count: {library.bookCount}
+      </Typography>
+      <Typography variant="h6" style={{ gridColumn: "8 / span 3" }}>
+        Size: {formatStorageSize(library.storageSizeKb)}
+      </Typography>
+      <Typography
+        variant="h6"
+        style={{ gridColumn: "1 / span 12", gridRow: "2" }}
+      >
+        Path: {library.libraryPath}
+      </Typography>
+      <Tooltip title="Edit Library">
+        <IconButton
+          color="primary"
+          sx={{
+            gridColumn: "12",
+            gridRow: "1",
+          }}
+          onClick={() => setIsEditingLibrary(true)}
+        >
+          <PencilLine size={24} />
+        </IconButton>
+      </Tooltip>
+      <Tooltip title="Delete Library">
+        <IconButton
+          color="error"
+          sx={{
+            gridColumn: "12",
+            gridRow: "2",
+          }}
+          onClick={handleOpenDelete}
+        >
+          <TrashIcon size={24} />
+        </IconButton>
+      </Tooltip>
+
+      <Dialog
+        open={isEditingLibrary}
+        onClose={() => setIsEditingLibrary(false)}
+        fullWidth
+      >
+        <DialogContent>
+          <IconButton
+            onClick={() => setIsEditingLibrary(false)}
+            sx={{ position: "absolute", top: 8, right: 8 }}
+          >
+            <XIcon size={18} />
+          </IconButton>
+          <DialogTitle>
+            <Typography variant="h5" style={{ margin: "1em" }}>
+              Editing {library.name}
+            </Typography>
+          </DialogTitle>
+          <div className="libraryManagerEditContainer">
+            <Typography variant="body1">Edit Library Name:</Typography>
+            <TextField
+              id="renameLibrary"
+              placeholder={library.name}
+              fullWidth
+              variant="outlined"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+            />
+
+            <Typography variant="body1">Edit Library Path:</Typography>
+            <TextField
+              id="editPath"
+              placeholder={library.libraryPath}
+              fullWidth
+              variant="outlined"
+              value={newPath}
+              onChange={(e) => setNewPath(e.target.value)}
+            />
+          </div>
+        </DialogContent>
+        <DialogActions>
+          <Button autoFocus onClick={() => setIsEditingLibrary(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSaveLibrary}>Confirm</Button>
+        </DialogActions>
+      </Dialog>
+    </div>
   );
 };

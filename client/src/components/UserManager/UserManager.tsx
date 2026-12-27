@@ -44,7 +44,7 @@ export const UserManager: React.FC = () => {
       )}
       <div className="userManagerInnerContainer">
         {users?.map((user) => (
-          <UserCard user={user} setUsers={setUsers} />
+          <UserCard key={user.id} user={user} setUsers={setUsers} />
         ))}
       </div>
     </div>

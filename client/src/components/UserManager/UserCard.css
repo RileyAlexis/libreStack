@@ -43,3 +43,9 @@
   justify-content: center;
   gap: 1em;
 }
+
+.userCardLibraryContainer {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}

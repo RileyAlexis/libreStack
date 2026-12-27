@@ -22,10 +22,6 @@ import {
   TextField,
   Tooltip,
   Typography,
-  Table,
-  TableHead,
-  TableRow,
-  TableCell,
 } from "@mui/material";
 import {
   CircleCheck,
@@ -288,19 +284,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, setUsers }) => {
         <Typography variant="body1">{user.libraries.length}</Typography>
       </div>
       <Collapse in={isLibraryCollapseOpen}>
-        <Table
-          size="small"
-          sx={{ margin: "1em", marginBottom: "2.0em", width: "100%" }}
-        >
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ fontWeight: 800 }}>Library Name</TableCell>
-              <TableCell sx={{ fontWeight: 800 }}>Book Count</TableCell>
-              <TableCell sx={{ fontWeight: 800 }}>Path</TableCell>
-              <TableCell sx={{ fontWeight: 800 }}>Size</TableCell>
-              <TableCell />
-            </TableRow>
-          </TableHead>
+        <div className="userCardLibraryContainer">
           {user.libraries.map((library) => (
             <LibraryManager
               key={library.id}
@@ -311,7 +295,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, setUsers }) => {
               setUsers={setUsers}
             />
           ))}
-        </Table>
+        </div>
       </Collapse>
 
       <div className="userCardTextBox">
