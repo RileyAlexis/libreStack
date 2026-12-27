@@ -159,7 +159,12 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
   };
 
   return (
-    <div className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}>
+    <div
+      className={`inReaderBottomBar ${isMenuShowing ? "isVisible" : ""}`}
+      style={{
+        background: theme.menuBackground,
+      }}
+    >
       <div className="inReaderBottomBarContent">
         <IconButton
           onClick={(e) => handleOpenDrawer(e)}

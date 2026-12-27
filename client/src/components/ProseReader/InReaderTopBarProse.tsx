@@ -130,7 +130,12 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
   }, [readerUiDrawers.isReaderLayoutOpen]);
 
   return (
-    <div className={`inReaderTopBar ${isMenuShowing ? "isVisible" : ""}`}>
+    <div
+      className={`inReaderTopBar ${isMenuShowing ? "isVisible" : ""}`}
+      style={{
+        background: theme.menuBackground,
+      }}
+    >
       <div className="inReaderTopBarControlsMobileOuter">
         <div className="inReaderTopBarControlsMobileInner">
           <IconButton
