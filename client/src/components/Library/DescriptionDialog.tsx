@@ -16,6 +16,9 @@ export const DescriptionDialog: React.FC<DescriptionProps> = ({ bookId }) => {
   const book = useSelector((state: LibreRootState) =>
     state.library.books.find((b) => b.id === bookId),
   );
+  const localSettings = useSelector(
+    (state: LibreRootState) => state.localSettings,
+  );
 
   return (
     <Box className="grid gap-1.5">
@@ -41,7 +44,14 @@ export const DescriptionDialog: React.FC<DescriptionProps> = ({ bookId }) => {
       </DialogTitle>
 
       <DialogContent className="bookCardDialogContent">
-        <Typography variant="body2">{book!.description}</Typography>
+        <Typography
+          variant="body1"
+          sx={{
+            fontSize: `${localSettings.readingFontSize}px`,
+          }}
+        >
+          {book!.description}
+        </Typography>
       </DialogContent>
     </Box>
   );
