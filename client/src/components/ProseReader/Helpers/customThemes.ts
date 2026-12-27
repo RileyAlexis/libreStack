@@ -77,7 +77,7 @@ export const readerThemeDark: CustomProseTheme = {
   background: "#000",
   color: "#fff",
   lightText: "#d3d3d3",
-  menuBackground: "rgba(119, 119, 119, 0.668)",
+  menuBackground: "rgba(72, 72, 72, 0.67)",
   readerBackground: "#000",
   link: "#8ab4f8",
   borderRingColor: "#beb9b9",

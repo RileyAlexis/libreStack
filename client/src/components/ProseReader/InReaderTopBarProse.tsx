@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useNavigate, useParams } from "react-router";
 import type { AppDispatch } from "@/redux/store";
 import type { LibreRootState } from "@/types/LibreRootState";
+import { truncate } from "./Helpers/truncate";
 
 // Actions
 import { addBookmark, removeBookmark } from "@/redux/reducers/LibraryReducer";
@@ -163,7 +164,7 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
               fontSize: `${localSettings.readingFontSize}px`,
             }}
           >
-            {bookInfo.chapterTitle}
+            {truncate(bookInfo.chapterTitle, 35)}
           </Typography>
           <IconButton
             onClick={handleSetBookmark}

@@ -21,6 +21,7 @@ import {
 // Prose
 import type { Manifest } from "@prose-reader/core";
 import type { AppReader } from "./ProseReader";
+import { truncate } from "./Helpers/truncate";
 
 // UI
 import {
@@ -218,7 +219,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
                     fontSize: `${localSettings.readingFontSize}px`,
                   }}
                 >
-                  {book?.title}
+                  {truncate(book?.title, 40)}
                 </Typography>
               </div>
             )}
