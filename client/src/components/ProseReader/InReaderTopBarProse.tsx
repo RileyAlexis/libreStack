@@ -19,10 +19,7 @@ import {
 // UI
 import { Typography, IconButton } from "@mui/material";
 import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
-
 import { BookTypeIcon, CircleXIcon, BookmarkIcon } from "lucide-react";
-
-// Constants
 
 import "./InReaderTopBarProse.css";
 import {

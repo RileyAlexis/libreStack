@@ -148,6 +148,17 @@
     display: none;
   }
 
+  .prose-reader-reader {
+    --prose-reader-theme-background-color: var(
+      --loading-bg,
+      #121212
+    ) !important;
+    --prose-reader-theme-placeholder-color: var(
+      --loading-text,
+      #e0e0e0
+    ) !important;
+  }
+
   .primaryContainer {
     height: 100dvh;
     width: 100dvw;

@@ -47,7 +47,8 @@ import { useKeepAwake } from "../Reader/useKeepAwake";
 import { createStreamer } from "./Helpers/createStreamer";
 import { cleanEpubCss } from "./Helpers/cleanEpubCss";
 import { justificationCss } from "./Helpers/justification";
-import { sanitizeManifest } from "./sanitizeManifest";
+import { sanitizeManifest } from "./Helpers/sanitizeManifest";
+import { themeByReadingTheme } from "./Helpers/themeByReadingTheme";
 
 // Components
 import { InReaderBottomBarProse } from "./InReaderBottomBarProse";
@@ -119,6 +120,7 @@ export const ProseReader: React.FC = () => {
       ? readerThemeMediumLight
       : readerThemeMediumDark,
   );
+  const theme = themeByReadingTheme[appSettings.readingTheme];
   const framesRef = useRef(new Set<HTMLIFrameElement>());
   // End UseRefs
 
@@ -159,7 +161,7 @@ export const ProseReader: React.FC = () => {
 
       reader = createAppReader({
         manifest,
-        theme: "bright",
+        theme: "night",
         target: currentProgress
           ? { type: "cfi", value: currentProgress }
           : { type: "cfi", value: storedCfiLocation },
@@ -521,11 +523,15 @@ export const ProseReader: React.FC = () => {
       <div
         id="renderAreaId"
         ref={renderAreaRef}
-        style={{
-          width: "100%",
-          height: "100%",
-          background: themeRef.current.background,
-        }}
+        style={
+          {
+            width: "100%",
+            height: "100%",
+            background: themeRef.current.background,
+            "--loading-bg": theme.background,
+            "--loading-text": theme.color,
+          } as React.CSSProperties
+        }
       />
 
       <InReaderBottomBarProse
