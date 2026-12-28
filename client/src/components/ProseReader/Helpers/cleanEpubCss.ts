@@ -23,6 +23,8 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
       if (ABSOLUTE_FONT_SIZE.test(style.getPropertyValue("font-size").trim())) {
         style.removeProperty("font-size");
       }
+      style.removeProperty("line-height");
+
       if (
         stripMargins &&
         "selectorText" in rule &&
@@ -33,7 +35,6 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
         style.removeProperty("font-weight");
         style.removeProperty("text-align");
         style.removeProperty("text-justify");
-        style.removeProperty("line-height");
       }
     }
     if ("cssRules" in rule) {
