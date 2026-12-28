@@ -168,23 +168,16 @@ export const markAsComplete = createAsyncThunk(
   ) => {
     try {
       if (isComplete) {
-        const response = await api.post(
-          `ReadingProgress/markComplete?bookId=${bookId}`,
-        );
-        console.log(response);
+        await api.post(`ReadingProgress/markComplete?bookId=${bookId}`);
       } else {
-        const response = api.post(
-          `ReadingProgress/markNotComplete?bookId=${bookId}`,
-        );
-        console.log(response);
+        await api.post(`ReadingProgress/markNotComplete?bookId=${bookId}`);
       }
+      return { bookId, isComplete };
     } catch (error) {
       console.error(error);
       return rejectWithValue(
-        typeof error === "string" ? error : (error as Error).message,
+        (error as any).response?.data?.error ?? (error as Error).message,
       );
-    } finally {
-      return { bookId, isComplete };
     }
   },
 );
@@ -199,6 +192,21 @@ export const resetReadingProgress = createAsyncThunk(
       console.error(error);
       return rejectWithValue(
         typeof error === "string" ? error : (error as Error).message,
+      );
+    }
+  },
+);
+
+export const deleteBook = createAsyncThunk(
+  "library/deleteBook",
+  async (bookId: number, { rejectWithValue }) => {
+    try {
+      await api.delete(`Book/bookEntry?bookId=${bookId}`);
+      return { bookId };
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue(
+        (error as any).response?.data?.error ?? (error as Error).message,
       );
     }
   },
@@ -383,9 +391,18 @@ const LibrarySlice = createSlice({
         const bookId = action.payload.bookId;
         const book = state.books.find((book) => book.id === bookId);
         if (book) {
-          book.readingProgress.cfiLocation = "";
-          book.readingProgress.lastRead = null;
-          book.readingProgress.percentComplete = 0;
+          book.readingProgress = {
+            ...book.readingProgress,
+            cfiLocation: "",
+            percentComplete: 0,
+            lastRead: null,
+          };
+        }
+      })
+      .addCase(deleteBook.fulfilled, (state, action) => {
+        const bookId = action.payload.bookId;
+        if (bookId) {
+          state.books = state.books.filter((book) => book.id !== bookId);
         }
       });
   },

@@ -9,7 +9,11 @@ import type { BookType } from "@/types/BookType";
 import { api } from "@/utils/api";
 
 // Actions
-import { fetchLibraryData } from "@/redux/reducers/LibraryReducer";
+import {
+  deleteBook,
+  fetchLibraryData,
+  markAsComplete,
+} from "@/redux/reducers/LibraryReducer";
 import { runSnack } from "@/redux/reducers/SnackReducer";
 import {
   clearSelectedBooks,
@@ -158,7 +162,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
   const handleMarkAsRead = async () => {
     const results = await Promise.allSettled(
       selections.selectedBooks.map((bookId) =>
-        api.post(`ReadingProgress/markComplete?bookId=${bookId}`),
+        dispatch(markAsComplete({ bookId: bookId, isComplete: true })).unwrap(),
       ),
     );
 
@@ -172,7 +176,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         runSnack({
           isOpen: true,
           severity: "error",
-          description: `Request Failed: ${failures[0].reason.response.data.error}`,
+          description: `Request Failed: ${failures[0].reason}`,
         }),
       );
     } else {
@@ -184,13 +188,14 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         }),
       );
     }
-    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
   };
 
   const handleMarkAsUnread = async () => {
     const results = await Promise.allSettled(
       selections.selectedBooks.map((bookId) =>
-        api.post(`ReadingProgress/markNotComplete?bookId=${bookId}`),
+        dispatch(
+          markAsComplete({ bookId: bookId, isComplete: false }),
+        ).unwrap(),
       ),
     );
 
@@ -204,7 +209,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         runSnack({
           isOpen: true,
           severity: "error",
-          description: `Request Failed: ${failures[0].reason.response.data.error}`,
+          description: `Request Failed: ${failures[0].reason}`,
         }),
       );
     } else {
@@ -216,7 +221,6 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         }),
       );
     }
-    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
   };
 
   const handleQueryOpenLibrary = async () => {
@@ -318,7 +322,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
     setIsDeleteOpen(false);
     const results = await Promise.allSettled(
       selections.selectedBooks.map((bookId) =>
-        api.delete(`Book/bookEntry?bookId=${bookId}`),
+        dispatch(deleteBook(bookId)).unwrap(),
       ),
     );
 
@@ -329,7 +333,7 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
         runSnack({
           isOpen: true,
           severity: "error",
-          description: `Request Failed: ${failures[0].reason.response.data.error}`,
+          description: `Request Failed: ${failures[0].reason}`,
         }),
       );
     } else {
@@ -342,7 +346,6 @@ export const LibraryHeaderControls: React.FC<LibraryHeaderControlsProps> = ({
       );
     }
     dispatch(clearSelectedBooks());
-    dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
   };
 
   const handleRemoveFromCollection = async () => {
