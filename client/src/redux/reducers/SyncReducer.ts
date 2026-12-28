@@ -45,8 +45,8 @@ export const SyncReadingProgress = createAsyncThunk(
 
         if (
           !serverProgress ||
-          new Date(serverProgress.lastRead).getTime() <
-            new Date(progress.lastRead).getTime()
+          new Date(serverProgress.lastRead ?? 0).getTime() <
+            new Date(progress.lastRead ?? 0).getTime()
         ) {
           await api
             .post("readingProgress/updateProgress", {

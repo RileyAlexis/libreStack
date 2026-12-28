@@ -243,10 +243,6 @@ export const ProseReader: React.FC = () => {
 
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
-
-        console.log("state", state);
-        console.log("chapter", chapter);
-        console.log("toc", toc);
         lastBeginRef.current = {
           spineItemIndex: state.begin.spineItemIndex,
           pageIndexInSpineItem: state.begin.pageIndexInSpineItem,

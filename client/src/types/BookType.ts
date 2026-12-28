@@ -11,7 +11,7 @@ export interface BookmarkType {
 
 export interface ReadingProgress {
   cfiLocation: string;
-  lastRead: Date;
+  lastRead: Date | null;
   isComplete: boolean;
   percentComplete: number;
 }

@@ -160,6 +160,50 @@ export const saveBookEntry = createAsyncThunk(
   },
 );
 
+export const markAsComplete = createAsyncThunk(
+  "library/markComplete",
+  async (
+    { bookId, isComplete }: { bookId: number; isComplete: boolean },
+    { rejectWithValue },
+  ) => {
+    try {
+      if (isComplete) {
+        const response = await api.post(
+          `ReadingProgress/markComplete?bookId=${bookId}`,
+        );
+        console.log(response);
+      } else {
+        const response = api.post(
+          `ReadingProgress/markNotComplete?bookId=${bookId}`,
+        );
+        console.log(response);
+      }
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue(
+        typeof error === "string" ? error : (error as Error).message,
+      );
+    } finally {
+      return { bookId, isComplete };
+    }
+  },
+);
+
+export const resetReadingProgress = createAsyncThunk(
+  "library/resetReadingProgress",
+  async ({ bookId }: { bookId: number }, { rejectWithValue }) => {
+    try {
+      api.post(`ReadingProgress/resetProgress?bookId=${bookId}`);
+      return { bookId };
+    } catch (error) {
+      console.error(error);
+      return rejectWithValue(
+        typeof error === "string" ? error : (error as Error).message,
+      );
+    }
+  },
+);
+
 type FixMisMatch =
   | { comicVineBook: ComicVineSearchType; bookSearch?: never }
   | { bookSearch: BookSearchType; comicVineBook?: never };
@@ -323,6 +367,25 @@ const LibrarySlice = createSlice({
           book.collections = book.collections.filter(
             (c) => c.collectionTitle !== "To Read",
           );
+        }
+      })
+      .addCase(markAsComplete.fulfilled, (state, action) => {
+        const bookId = action.payload.bookId;
+        const isComplete = action.payload.isComplete;
+        if (bookId) {
+          const book = state.books.find((book) => book.id === bookId);
+          if (book?.readingProgress) {
+            book.readingProgress.isComplete = isComplete;
+          }
+        }
+      })
+      .addCase(resetReadingProgress.fulfilled, (state, action) => {
+        const bookId = action.payload.bookId;
+        const book = state.books.find((book) => book.id === bookId);
+        if (book) {
+          book.readingProgress.cfiLocation = "";
+          book.readingProgress.lastRead = null;
+          book.readingProgress.percentComplete = 0;
         }
       });
   },

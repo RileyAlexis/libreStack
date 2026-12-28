@@ -20,7 +20,9 @@ import {
 import {
   addToToReadList,
   fetchLibraryData,
+  markAsComplete,
   removeFromToReadList,
+  resetReadingProgress,
 } from "@/redux/reducers/LibraryReducer";
 
 import type { LibreRootState } from "@/types/LibreRootState";
@@ -90,39 +92,16 @@ export const BookControlsTopBar: React.FC<BookControlsTopBarProps> = ({
   const downloadStatus = useSelector(selectDownloadStatus(String(book.id)));
 
   const handleMarkComplete = (bookId: number) => {
-    api
-      .post(`ReadingProgress/markComplete?bookId=${bookId}`)
-      .then((_) => {
-        dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-      })
-      .catch((error) => {
-        console.error(error.response.data);
-      });
+    dispatch(markAsComplete({ bookId: bookId, isComplete: true }));
   };
 
   const handleMarkIncomplete = (bookId: number) => {
-    api
-      .post(`ReadingProgress/markNotcomplete?bookId=${bookId}`)
-      .then((_) => {
-        dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-      })
-      .catch((error) => {
-        console.error(error);
-      });
+    dispatch(markAsComplete({ bookId: bookId, isComplete: false }));
   };
 
   const handleResetReadingProgress = () => {
-    api
-      .post(`ReadingProgress/resetProgress?bookId=${book.id}`)
-      .then((_) => {
-        dispatch(fetchLibraryData(appSettings.lastSelectedLibrary));
-      })
-      .catch((error) => {
-        console.error(error);
-      })
-      .finally(() => {
-        setIsResetProgressDialogOpen(false);
-      });
+    setIsResetProgressDialogOpen(false);
+    dispatch(resetReadingProgress({ bookId: book.id }));
   };
 
   const handleRemoveSeries = () => {
