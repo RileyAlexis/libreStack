@@ -166,7 +166,9 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
           <IconButton
             onClick={handleSetBookmark}
             aria-label="Bookmark Page"
-            style={{}}
+            style={{
+              color: theme.color,
+            }}
           >
             {isCurrentPageBookmarked && (
               <BookmarkIcon
@@ -185,7 +187,9 @@ export const InReaderTopBarProse: React.FC<InReaderTopBarProseProps> = ({
         <IconButton
           onClick={handleCloseBook}
           aria-label="Close Book"
-          style={{}}
+          style={{
+            color: theme.color,
+          }}
         >
           <CircleXIcon size={iconSize} strokeWidth={iconStrokeWidth} />
         </IconButton>

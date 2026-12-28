@@ -266,7 +266,7 @@ export const UserCard: React.FC<UserCardProps> = ({ user, setUsers }) => {
         <Typography variant="body1">{formatStorageSize(totalSize)}</Typography>
       </div>
 
-      {/* Library Collaps Listing */}
+      {/* Library Collapse Listing */}
       <div className="userCardTextBox">
         <Button
           variant="text"
