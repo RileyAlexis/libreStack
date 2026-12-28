@@ -155,10 +155,22 @@ public class EpubParserService : IEpubParseService
             PackageReaderOptions = new PackageReaderOptions()
             {
                 IgnoreMissingToc = true,
+                IgnoreMissingSpineNode = true,
                 SkipInvalidManifestItems = true,
+                IgnoreMissingManifestNode = true,
+                SkipDuplicateManifestHrefs = true,
+                SkipDuplicateManifestItemIds = true,
+
             },
         };
         options.BookCoverReaderOptions.Epub2MetadataIgnoreMissingContentFile = true;
+        options.ContentReaderOptions.SkipItemsWithDuplicateFilePaths = true;
+        options.ContentReaderOptions.SkipItemsWithDuplicateHrefs = true;
+        options.ContentReaderOptions.SkipItemsWithDuplicateUrls = true;
+        options.ContentReaderOptions.IgnoreRemoteEpub3NavigationFileError = true;
+        options.ContentReaderOptions.IgnoreMissingFileError = true;
+        options.SpineReaderOptions.IgnoreMissingManifestItems = true;
+        options.SpineReaderOptions.IgnoreMissingManifestItems = true;
 
         EpubBook book;
         string? tempRepairedPath = null;

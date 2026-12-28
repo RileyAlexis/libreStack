@@ -161,7 +161,7 @@ export const ProseReader: React.FC = () => {
 
       reader = createAppReader({
         manifest,
-        theme: "night",
+        // theme: "night",
         target: currentProgress
           ? { type: "cfi", value: currentProgress }
           : { type: "cfi", value: storedCfiLocation },
@@ -243,6 +243,10 @@ export const ProseReader: React.FC = () => {
 
       reader.pagination.state$.subscribe((state) => {
         let chapter = state.begin.chapterInfo;
+
+        console.log("state", state);
+        console.log("chapter", chapter);
+        console.log("toc", toc);
         lastBeginRef.current = {
           spineItemIndex: state.begin.spineItemIndex,
           pageIndexInSpineItem: state.begin.pageIndexInSpineItem,
