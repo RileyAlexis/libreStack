@@ -89,7 +89,6 @@ function useAuthBootstrap(): AuthStatus {
         dispatch(setAuthStatus("authenticated"));
       })
       .catch((err) => {
-        console.error(err);
         dispatch(
           setAuthStatus(isOfflineError(err) ? "offline" : "unauthenticated"),
         );
@@ -103,7 +102,7 @@ function useAuthBootstrap(): AuthStatus {
   useEffect(() => {
     const id = setInterval(() => {
       api
-        .get("/Auth/user")
+        .get("/Auth/user", { timeout: 3000 })
         .then((res) => {
           dispatch(setUser(res.data));
           dispatch(setAuthStatus("authenticated"));

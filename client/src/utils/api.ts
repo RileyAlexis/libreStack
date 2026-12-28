@@ -21,7 +21,11 @@ export async function refreshAccessToken(): Promise<string | null> {
   if (!refreshToken) return null;
 
   try {
-    const response = await axios.post("/api/auth/refresh", { refreshToken });
+    const response = await axios.post(
+      "/api/auth/refresh",
+      { refreshToken },
+      { timeout: 3000 },
+    );
     const { accessToken, refreshToken: newRefreshToken } = response.data;
 
     store.dispatch(setTokens({ accessToken, refreshToken: newRefreshToken }));
