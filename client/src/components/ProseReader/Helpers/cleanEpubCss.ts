@@ -24,6 +24,8 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
         style.removeProperty("font-size");
       }
       style.removeProperty("line-height");
+      style.removeProperty("text-justify");
+      style.removeProperty("text-align");
 
       if (
         stripMargins &&
@@ -33,8 +35,6 @@ function stripRules(rules: CSSRuleList, stripMargins: boolean) {
         style.removeProperty("margin");
         style.removeProperty("padding");
         style.removeProperty("font-weight");
-        style.removeProperty("text-align");
-        style.removeProperty("text-justify");
       }
     }
     if ("cssRules" in rule) {
