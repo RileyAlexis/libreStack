@@ -148,16 +148,20 @@ export const ProseReader: React.FC = () => {
       setToc(manifest.nav?.toc ?? []);
       let currentProgress: string = "";
 
-      await api
-        .get(`/ReadingProgress/readingProgress?bookId=${id}`)
-        .then((response) => {
-          currentProgress =
-            response.data.value.cfiLocation ?? storedCfiLocation;
-          setProgress(currentProgress);
-        })
-        .catch(() => {
-          if (storedCfiLocation) setProgress(storedCfiLocation);
-        });
+      if (authStatus === "authenticated") {
+        await api
+          .get(`/ReadingProgress/readingProgress?bookId=${id}`)
+          .then((response) => {
+            currentProgress =
+              response.data.value.cfiLocation ?? storedCfiLocation;
+            setProgress(currentProgress);
+          })
+          .catch(() => {
+            if (storedCfiLocation) setProgress(storedCfiLocation);
+          });
+      } else {
+        if (storedCfiLocation) setProgress(storedCfiLocation);
+      }
 
       reader = createAppReader({
         manifest,

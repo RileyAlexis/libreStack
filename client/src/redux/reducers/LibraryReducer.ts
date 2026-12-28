@@ -17,6 +17,7 @@ export const fetchLibraryData = createAsyncThunk(
     try {
       const response = await api.get(
         `/Library/getLibrary?libraryId=${libraryId}`,
+        { timeout: 0 },
       );
       const libraries: LibraryType = response.data;
       return libraries;
@@ -135,7 +136,9 @@ export const refreshBookEntry = createAsyncThunk(
   "library/refreshBookEntry",
   async (bookId: number, { rejectWithValue }) => {
     try {
-      const response = await api.get(`Book/getBookEntry?id=${bookId}`);
+      const response = await api.get(`Book/getBookEntry?id=${bookId}`, {
+        timeout: 15000,
+      });
       return response.data.value as BookType;
     } catch (error) {
       console.error(error);

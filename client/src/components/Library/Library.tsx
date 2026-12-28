@@ -141,7 +141,7 @@ export const Library: React.FC = () => {
           <CircularProgress size={48} sx={{ mr: 1, zIndex: 50 }} />
         </div>
       )}
-      {!appSettings.isLibraryLoading && (
+      {!appSettings.isLibraryLoading && !isOffline && (
         <>
           <div className="pullIndicator" style={{ opacity: progress }}>
             <RefreshCwIcon
