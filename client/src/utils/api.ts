@@ -54,7 +54,7 @@ export async function refreshAccessToken(): Promise<string | null> {
 
   try {
     const response = await api.post(
-      "/api/auth/refresh",
+      "auth/refresh",
       { refreshToken },
       { timeout: 3000 },
     );
@@ -73,7 +73,7 @@ export async function logout() {
 
   if (refreshToken) {
     try {
-      await api.post("/Auth/revoke", { refreshToken });
+      await api.post("Auth/revoke", { refreshToken });
     } catch (error) {
       console.error(error);
     }
@@ -87,7 +87,11 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      originalRequest.url === "auth/refresh"
+    ) {
       return Promise.reject(error);
     }
 
