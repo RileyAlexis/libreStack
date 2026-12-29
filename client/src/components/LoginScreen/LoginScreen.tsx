@@ -49,7 +49,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ setIsLoginOpen }) => {
         dispatch(setUser(response.data));
         dispatch(fetchLibraryData(1));
         setIsLoginOpen(false);
-        navigate("/");
+        navigate("/library");
       })
       .catch((error) => {
         setErrMessage(error.response.data[0].description);

@@ -1,10 +1,43 @@
 import axios from "axios";
 import { storeInstance as store } from "@/redux/store";
 import { setTokens, loggedOut } from "@/redux/reducers/AuthReducer";
+import { AxiosError, CanceledError, type AxiosAdapter } from "axios";
+
+// ! To simulate offline mode set this in the console
+// localStorage.setItem('offline', '1'); location.reload();
+
+// !To End simulating offline mode set this in the console
+// localStorage.removeItem("offline");
+// location.reload();
 
 export const api = axios.create({
   baseURL: "/api",
 });
+
+const offlineAdapter: AxiosAdapter = (config) =>
+  new Promise((_, reject) => {
+    const cancel = () =>
+      reject(new CanceledError(undefined, undefined, config));
+    if (config.signal?.aborted) return cancel();
+    config.signal?.addEventListener?.("abort", cancel);
+
+    setTimeout(
+      () =>
+        reject(
+          new AxiosError(
+            "Simulated network timeout",
+            AxiosError.ECONNABORTED,
+            config,
+          ),
+        ),
+      config.timeout || 30_000,
+    );
+  });
+
+// after axios.create(); `api` is your instance
+if (import.meta.env.DEV && localStorage.getItem("offline") === "1") {
+  api.defaults.adapter = offlineAdapter;
+}
 
 api.interceptors.request.use((config) => {
   const token = store.getState().auth.accessToken;
@@ -21,7 +54,7 @@ export async function refreshAccessToken(): Promise<string | null> {
   if (!refreshToken) return null;
 
   try {
-    const response = await axios.post(
+    const response = await api.post(
       "/api/auth/refresh",
       { refreshToken },
       { timeout: 3000 },

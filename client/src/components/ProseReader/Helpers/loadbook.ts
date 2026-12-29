@@ -8,6 +8,7 @@ export async function loadBook(id: string) {
         buf ??
         (
           await api.get(`/Book/downloadBookEntry?id=${id}`, {
+            timeout: 5000,
             responseType: "arraybuffer",
           })
         ).data,

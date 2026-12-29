@@ -150,7 +150,9 @@ export const ProseReader: React.FC = () => {
 
       if (authStatus === "authenticated") {
         await api
-          .get(`/ReadingProgress/readingProgress?bookId=${id}`)
+          .get(`/ReadingProgress/readingProgress?bookId=${id}`, {
+            timeout: 4000,
+          })
           .then((response) => {
             currentProgress =
               response.data.value.cfiLocation ?? storedCfiLocation;

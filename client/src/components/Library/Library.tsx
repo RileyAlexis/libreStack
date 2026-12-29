@@ -141,17 +141,19 @@ export const Library: React.FC = () => {
           <CircularProgress size={48} sx={{ mr: 1, zIndex: 50 }} />
         </div>
       )}
-      {!appSettings.isLibraryLoading && !isOffline && (
+      {!appSettings.isLibraryLoading && (
         <>
-          <div className="pullIndicator" style={{ opacity: progress }}>
-            <RefreshCwIcon
-              size={20}
-              style={{ transform: `rotate(${progress * 360}deg)` }}
-            />
-            <Typography variant="body1">
-              {progress < 1 ? "Pull To Refresh" : "Release To Refresh"}
-            </Typography>
-          </div>
+          {!isOffline && (
+            <div className="pullIndicator" style={{ opacity: progress }}>
+              <RefreshCwIcon
+                size={20}
+                style={{ transform: `rotate(${progress * 360}deg)` }}
+              />
+              <Typography variant="body1">
+                {progress < 1 ? "Pull To Refresh" : "Release To Refresh"}
+              </Typography>
+            </div>
+          )}
           <div
             className="booksContainer"
             ref={scrollRef}
