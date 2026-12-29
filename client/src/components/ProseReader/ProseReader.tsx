@@ -178,7 +178,7 @@ export const ProseReader: React.FC = () => {
         spreadMode: spreadMap[appSettings.spread],
         pageTurnAnimation: "slide",
         lineHeight: localSettings.lineHeight,
-        numberOfAdjacentSpineItemToPreLoad: 1,
+        // numberOfAdjacentSpineItemToPreLoad: 1,
         layoutAutoResize: false,
         pageHorizontalMargin: localSettings.readingMarginsProse.horizontal * 16,
         pageVerticalMargin: localSettings.readingMarginsProse.vertical * 16,
@@ -306,6 +306,7 @@ export const ProseReader: React.FC = () => {
         const isCenter = ratio > 0.3 && ratio < 0.7;
         // Center Tap
         if (event.type === "tap" && isCenter) {
+          supressReadingProgress.current = false;
           setActivityKey((k) => k + 1);
           setIsMenuShowing((prev) => !prev);
           dispatch(closeTocDrawer());

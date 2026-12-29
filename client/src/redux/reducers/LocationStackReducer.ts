@@ -15,6 +15,7 @@ const LocationStackSlice = createSlice({
   reducers: {
     clearLocationStack(state) {
       state.stack = [];
+      state.readingCfiLocation = "";
     },
     addLocationStack(state, action: PayloadAction<LocationStackType>) {
       state.stack.push(action.payload);

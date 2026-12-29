@@ -253,7 +253,7 @@ export const InReaderBottomBarProse: React.FC<InReaderBottomBarProseProps> = ({
             )}
           </div>
           <div
-            className={`inReaderBottomBarStackButtons ${locationStack.stack.length > 0 ? "is-visible" : ""}`}
+            className={`inReaderBottomBarStackButtons ${locationStack.readingCfiLocation !== "" ? "is-visible" : ""}`}
           >
             <>
               <IconButton
