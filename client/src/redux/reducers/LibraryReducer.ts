@@ -315,6 +315,20 @@ const LibrarySlice = createSlice({
     setLibrary(_, action: PayloadAction<LibraryType>) {
       return action.payload;
     },
+    updateOfflineReadingProgress(
+      state,
+      action: PayloadAction<{ bookId: number; cfiLocation: string }>,
+    ) {
+      const { bookId, cfiLocation } = action.payload;
+      const book = state.books.find((b) => b.id === bookId);
+      if (book) {
+        book.readingProgress = {
+          ...book.readingProgress,
+          cfiLocation,
+          percentComplete: book.readingProgress?.percentComplete ?? 0,
+        };
+      }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -411,5 +425,6 @@ const LibrarySlice = createSlice({
   },
 });
 
-export const { setLibrary } = LibrarySlice.actions;
+export const { setLibrary, updateOfflineReadingProgress } =
+  LibrarySlice.actions;
 export default LibrarySlice.reducer;

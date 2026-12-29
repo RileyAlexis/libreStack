@@ -7,7 +7,10 @@ import type { AppDispatch } from "@/redux/store";
 
 // Actions
 import { addReadingProgressSyncStack } from "@/redux/reducers/SyncReducer";
-import { updateReadingProgress } from "@/redux/reducers/LibraryReducer";
+import {
+  updateOfflineReadingProgress,
+  updateReadingProgress,
+} from "@/redux/reducers/LibraryReducer";
 import { setTotalPages } from "@/redux/reducers/LocalSettingsReducer";
 import {
   closeBookmarkDrawer,
@@ -91,7 +94,6 @@ export const ProseReader: React.FC = () => {
     manifest: Manifest;
     streamer: Streamer;
   } | null>(null);
-  const [progress, setProgress] = useState<string>("");
   const [toc, setToc] = useState<NonNullable<Manifest["nav"]>["toc"]>([]);
   const [bookInfo, setBookInfo] = useState({
     title: "",
@@ -156,13 +158,14 @@ export const ProseReader: React.FC = () => {
           .then((response) => {
             currentProgress =
               response.data.value.cfiLocation ?? storedCfiLocation;
-            setProgress(currentProgress);
+            dispatch(
+              updateOfflineReadingProgress({
+                bookId: Number(id),
+                cfiLocation: currentProgress,
+              }),
+            );
           })
-          .catch(() => {
-            if (storedCfiLocation) setProgress(storedCfiLocation);
-          });
-      } else {
-        if (storedCfiLocation) setProgress(storedCfiLocation);
+          .catch(() => {});
       }
 
       reader = createAppReader({
@@ -216,30 +219,25 @@ export const ProseReader: React.FC = () => {
       reader.navigation.readingPosition$.subscribe((readingPosition) => {
         if (supressReadingProgress.current) return;
         setActivityKey((k) => k + 1);
-        setProgress(readingPosition.cfi);
         dispatch(closeTocDrawer());
         dispatch(closeBookmarkDrawer());
         dispatch(closeReaderLayoutDrawer());
+        const update = {
+          bookId: Number(id),
+          cfiLocation: readingPosition.cfi,
+          percentComplete: Math.round(
+            readingPosition.percentageEstimateOfBook * 100,
+          ),
+        };
+
+        dispatch(updateReadingProgress(update));
+
         if (authStatus === "offline") {
           dispatch(
             addReadingProgressSyncStack({
-              bookId: parseInt(id!),
-              cfiLocation: readingPosition.cfi,
-              percentComplete: Number(
-                Math.round(readingPosition.percentageEstimateOfBook * 100),
-              ),
+              ...update,
               isComplete: false,
-              lastRead: new Date(),
-            }),
-          );
-        } else {
-          dispatch(
-            updateReadingProgress({
-              bookId: parseInt(id!),
-              cfiLocation: readingPosition.cfi,
-              percentComplete: Number(
-                Math.round(readingPosition.percentageEstimateOfBook * 100),
-              ),
+              lastRead: new Date().toISOString(),
             }),
           );
         }
@@ -318,7 +316,6 @@ export const ProseReader: React.FC = () => {
         }
       });
 
-      reader.navigation.goToCfi(progress);
       syncStatusBarToTheme(appSettings.readingTheme);
       readerRef.current = reader;
       reader.mount(document.getElementById("renderAreaId")!);
@@ -521,7 +518,7 @@ export const ProseReader: React.FC = () => {
       )}
       <InReaderTopBarProse
         bookInfo={bookInfo}
-        progress={progress}
+        progress={storedCfiLocation}
         setSuppresPageCalc={setSuppressPageCalc}
         isMenuShowing={isMenuShowing}
       />

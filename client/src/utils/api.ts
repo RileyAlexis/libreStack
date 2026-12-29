@@ -7,8 +7,7 @@ import { AxiosError, CanceledError, type AxiosAdapter } from "axios";
 // localStorage.setItem('offline', '1'); location.reload();
 
 // !To End simulating offline mode set this in the console
-// localStorage.removeItem("offline");
-// location.reload();
+// localStorage.removeItem("offline"); location.reload();
 
 export const api = axios.create({
   baseURL: "/api",

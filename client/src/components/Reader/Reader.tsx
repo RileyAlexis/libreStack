@@ -110,7 +110,7 @@ export const Reader: React.FC = () => {
           cfiLocation: cfiLocation.start.cfi,
           percentComplete: Number(percentComplete),
           isComplete: false,
-          lastRead: new Date(),
+          lastRead: new Date().toISOString(),
         }),
       );
     }
